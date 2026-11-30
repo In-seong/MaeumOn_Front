@@ -22,6 +22,29 @@
       </div>
     </div>
 
+    <!-- 협력업체 배너 -->
+    <div v-if="partnerBanners.length > 0" class="mb-6 max-w-[480px]">
+      <div class="relative overflow-hidden rounded-[14px] shadow-[0_2px_8px_rgba(0,0,0,0.08)] cursor-pointer" @click="goToBannerSubmission(partnerBanners[bannerIndex]!)">
+        <img
+          v-if="partnerBanners[bannerIndex]?.image_url"
+          :src="partnerBanners[bannerIndex]!.image_url!"
+          :alt="partnerBanners[bannerIndex]!.title"
+          class="w-full h-auto block"
+        />
+        <div v-else class="w-full h-[100px] bg-gradient-to-r from-[#FF6B2D] to-[#FF9B6B] flex items-center justify-center">
+          <span class="text-white text-[16px] font-bold">{{ partnerBanners[bannerIndex]?.title }}</span>
+        </div>
+        <div v-if="partnerBanners.length > 1" class="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5">
+          <span
+            v-for="(_, i) in partnerBanners"
+            :key="i"
+            class="w-[6px] h-[6px] rounded-full transition-colors"
+            :class="i === bannerIndex ? 'bg-white' : 'bg-white/50'"
+          />
+        </div>
+      </div>
+    </div>
+
     <!-- 퀵메뉴 2행 3열 -->
     <div class="grid grid-cols-3 gap-4 mb-6">
       <router-link
@@ -129,12 +152,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAgentAuthStore } from '../stores/agentAuthStore'
 import { useNotificationStore } from '../stores/notificationStore'
-import { fetchDashboardFull, fetchActivePopupNotices } from '../services/agentApi'
+import { fetchDashboardFull, fetchActivePopupNotices, fetchActivePartnerBanners } from '../services/agentApi'
 import type { DashboardFullData, PopupNoticeItem } from '../services/agentApi'
+import type { PartnerBanner } from '../types'
 
 const router = useRouter()
 const baseUrl = import.meta.env.BASE_URL
@@ -146,6 +170,32 @@ const isReviewAccount = computed(() => authStore.agent?.employee_number === 'TES
 
 const statusCounts = ref({ assigned: 0, distributed: 0, rejected: 0 })
 const dbDistributions = ref<DashboardFullData['db_distributions']>([])
+
+const partnerBanners = ref<PartnerBanner[]>([])
+const bannerIndex = ref(0)
+let bannerTimer: ReturnType<typeof setInterval> | null = null
+
+function startBannerAutoSlide() {
+  if (bannerTimer) clearInterval(bannerTimer)
+  if (partnerBanners.value.length <= 1) return
+  bannerTimer = setInterval(() => {
+    bannerIndex.value = (bannerIndex.value + 1) % partnerBanners.value.length
+  }, 3000)
+}
+
+function goToBannerSubmission(banner: PartnerBanner | undefined) {
+  if (!banner) return
+  const cbPhone = (banner as PartnerBanner & { partner?: { callback_phone?: string } }).partner?.callback_phone || ''
+  router.push({ name: 'banner-submission', params: { bannerId: String(banner.partner_banner_id) }, query: cbPhone ? { callbackPhone: cbPhone } : undefined })
+}
+
+async function loadPartnerBanners() {
+  try {
+    const res = await fetchActivePartnerBanners()
+    partnerBanners.value = res.data?.data ?? []
+    startBannerAutoSlide()
+  } catch { /* silent */ }
+}
 
 const allQuickMenuItems = [
   { image: '01_customer_management.png', label: '고객관리', sub: '고객 목록 관리', path: '/customers', review: true },
@@ -244,6 +294,11 @@ onMounted(async () => {
       }
     }).catch(() => { /* silent */ }),
     loadPopupNotices(),
+    loadPartnerBanners(),
   ])
+})
+
+onUnmounted(() => {
+  if (bannerTimer) clearInterval(bannerTimer)
 })
 </script>
