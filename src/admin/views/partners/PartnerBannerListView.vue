@@ -165,7 +165,8 @@ async function handleDelete(b: AdminPartnerBanner) {
 }
 
 function formatDate(d: string | null): string {
-  return d ?? '-'
+  if (!d) return '-'
+  return d.slice(0, 10)
 }
 </script>
 
