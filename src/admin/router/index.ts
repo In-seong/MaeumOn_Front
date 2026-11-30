@@ -248,7 +248,7 @@ const router = createRouter({
       component: () => import('../views/banners/BannerListView.vue'),
       meta: { requiresAuth: true, superOnly: true },
     },
-    // 협력업체 관리 (슈퍼 관리자)
+    // 협력업체 관리 (슈퍼 관리자 + PARTNER)
     {
       path: '/partners',
       name: 'partners',
@@ -259,13 +259,13 @@ const router = createRouter({
       path: '/partner-banners',
       name: 'partner-banners',
       component: () => import('../views/partners/PartnerBannerListView.vue'),
-      meta: { requiresAuth: true, superOnly: true },
+      meta: { requiresAuth: true, partnerAllowed: true },
     },
     {
       path: '/banner-submissions',
       name: 'banner-submissions',
       component: () => import('../views/partners/BannerSubmissionListView.vue'),
-      meta: { requiresAuth: true, superOnly: true },
+      meta: { requiresAuth: true, partnerAllowed: true },
     },
     // 팝업 공지 관리 (슈퍼 관리자)
     {
@@ -364,8 +364,13 @@ router.beforeEach(async (to, _from, next) => {
       if (!authStore.user) {
         await authStore.fetchUser()
       }
-      if (to.meta.superOnly && authStore.user?.admin?.admin_role !== 'SUPER') {
+      const adminRole = authStore.user?.admin?.admin_role
+      if (to.meta.superOnly && adminRole !== 'SUPER') {
         next({ name: 'dashboard' })
+        return
+      }
+      if (adminRole === 'PARTNER' && to.name !== 'dashboard' && !to.meta.partnerAllowed) {
+        next({ name: 'partner-banners' })
         return
       }
     }

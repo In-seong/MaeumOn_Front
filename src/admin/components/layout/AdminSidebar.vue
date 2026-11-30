@@ -7,6 +7,7 @@ const route = useRoute()
 const authStore = useAuthStore()
 
 const isSuperAdmin = computed(() => authStore.user?.admin?.admin_role === 'SUPER')
+const isPartner = computed(() => authStore.user?.admin?.admin_role === 'PARTNER')
 
 defineProps<{
   open: boolean
@@ -22,12 +23,14 @@ interface NavItem {
   to: string
   match?: string[]
   superOnly?: boolean
+  partnerVisible?: boolean
 }
 
 interface NavGroup {
   title: string
   collapsible: boolean
   superOnly?: boolean
+  partnerVisible?: boolean
   items: NavItem[]
 }
 
@@ -35,8 +38,9 @@ const navGroups: NavGroup[] = [
   {
     title: '',
     collapsible: false,
+    partnerVisible: true,
     items: [
-      { label: '대시보드', icon: 'dashboard', to: '/', match: ['/'] },
+      { label: '대시보드', icon: 'dashboard', to: '/', match: ['/'], partnerVisible: true },
     ],
   },
   {
@@ -83,11 +87,11 @@ const navGroups: NavGroup[] = [
   {
     title: '협력업체',
     collapsible: true,
-    superOnly: true,
+    partnerVisible: true,
     items: [
-      { label: '업체 관리', icon: 'handshake', to: '/partners', match: ['/partners'] },
-      { label: '배너 관리', icon: 'ad_units', to: '/partner-banners', match: ['/partner-banners'] },
-      { label: '상담 신청 DB', icon: 'database', to: '/banner-submissions', match: ['/banner-submissions'] },
+      { label: '업체 관리', icon: 'handshake', to: '/partners', match: ['/partners'], superOnly: true },
+      { label: '배너 관리', icon: 'ad_units', to: '/partner-banners', match: ['/partner-banners'], partnerVisible: true },
+      { label: '상담 신청 DB', icon: 'database', to: '/banner-submissions', match: ['/banner-submissions'], partnerVisible: true },
     ],
   },
   {
@@ -115,6 +119,9 @@ const navGroups: NavGroup[] = [
 
 function visibleItems(group: NavGroup): NavItem[] {
   if (isSuperAdmin.value) return group.items
+  if (isPartner.value) {
+    return group.items.filter(item => item.partnerVisible)
+  }
   return group.items.filter(item => !item.superOnly)
 }
 
@@ -138,6 +145,9 @@ function groupHasActive(group: NavGroup): boolean {
 }
 
 function groupVisible(group: NavGroup): boolean {
+  if (isPartner.value) {
+    return !!group.partnerVisible && visibleItems(group).length > 0
+  }
   if (group.superOnly && !isSuperAdmin.value) return false
   return visibleItems(group).length > 0
 }

@@ -28,6 +28,12 @@ export interface Branch {
   manager?: { admin_id: string; name: string; phone?: string }
 }
 
+export interface AdminPartnerProfile {
+  partner_id: number
+  name: string
+  account_id?: number
+}
+
 export interface AdminProfile {
   admin_id: string
   name: string
@@ -35,9 +41,10 @@ export interface AdminProfile {
   email?: string
   department?: string
   position?: string
-  admin_role: 'SUPER' | 'BRANCH'
+  admin_role: 'SUPER' | 'BRANCH' | 'PARTNER'
   branch_id?: number
   branch?: Branch
+  partner?: AdminPartnerProfile
   is_active: boolean
 }
 

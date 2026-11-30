@@ -2,6 +2,10 @@
 import { ref, onMounted, computed } from 'vue'
 import { fetchPartners, fetchBannerSubmissions } from '../../services/adminApi'
 import type { AdminPartner, AdminBannerSubmission } from '../../types'
+import { useAuthStore } from '../../stores/authStore'
+
+const authStore = useAuthStore()
+const isPartner = computed(() => authStore.user?.admin?.admin_role === 'PARTNER')
 
 const partners = ref<AdminPartner[]>([])
 const submissions = ref<AdminBannerSubmission[]>([])
@@ -120,7 +124,7 @@ const pages = computed(() => {
     <!-- 필터 -->
     <div class="bg-white rounded-xl border border-[#E8E8E8] p-4 mb-4">
       <div class="flex flex-wrap items-end gap-3">
-        <div>
+        <div v-if="!isPartner">
           <label class="text-[12px] text-[#777] mb-0.5 block">협력업체</label>
           <select v-model="filters.partner_id" class="border border-[#DDD] rounded-lg px-3 py-2 text-[14px] outline-none focus:border-[#FF6B2D]">
             <option value="">전체</option>

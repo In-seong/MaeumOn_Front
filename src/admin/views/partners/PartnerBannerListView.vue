@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, nextTick } from 'vue'
 import Cropper from 'cropperjs'
 import 'cropperjs/dist/cropper.css'
 import {
@@ -7,6 +7,10 @@ import {
   createPartnerBanner, updatePartnerBanner, deletePartnerBanner,
 } from '../../services/adminApi'
 import type { AdminPartner, AdminPartnerBanner } from '../../types'
+import { useAuthStore } from '../../stores/authStore'
+
+const authStore = useAuthStore()
+const isPartner = computed(() => authStore.user?.admin?.admin_role === 'PARTNER')
 
 const CROP_WIDTH = 720
 const CROP_HEIGHT = 320
@@ -129,12 +133,13 @@ function cancelCrop() {
 }
 
 async function handleSave() {
-  if (!form.value.title.trim() || !form.value.partner_id || saving.value) return
+  if (!form.value.title.trim() || saving.value) return
+  if (!isPartner.value && !form.value.partner_id) return
   if (!editingId.value && !croppedFile.value) return
   saving.value = true
   try {
     const fd = new FormData()
-    fd.append('partner_id', String(form.value.partner_id))
+    if (form.value.partner_id) fd.append('partner_id', String(form.value.partner_id))
     fd.append('title', form.value.title)
     fd.append('sort_order', String(form.value.sort_order))
     fd.append('is_active', form.value.is_active ? '1' : '0')
@@ -182,8 +187,8 @@ function formatDate(d: string | null): string {
       </button>
     </div>
 
-    <!-- 필터 -->
-    <div class="flex items-center gap-3 mb-4">
+    <!-- 필터 (PARTNER 역할이면 숨김) -->
+    <div v-if="!isPartner" class="flex items-center gap-3 mb-4">
       <select v-model="filterPartnerId" class="border border-[#DDD] rounded-lg px-3 py-2 text-[14px] outline-none focus:border-[#FF6B2D]" @change="loadBanners()">
         <option value="">전체 업체</option>
         <option v-for="p in partners" :key="p.partner_id" :value="p.partner_id">{{ p.name }}</option>
@@ -208,7 +213,7 @@ function formatDate(d: string | null): string {
     <div v-if="showForm" class="bg-white rounded-xl border border-[#E8E8E8] p-5 mb-6">
       <h2 class="text-[16px] font-bold text-[#333] mb-4">{{ editingId ? '배너 수정' : '배너 추가' }}</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
+        <div v-if="!isPartner">
           <label class="text-[13px] font-medium text-[#555] mb-1 block">협력업체 *</label>
           <select v-model="form.partner_id" class="w-full border border-[#DDD] rounded-lg px-3 py-2 text-[14px] outline-none focus:border-[#FF6B2D]">
             <option value="" disabled>선택</option>
@@ -252,7 +257,7 @@ function formatDate(d: string | null): string {
       <div class="flex gap-2 mt-5">
         <button
           class="px-4 py-2 bg-[#FF6B2D] text-white text-[14px] font-medium rounded-lg hover:bg-[#E5601F] disabled:opacity-50"
-          :disabled="saving || !form.title.trim() || !form.partner_id || (!editingId && !croppedFile)"
+          :disabled="saving || !form.title.trim() || (!isPartner && !form.partner_id) || (!editingId && !croppedFile)"
           @click="handleSave"
         >
           {{ saving ? '저장 중...' : (editingId ? '수정' : '추가') }}
