@@ -134,7 +134,7 @@
 
             <button
               class="mt-4 text-[14px] text-[#999] underline"
-              @click="router.push({ name: 'home' })"
+              @click="router.push({ name: 'agent-home' })"
             >
               홈으로 돌아가기
             </button>

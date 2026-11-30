@@ -193,7 +193,8 @@ function onBannerTouchEnd(e: TouchEvent) {
 }
 
 function goToBannerSubmission(banner: PartnerBanner) {
-  router.push({ name: 'banner-submission', params: { bannerId: String(banner.partner_banner_id) } })
+  const cbPhone = (banner as PartnerBanner & { partner?: { callback_phone?: string } }).partner?.callback_phone || ''
+  router.push({ name: 'banner-submission', params: { bannerId: String(banner.partner_banner_id) }, query: cbPhone ? { callbackPhone: cbPhone } : undefined })
 }
 
 async function loadPartnerBanners() {
