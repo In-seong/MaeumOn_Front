@@ -81,6 +81,16 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
+    title: '협력업체',
+    collapsible: true,
+    superOnly: true,
+    items: [
+      { label: '업체 관리', icon: 'handshake', to: '/partners', match: ['/partners'] },
+      { label: '배너 관리', icon: 'ad_units', to: '/partner-banners', match: ['/partner-banners'] },
+      { label: '상담 신청 DB', icon: 'database', to: '/banner-submissions', match: ['/banner-submissions'] },
+    ],
+  },
+  {
     title: '운영',
     collapsible: true,
     items: [

@@ -14,6 +14,7 @@ import type {
   AwardPlanItem, AwardPlanMonth,
   MaintenanceTask,
   InquiryItem,
+  AdminPartner, AdminPartnerBanner, AdminBannerSubmission,
 } from '../types'
 
 const BASE = '/admin'
@@ -373,6 +374,43 @@ export const updatePopupNotice = (id: number, formData: FormData) =>
 
 export const deletePopupNotice = (id: number) =>
   api.delete(`${BASE}/popup-notices/${id}`)
+
+// ===== Partners (협력업체) =====
+export const fetchPartners = () =>
+  api.get<ApiResponse<AdminPartner[]>>(`${BASE}/partners`)
+
+export const createPartner = (data: Record<string, unknown>) =>
+  api.post<ApiResponse<AdminPartner>>(`${BASE}/partners`, data)
+
+export const updatePartner = (id: number, data: Record<string, unknown>) =>
+  api.put<ApiResponse<AdminPartner>>(`${BASE}/partners/${id}`, data)
+
+export const deletePartner = (id: number) =>
+  api.delete(`${BASE}/partners/${id}`)
+
+// ===== Partner Banners (협력업체 배너) =====
+export const fetchPartnerBanners = (params?: Record<string, unknown>) =>
+  api.get<ApiResponse<AdminPartnerBanner[]>>(`${BASE}/partner-banners`, { params })
+
+export const createPartnerBanner = (formData: FormData) =>
+  api.post<ApiResponse<AdminPartnerBanner>>(`${BASE}/partner-banners`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+
+export const updatePartnerBanner = (id: number, formData: FormData) =>
+  api.post<ApiResponse<AdminPartnerBanner>>(`${BASE}/partner-banners/${id}`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+
+export const deletePartnerBanner = (id: number) =>
+  api.delete(`${BASE}/partner-banners/${id}`)
+
+// ===== Banner Submissions (상담 신청 수집) =====
+export const fetchBannerSubmissions = (params?: Record<string, unknown>) =>
+  api.get<ApiResponse<LaravelPagination<AdminBannerSubmission>>>(`${BASE}/banner-submissions`, { params })
+
+export const fetchBannerSubmission = (id: number) =>
+  api.get<ApiResponse<AdminBannerSubmission>>(`${BASE}/banner-submissions/${id}`)
 
 // ===== Branches (지사 관리) =====
 export const fetchBranches = (params?: Record<string, unknown>) =>

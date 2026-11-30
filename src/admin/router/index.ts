@@ -248,6 +248,25 @@ const router = createRouter({
       component: () => import('../views/banners/BannerListView.vue'),
       meta: { requiresAuth: true, superOnly: true },
     },
+    // 협력업체 관리 (슈퍼 관리자)
+    {
+      path: '/partners',
+      name: 'partners',
+      component: () => import('../views/partners/PartnerListView.vue'),
+      meta: { requiresAuth: true, superOnly: true },
+    },
+    {
+      path: '/partner-banners',
+      name: 'partner-banners',
+      component: () => import('../views/partners/PartnerBannerListView.vue'),
+      meta: { requiresAuth: true, superOnly: true },
+    },
+    {
+      path: '/banner-submissions',
+      name: 'banner-submissions',
+      component: () => import('../views/partners/BannerSubmissionListView.vue'),
+      meta: { requiresAuth: true, superOnly: true },
+    },
     // 팝업 공지 관리 (슈퍼 관리자)
     {
       path: '/popup-notices',

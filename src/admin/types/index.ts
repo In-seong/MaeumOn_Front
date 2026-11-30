@@ -557,6 +557,48 @@ export interface InquiryItem {
   updated_at: string
 }
 
+// ===== Partner (협력업체) =====
+export interface AdminPartner {
+  partner_id: number
+  name: string
+  contact_name: string | null
+  contact_phone: string | null
+  callback_phone: string | null
+  account_id: number | null
+  is_active: boolean
+  banners_count?: number
+  submissions_count?: number
+}
+
+export interface AdminPartnerBanner {
+  partner_banner_id: number
+  partner_id: number
+  title: string
+  image_path: string
+  image_url: string | null
+  sort_order: number
+  is_active: boolean
+  start_date: string | null
+  end_date: string | null
+  partner?: { partner_id: number; name: string }
+  submissions_count?: number
+}
+
+export interface AdminBannerSubmission {
+  submission_id: number
+  partner_banner_id: number
+  partner_id: number
+  agent_id: string | null
+  agent_name: string
+  agent_phone: string
+  category: '교통사고' | '산재사고' | '상해' | '질병'
+  form_data: Record<string, unknown>
+  created_at: string
+  partner?: { partner_id: number; name: string }
+  partner_banner?: { partner_banner_id: number; title: string }
+  agent?: { agent_id: string; name: string; phone: string }
+}
+
 export interface MaintenanceTask {
   id: number
   title: string
