@@ -11,6 +11,7 @@ export const useAgentAuthStore = defineStore('agentAuth', () => {
   const error = ref<string | null>(null)
 
   const agentName = computed(() => agent.value?.name ?? '')
+  const agentPhone = computed(() => agent.value?.phone ?? '')
   const agencyName = computed(() => agent.value?.office_location ?? '')
 
   // Restore agent data on page refresh when token exists but agent data is lost
@@ -80,6 +81,7 @@ export const useAgentAuthStore = defineStore('agentAuth', () => {
     loading,
     error,
     agentName,
+    agentPhone,
     agencyName,
     login,
     fetchProfile,

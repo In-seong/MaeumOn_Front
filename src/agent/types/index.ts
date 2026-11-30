@@ -666,3 +666,30 @@ export interface InquiryItem {
   created_at: string
   updated_at: string
 }
+
+export interface PartnerBanner {
+  partner_banner_id: number
+  partner_id: number
+  title: string
+  image_path: string | null
+  image_url: string | null
+  sort_order: number
+  is_active: boolean
+  start_date: string | null
+  end_date: string | null
+  partner?: {
+    partner_id: number
+    name: string
+    callback_phone: string | null
+  }
+}
+
+export type BannerCategory = '교통사고' | '산재사고' | '상해' | '질병'
+
+export interface BannerSubmissionPayload {
+  partner_banner_id: number
+  agent_name: string
+  agent_phone: string
+  category: BannerCategory
+  form_data: Record<string, unknown>
+}

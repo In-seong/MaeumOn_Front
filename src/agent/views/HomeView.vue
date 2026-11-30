@@ -26,6 +26,43 @@
           </div>
         </section>
 
+        <!-- 협력업체 배너 캐러셀 -->
+        <section v-if="partnerBanners.length > 0" class="mb-4">
+          <div class="relative overflow-hidden rounded-[14px] shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
+            <div
+              class="flex transition-transform duration-300 ease-out"
+              :style="{ transform: `translateX(-${bannerIndex * 100}%)` }"
+              @touchstart="onBannerTouchStart"
+              @touchend="onBannerTouchEnd"
+            >
+              <div
+                v-for="banner in partnerBanners"
+                :key="banner.partner_banner_id"
+                class="w-full flex-shrink-0 cursor-pointer"
+                @click="goToBannerSubmission(banner)"
+              >
+                <img
+                  v-if="banner.image_url"
+                  :src="banner.image_url"
+                  :alt="banner.title"
+                  class="w-full h-auto block"
+                />
+                <div v-else class="w-full h-[120px] bg-gradient-to-r from-[#FF6B2D] to-[#FF9B6B] flex items-center justify-center">
+                  <span class="text-white text-[16px] font-bold">{{ banner.title }}</span>
+                </div>
+              </div>
+            </div>
+            <div v-if="partnerBanners.length > 1" class="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5">
+              <span
+                v-for="(_, i) in partnerBanners"
+                :key="i"
+                class="w-[6px] h-[6px] rounded-full transition-colors"
+                :class="i === bannerIndex ? 'bg-white' : 'bg-white/50'"
+              />
+            </div>
+          </div>
+        </section>
+
         <!-- 퀵 메뉴 -->
         <section class="mb-4">
           <AgentQuickMenu />
@@ -101,14 +138,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AgentAppHeader from '../components/layout/AgentAppHeader.vue'
 import AgentQuickMenu from '../components/ui/AgentQuickMenu.vue'
 import { useAgentAuthStore } from '../stores/agentAuthStore'
 import { useNotificationStore } from '../stores/notificationStore'
-import { fetchDashboardFull, registerFcmToken, fetchActivePopupNotices } from '../services/agentApi'
+import { fetchDashboardFull, registerFcmToken, fetchActivePopupNotices, fetchActivePartnerBanners } from '../services/agentApi'
 import type { DashboardFullData, PopupNoticeItem } from '../services/agentApi'
+import type { PartnerBanner } from '../types'
 
 const router = useRouter()
 const baseUrl = import.meta.env.BASE_URL
@@ -119,6 +157,52 @@ const agentName = computed(() => agentAuthStore.agentName)
 
 const statusCounts = ref({ assigned: 0, distributed: 0, rejected: 0 })
 const dbDistributions = ref<DashboardFullData['db_distributions']>([])
+
+const partnerBanners = ref<PartnerBanner[]>([])
+const bannerIndex = ref(0)
+let bannerTimer: ReturnType<typeof setInterval> | null = null
+let bannerTouchX = 0
+
+function startBannerAutoSlide() {
+  if (bannerTimer) clearInterval(bannerTimer)
+  if (partnerBanners.value.length <= 1) return
+  bannerTimer = setInterval(() => {
+    bannerIndex.value = (bannerIndex.value + 1) % partnerBanners.value.length
+  }, 3000)
+}
+
+function onBannerTouchStart(e: TouchEvent) {
+  const touch = e.touches[0]
+  if (!touch) return
+  bannerTouchX = touch.clientX
+}
+
+function onBannerTouchEnd(e: TouchEvent) {
+  const touch = e.changedTouches[0]
+  if (!touch) return
+  const diff = bannerTouchX - touch.clientX
+  const len = partnerBanners.value.length
+  if (Math.abs(diff) > 50 && len > 1) {
+    if (diff > 0) {
+      bannerIndex.value = (bannerIndex.value + 1) % len
+    } else {
+      bannerIndex.value = (bannerIndex.value - 1 + len) % len
+    }
+    startBannerAutoSlide()
+  }
+}
+
+function goToBannerSubmission(banner: PartnerBanner) {
+  router.push({ name: 'banner-submission', params: { bannerId: String(banner.partner_banner_id) } })
+}
+
+async function loadPartnerBanners() {
+  try {
+    const res = await fetchActivePartnerBanners()
+    partnerBanners.value = res.data?.data ?? []
+    startBannerAutoSlide()
+  } catch { /* silent */ }
+}
 
 function formatDate(dateStr: string | null): string {
   if (!dateStr) return '-'
@@ -215,6 +299,7 @@ onMounted(async () => {
 
   await Promise.all([
     notificationStore.refreshUnreadCount(),
+    loadPartnerBanners(),
     fetchDashboardFull().then(res => {
       const data = res.data?.data
       if (data) {
@@ -228,5 +313,9 @@ onMounted(async () => {
     }).catch(() => { /* silent */ }),
     loadPopupNotices(),
   ])
+})
+
+onUnmounted(() => {
+  if (bannerTimer) clearInterval(bannerTimer)
 })
 </script>

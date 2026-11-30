@@ -277,6 +277,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/banner-submission/:bannerId',
+      name: 'banner-submission',
+      component: () => import('../views/banner-submission/BannerSubmissionView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/:pathMatch(.*)*',
       redirect: '/',
     },

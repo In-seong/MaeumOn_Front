@@ -605,3 +605,17 @@ export function createInquiry(data: FormData) {
 export function fetchInquiryDetail(id: number) {
   return api.get(`${BASE}/inquiries/${id}`)
 }
+
+export function fetchActivePartnerBanners() {
+  return api.get(`${BASE}/partner-banners/active`)
+}
+
+export function submitBannerForm(data: {
+  partner_banner_id: number
+  agent_name: string
+  agent_phone: string
+  category: string
+  form_data: Record<string, unknown>
+}) {
+  return api.post(`${BASE}/banner-submissions`, data)
+}
