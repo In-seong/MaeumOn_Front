@@ -47,7 +47,7 @@ export interface DashboardFullData {
     branch_rank: number | null
     branch_total: number | null
   }
-  checklist: { unregistered_db: number; incomplete_claims: number; pending_consultations: number; unconfirmed_assignments: number }
+  checklist: { unregistered_db: number; incomplete_claims: number; pending_consultations: number; unconfirmed_assignments: number; hospital_reservations: number; my_inquiries: number }
   db_distributions: Array<{
     assignment_id: number
     assignment_date: string | null

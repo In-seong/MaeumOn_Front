@@ -230,6 +230,9 @@ const checklist = computed(() => dashboard.value?.checklist ?? {
   unregistered_db: 0,
   incomplete_claims: 0,
   pending_consultations: 0,
+  unconfirmed_assignments: 0,
+  hospital_reservations: 0,
+  my_inquiries: 0,
 })
 
 const formattedToday = computed(() => {
