@@ -288,7 +288,7 @@ const router = createRouter({
     },
     {
       path: '/claim-requests',
-      redirect: '/claims?tab=requests',
+      redirect: '/assignments?tab=requests',
     },
     // CODEF API 로그 (슈퍼 관리자)
     {

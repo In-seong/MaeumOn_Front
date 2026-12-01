@@ -2,7 +2,7 @@
   <div class="p-4 lg:p-6">
     <div class="flex justify-between items-center mb-6">
       <h1 class="text-[20px] lg:text-[22px] font-bold text-[#333]">DB 배분 관리</h1>
-      <div class="flex gap-2">
+      <div v-if="activeTab !== 'requests'" class="flex gap-2">
         <router-link
           to="/assignments/create"
           class="px-3 lg:px-4 py-2 lg:py-2.5 bg-[#FF7B22] text-white rounded-[12px] hover:bg-[#E56D1E] transition-colors text-[13px] lg:text-[14px] font-medium"
@@ -35,8 +35,8 @@
       </button>
     </div>
 
-    <!-- 검색 -->
-    <div class="mb-4">
+    <!-- 검색 (상주 접수 탭에서는 자체 검색 사용) -->
+    <div v-if="activeTab !== 'requests'" class="mb-4">
       <input
         v-model="searchQuery"
         type="text"
@@ -46,14 +46,17 @@
       />
     </div>
 
+    <!-- 상주 접수 탭 -->
+    <ClaimRequestList v-if="requestsLoaded" v-show="activeTab === 'requests'" embedded />
+
     <!-- 로딩 상태 -->
-    <div v-if="isLoading" class="text-center py-10">
+    <div v-if="isLoading && activeTab !== 'requests'" class="text-center py-10">
       <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-[#FF7B22] mx-auto"></div>
       <p class="mt-2 text-[14px] text-[#999]">로딩 중...</p>
     </div>
 
     <!-- 에러 상태 -->
-    <div v-else-if="store.error" class="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-[12px] text-[14px]">
+    <div v-else-if="store.error && activeTab !== 'requests'" class="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-[12px] text-[14px]">
       {{ store.error }}
     </div>
 
@@ -411,7 +414,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch, defineAsyncComponent } from 'vue'
+import { useRoute } from 'vue-router'
 import { useAssignmentStore } from '../../stores/assignmentStore'
 import { useBranchStore } from '../../stores/branchStore'
 import { useSortable } from '../../composables/useSortable'
@@ -419,10 +423,14 @@ import { addClaimRequestFiles, recallClaimRequest } from '../../services/adminAp
 import type { Assignment, AdminClaimRequest, AdminClaimRequestFile } from '../../types'
 import Pagination from '../../components/Pagination.vue'
 
+const ClaimRequestList = defineAsyncComponent(() => import('../claim-requests/ClaimRequestListView.vue'))
+
+const route = useRoute()
 const store = useAssignmentStore()
 const branchStore = useBranchStore()
 const searchQuery = ref('')
-const activeTab = ref<'db' | 'claim'>('db')
+const activeTab = ref<'db' | 'claim' | 'requests'>((route.query.tab as 'db' | 'claim' | 'requests') || 'db')
+const requestsLoaded = ref(activeTab.value === 'requests')
 const { toggleSort, sortParams, sortIcon } = useSortable()
 
 // 청구 배정 상세 모달
@@ -488,11 +496,13 @@ function nextClaimImage() {
 const tabs = [
   { key: 'db' as const, label: 'DB 배분' },
   { key: 'claim' as const, label: '청구 배정' },
+  { key: 'requests' as const, label: '상주 접수' },
 ]
 
-const isLoading = computed(() =>
-  activeTab.value === 'db' ? store.loading : store.claimLoading
-)
+const isLoading = computed(() => {
+  if (activeTab.value === 'requests') return false
+  return activeTab.value === 'db' ? store.loading : store.claimLoading
+})
 
 let searchTimeout: ReturnType<typeof setTimeout>
 
@@ -503,10 +513,14 @@ function debouncedSearch() {
   }, 300)
 }
 
-function switchTab(tab: 'db' | 'claim') {
+function switchTab(tab: 'db' | 'claim' | 'requests') {
   activeTab.value = tab
   searchQuery.value = ''
-  fetchData()
+  if (tab === 'requests') {
+    requestsLoaded.value = true
+  } else {
+    fetchData()
+  }
 }
 
 async function fetchData(page = 1) {
