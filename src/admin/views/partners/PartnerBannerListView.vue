@@ -246,11 +246,12 @@ function formatDate(d: string | null): string {
         <div class="flex items-center gap-2">
           <label class="text-[13px] font-medium text-[#555]">활성 상태</label>
           <button
-            class="w-10 h-6 rounded-full transition-colors relative"
+            type="button"
+            class="w-11 h-6 rounded-full transition-colors relative flex-shrink-0"
             :class="form.is_active ? 'bg-[#FF6B2D]' : 'bg-[#CCC]'"
             @click="form.is_active = !form.is_active"
           >
-            <span class="absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform" :class="form.is_active ? 'translate-x-4' : 'translate-x-0.5'" />
+            <span class="absolute top-[2px] left-[2px] w-5 h-5 bg-white rounded-full shadow transition-transform" :class="form.is_active ? 'translate-x-5' : 'translate-x-0'" />
           </button>
         </div>
       </div>
