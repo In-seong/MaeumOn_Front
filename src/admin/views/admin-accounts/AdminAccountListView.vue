@@ -33,9 +33,9 @@
             <td class="px-6 py-4 whitespace-nowrap text-[14px] text-[#999]">{{ admin.account?.username }}</td>
             <td class="px-6 py-4 whitespace-nowrap">
               <span
-                :class="admin.admin_role === 'SUPER' ? 'bg-purple-50 text-purple-600' : 'bg-blue-50 text-blue-600'"
+                :class="admin.admin_role === 'SUPER' ? 'bg-purple-50 text-purple-600' : admin.admin_role === 'PARTNER' ? 'bg-orange-50 text-orange-600' : 'bg-blue-50 text-blue-600'"
                 class="px-2 py-0.5 text-[11px] font-medium rounded-full"
-              >{{ admin.admin_role === 'SUPER' ? '슈퍼' : '지사' }}</span>
+              >{{ admin.admin_role === 'SUPER' ? '슈퍼' : admin.admin_role === 'PARTNER' ? '협력업체' : '지사' }}</span>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-[14px] text-[#999] hidden sm:table-cell">
               {{ admin.branch?.branch_name || '-' }}
@@ -104,6 +104,10 @@
                   <input type="radio" v-model="form.admin_role" value="BRANCH" class="accent-[#FF7B22]" />
                   <span class="text-[13px] text-[#333]">지사 관리자</span>
                 </label>
+                <label class="flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" v-model="form.admin_role" value="PARTNER" class="accent-[#FF7B22]" />
+                  <span class="text-[13px] text-[#333]">협력업체</span>
+                </label>
               </div>
             </div>
             <div v-if="form.admin_role === 'BRANCH'">
@@ -154,7 +158,7 @@ const form = ref({
   name: '',
   phone: '',
   email: '',
-  admin_role: 'BRANCH' as 'SUPER' | 'BRANCH',
+  admin_role: 'BRANCH' as 'SUPER' | 'BRANCH' | 'PARTNER',
   branch_id: '' as string | number,
 })
 

@@ -465,7 +465,7 @@ export interface AdminAccountData {
   email?: string
   department?: string
   position?: string
-  admin_role: 'SUPER' | 'BRANCH'
+  admin_role: 'SUPER' | 'BRANCH' | 'PARTNER'
   branch_id?: number
   is_active: boolean
   account?: { account_id: number; username: string; is_active: boolean }
