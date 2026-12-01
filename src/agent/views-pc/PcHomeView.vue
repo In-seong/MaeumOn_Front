@@ -51,7 +51,8 @@
         v-for="item in quickMenuItems"
         :key="item.path"
         :to="item.path"
-        class="bg-white rounded-[14px] shadow-[0_4px_16px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.06)] border border-white/80 p-5 flex items-center gap-4 hover:shadow-[0_6px_24px_rgba(0,0,0,0.12)] transition-shadow"
+        class="rounded-[14px] shadow-[0_4px_16px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.06)] border border-white/80 p-5 flex items-center gap-4 hover:shadow-[0_6px_24px_rgba(0,0,0,0.12)] transition-shadow"
+        :class="item.bgClass ?? 'bg-white'"
       >
         <img
           :src="`${baseUrl}icons/3d/${item.image}`"
@@ -69,7 +70,7 @@
     <div class="grid grid-cols-3 gap-6">
       <!-- 숨은 보험금 배너 -->
       <button
-        class="col-span-1 relative overflow-hidden bg-white rounded-[14px] shadow-[0_4px_16px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.06)] border border-white/80 px-5 py-6 text-left hover:shadow-[0_6px_24px_rgba(0,0,0,0.12)] transition-shadow min-h-[120px]"
+        class="col-span-1 relative overflow-hidden bg-[#FFF0E6] rounded-[14px] shadow-[0_4px_16px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.06)] border border-white/80 px-5 py-6 text-left hover:shadow-[0_6px_24px_rgba(0,0,0,0.12)] transition-shadow min-h-[120px]"
         @click="router.push('/unclaimed')"
       >
         <span class="block text-[16px] font-bold text-[#333]">숨은 보험금</span>
@@ -203,7 +204,7 @@ const allQuickMenuItems = [
   { image: '03_new_claim.png', label: '새 청구', sub: '보험금 청구하기', path: '/claims/new', review: false },
   { image: '04_messages.png', label: '메시지', sub: '안내 메시지 발송', path: '/messages/send', review: true },
   { image: '05_db_distribution.png', label: 'DB배분', sub: '신규 고객 배분', path: '/db-distribution', review: true },
-  { image: '06_insurance_health.png', label: '보험·건강', sub: '보험 건강정보 조회', path: '/codef', review: false },
+  { image: '06_insurance_health.png', label: '보험·건강', sub: '보험 건강정보 조회', path: '/codef', review: false, bgClass: 'bg-[#FFF0E6]' },
 ]
 
 const quickMenuItems = computed(() =>

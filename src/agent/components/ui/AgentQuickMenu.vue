@@ -3,7 +3,8 @@
     <button
       v-for="item in menuItems"
       :key="item.label"
-      class="flex flex-col bg-white rounded-[14px] shadow-[0_4px_16px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.06)] border border-white/80 text-left active:scale-[0.97] transition-transform overflow-hidden"
+      class="flex flex-col rounded-[14px] shadow-[0_4px_16px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.06)] border border-white/80 text-left active:scale-[0.97] transition-transform overflow-hidden"
+      :class="item.bgClass ?? 'bg-white'"
       @click="router.push(item.path)"
     >
       <div class="px-2.5 pt-2.5 pb-1">
@@ -38,7 +39,7 @@ const allMenuItems = [
   { label: '새 청구', sub: '보험금 청구하기', path: '/claims/new', image: `${import.meta.env.BASE_URL}icons/3d/03_new_claim.png`, review: false },
   { label: '메세지', sub: '안내 메세지 발송', path: '/messages/send', image: `${import.meta.env.BASE_URL}icons/3d/04_messages.png`, review: true },
   { label: 'DB 배분', sub: '배분 내역 관리', path: '/db-distribution', image: `${import.meta.env.BASE_URL}icons/3d/05_db_distribution.png`, review: true },
-  { label: '보험·건강', sub: '보험 건강정보 조회', path: '/codef', image: `${import.meta.env.BASE_URL}icons/3d/06_insurance_health.png`, review: false },
+  { label: '보험·건강', sub: '보험 건강정보 조회', path: '/codef', image: `${import.meta.env.BASE_URL}icons/3d/06_insurance_health.png`, review: false, bgClass: 'bg-[#FFF0E6]' },
 ]
 
 const menuItems = computed(() =>
