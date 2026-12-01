@@ -103,9 +103,10 @@
           v-if="partnerBanners[bannerIndex]?.image_url"
           :src="partnerBanners[bannerIndex]!.image_url!"
           :alt="partnerBanners[bannerIndex]!.title"
-          class="w-full h-[80px] object-cover block"
+          class="w-full block rounded-[14px]"
+          style="aspect-ratio: 720/320;"
         />
-        <div v-else class="w-full h-[80px] bg-gradient-to-r from-[#FF6B2D] to-[#FF9B6B] flex items-center justify-center">
+        <div v-else class="w-full h-[100px] bg-gradient-to-r from-[#FF6B2D] to-[#FF9B6B] flex items-center justify-center">
           <span class="text-white text-[14px] font-bold">{{ partnerBanners[bannerIndex]?.title }}</span>
         </div>
         <div v-if="partnerBanners.length > 1" class="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5">
