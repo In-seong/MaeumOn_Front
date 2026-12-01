@@ -46,7 +46,7 @@
             <div class="flex"><span class="text-[13px] text-[#888] w-[100px]">지급일</span><span class="text-[13px] text-[#333]">{{ claim.paid_date ? formatDate(claim.paid_date) : '-' }}</span></div>
           </div>
 
-          <div class="pt-4 border-t border-[#F0F0F0]">
+          <div v-if="!isPartner" class="pt-4 border-t border-[#F0F0F0]">
             <label class="block text-[13px] font-medium text-[#555] mb-2">상태 변경</label>
             <div class="flex gap-2">
               <select v-model="newStatus" class="flex-1 px-3 py-2.5 bg-[#F8F8F8] border border-[#E8E8E8] rounded-[10px] text-[14px] text-[#333]">
@@ -139,12 +139,15 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { useAuthStore } from '../../stores/authStore'
 import { claimApi } from '@shared/services/insuranceApi'
 import { CLAIM_STATUS_OPTIONS } from '@shared/types'
 import type { InsuranceClaim } from '@shared/types'
 
 const router = useRouter()
 const route = useRoute()
+const authStore = useAuthStore()
+const isPartner = computed(() => authStore.user?.admin?.admin_role === 'PARTNER')
 
 const claimId = computed(() => Number(route.params.id))
 const claim = ref<InsuranceClaim | null>(null)

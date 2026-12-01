@@ -210,10 +210,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, watch, defineAsyncComponent } from 'vue'
+import { ref, reactive, computed, onMounted, watch, defineAsyncComponent } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { claimApi } from '@shared/services/insuranceApi'
 import { CLAIM_STATUS_OPTIONS } from '@shared/types'
+import { useAuthStore } from '../stores/authStore'
 import { useBranchStore } from '../stores/branchStore'
 import { useSortable } from '../composables/useSortable'
 import Pagination from '../components/Pagination.vue'
@@ -221,10 +222,14 @@ import type { InsuranceClaim, PaginatedResponse } from '@shared/types'
 
 const ClaimRequestList = defineAsyncComponent(() => import('./claim-requests/ClaimRequestListView.vue'))
 
-const tabs = [
+const authStore = useAuthStore()
+const isPartner = computed(() => authStore.user?.admin?.admin_role === 'PARTNER')
+
+const allTabs = [
   { key: 'claims', label: '청구 처리' },
   { key: 'requests', label: '상주 접수' },
 ]
+const tabs = computed(() => isPartner.value ? allTabs.filter(t => t.key === 'claims') : allTabs)
 
 const router = useRouter()
 const route = useRoute()

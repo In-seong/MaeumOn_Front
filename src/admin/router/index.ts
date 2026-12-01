@@ -186,13 +186,13 @@ const router = createRouter({
       path: '/claims',
       name: 'claims',
       component: () => import('../views/ClaimsView.vue'),
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, partnerAllowed: true },
     },
     {
       path: '/claims/:id',
       name: 'claim-detail',
       component: () => import('../views/claims/ClaimDetailView.vue'),
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, partnerAllowed: true },
     },
     // 동의서 관리 (슈퍼 관리자)
     {
@@ -369,8 +369,8 @@ router.beforeEach(async (to, _from, next) => {
         next({ name: 'dashboard' })
         return
       }
-      if (adminRole === 'PARTNER' && to.name !== 'dashboard' && !to.meta.partnerAllowed) {
-        next({ name: 'partner-banners' })
+      if (adminRole === 'PARTNER' && !to.meta.partnerAllowed) {
+        next({ name: 'claims' })
         return
       }
     }

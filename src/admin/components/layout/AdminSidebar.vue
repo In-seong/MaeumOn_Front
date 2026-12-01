@@ -38,9 +38,8 @@ const navGroups: NavGroup[] = [
   {
     title: '',
     collapsible: false,
-    partnerVisible: true,
     items: [
-      { label: '대시보드', icon: 'dashboard', to: '/', match: ['/'], partnerVisible: true },
+      { label: '대시보드', icon: 'dashboard', to: '/', match: ['/'] },
     ],
   },
   {
@@ -56,11 +55,12 @@ const navGroups: NavGroup[] = [
   {
     title: '설계사 앱',
     collapsible: true,
+    partnerVisible: true,
     items: [
       { label: '양식 관리', icon: 'description', to: '/templates', match: ['/templates'], superOnly: true },
       { label: '다운로드 파일관리', icon: 'download', to: '/form-downloads', match: ['/form-downloads'], superOnly: true },
       { label: '동의서 관리', icon: 'verified_user', to: '/consent-templates', match: ['/consent-templates'], superOnly: true },
-      { label: '청구 관리', icon: 'receipt_long', to: '/claims', match: ['/claims', '/claim-requests'] },
+      { label: '청구 관리', icon: 'receipt_long', to: '/claims', match: ['/claims', '/claim-requests'], partnerVisible: true },
       { label: '배정 통계', icon: 'leaderboard', to: '/claim-statistics', match: ['/claim-statistics'] },
     ],
   },
@@ -90,7 +90,7 @@ const navGroups: NavGroup[] = [
     partnerVisible: true,
     items: [
       { label: '업체 관리', icon: 'handshake', to: '/partners', match: ['/partners'], superOnly: true },
-      { label: '배너 관리', icon: 'ad_units', to: '/partner-banners', match: ['/partner-banners'], partnerVisible: true },
+      { label: '배너 관리', icon: 'ad_units', to: '/partner-banners', match: ['/partner-banners'] },
       { label: '상담 신청 DB', icon: 'database', to: '/banner-submissions', match: ['/banner-submissions'], partnerVisible: true },
     ],
   },
