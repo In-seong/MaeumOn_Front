@@ -22,29 +22,6 @@
       </div>
     </div>
 
-    <!-- 협력업체 배너 -->
-    <div v-if="partnerBanners.length > 0" class="mb-6 max-w-[480px]">
-      <div class="relative overflow-hidden rounded-[14px] shadow-[0_2px_8px_rgba(0,0,0,0.08)] cursor-pointer" @click="goToBannerSubmission(partnerBanners[bannerIndex]!)">
-        <img
-          v-if="partnerBanners[bannerIndex]?.image_url"
-          :src="partnerBanners[bannerIndex]!.image_url!"
-          :alt="partnerBanners[bannerIndex]!.title"
-          class="w-full h-auto block"
-        />
-        <div v-else class="w-full h-[100px] bg-gradient-to-r from-[#FF6B2D] to-[#FF9B6B] flex items-center justify-center">
-          <span class="text-white text-[16px] font-bold">{{ partnerBanners[bannerIndex]?.title }}</span>
-        </div>
-        <div v-if="partnerBanners.length > 1" class="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5">
-          <span
-            v-for="(_, i) in partnerBanners"
-            :key="i"
-            class="w-[6px] h-[6px] rounded-full transition-colors"
-            :class="i === bannerIndex ? 'bg-white' : 'bg-white/50'"
-          />
-        </div>
-      </div>
-    </div>
-
     <!-- 퀵메뉴 2행 3열 -->
     <div class="grid grid-cols-3 gap-4 mb-6">
       <router-link
@@ -119,6 +96,34 @@
       </div>
     </div>
 
+    <!-- 협력업체 배너 -->
+    <div v-if="partnerBanners.length > 0" class="mt-6 max-w-[480px]">
+      <div class="relative overflow-hidden rounded-[14px] shadow-[0_2px_8px_rgba(0,0,0,0.08)] cursor-pointer" @click="goToBannerSubmission(partnerBanners[bannerIndex]!)">
+        <img
+          v-if="partnerBanners[bannerIndex]?.image_url"
+          :src="partnerBanners[bannerIndex]!.image_url!"
+          :alt="partnerBanners[bannerIndex]!.title"
+          class="w-full h-auto block"
+        />
+        <div v-else class="w-full h-[100px] bg-gradient-to-r from-[#FF6B2D] to-[#FF9B6B] flex items-center justify-center">
+          <span class="text-white text-[16px] font-bold">{{ partnerBanners[bannerIndex]?.title }}</span>
+        </div>
+        <div v-if="partnerBanners.length > 1" class="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5">
+          <span
+            v-for="(_, i) in partnerBanners"
+            :key="i"
+            class="w-[6px] h-[6px] rounded-full transition-colors"
+            :class="i === bannerIndex ? 'bg-white' : 'bg-white/50'"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- 즐겨찾기 -->
+    <div class="mt-6 max-w-[480px]">
+      <AgentFavorites />
+    </div>
+
     <!-- 팝업 공지 모달 -->
     <div
       v-if="currentPopup"
@@ -160,6 +165,7 @@ import { useNotificationStore } from '../stores/notificationStore'
 import { fetchDashboardFull, fetchActivePopupNotices, fetchActivePartnerBanners } from '../services/agentApi'
 import type { DashboardFullData, PopupNoticeItem } from '../services/agentApi'
 import type { PartnerBanner } from '../types'
+import AgentFavorites from '../components/ui/AgentFavorites.vue'
 
 const router = useRouter()
 const baseUrl = import.meta.env.BASE_URL

@@ -26,6 +26,30 @@
           </div>
         </section>
 
+        <!-- 퀵 메뉴 -->
+        <section class="mb-4">
+          <AgentQuickMenu />
+        </section>
+
+        <!-- 숨은 보험금 찾기 -->
+        <section class="mb-4">
+          <button
+            class="w-full bg-[#FFF0E6] rounded-[14px] shadow-[0_4px_16px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.06)] border border-white/80 p-4 flex items-center gap-4 text-left active:scale-[0.98] transition-transform"
+            @click="router.push('/unclaimed')"
+          >
+            <div class="flex-1">
+              <h3 class="text-[16px] font-bold text-[#333]">숨은 보험금</h3>
+              <p class="text-[12px] text-[#888] mt-0.5">미청구 의료비 찾기</p>
+            </div>
+            <img
+              :src="`${baseUrl}icons/3d/07_find_insurance_money.png`"
+              alt="숨은 보험금"
+              class="w-[64px] h-[64px] object-contain"
+              loading="lazy"
+            />
+          </button>
+        </section>
+
         <!-- 협력업체 배너 캐러셀 -->
         <section v-if="partnerBanners.length > 0" class="mb-4">
           <div class="relative overflow-hidden rounded-[14px] shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
@@ -63,28 +87,9 @@
           </div>
         </section>
 
-        <!-- 퀵 메뉴 -->
+        <!-- 즐겨찾기 -->
         <section class="mb-4">
-          <AgentQuickMenu />
-        </section>
-
-        <!-- 숨은 보험금 찾기 -->
-        <section class="mb-4">
-          <button
-            class="w-full bg-[#FFF0E6] rounded-[14px] shadow-[0_4px_16px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.06)] border border-white/80 p-4 flex items-center gap-4 text-left active:scale-[0.98] transition-transform"
-            @click="router.push('/unclaimed')"
-          >
-            <div class="flex-1">
-              <h3 class="text-[16px] font-bold text-[#333]">숨은 보험금</h3>
-              <p class="text-[12px] text-[#888] mt-0.5">미청구 의료비 찾기</p>
-            </div>
-            <img
-              :src="`${baseUrl}icons/3d/07_find_insurance_money.png`"
-              alt="숨은 보험금"
-              class="w-[64px] h-[64px] object-contain"
-              loading="lazy"
-            />
-          </button>
+          <AgentFavorites />
         </section>
 
         <!-- DB 배분 고객 -->
@@ -161,6 +166,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AgentAppHeader from '../components/layout/AgentAppHeader.vue'
 import AgentQuickMenu from '../components/ui/AgentQuickMenu.vue'
+import AgentFavorites from '../components/ui/AgentFavorites.vue'
 import { useAgentAuthStore } from '../stores/agentAuthStore'
 import { useNotificationStore } from '../stores/notificationStore'
 import { fetchDashboardFull, registerFcmToken, fetchActivePopupNotices, fetchActivePartnerBanners } from '../services/agentApi'
