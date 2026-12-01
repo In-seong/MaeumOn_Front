@@ -1,6 +1,6 @@
 <template>
-  <div class="min-h-screen bg-gradient-to-b from-[#FFF3ED] to-[#FFFFFF] flex justify-center">
-    <div class="w-full max-w-[402px] h-screen relative bg-gradient-to-b from-[#FFF3ED] to-[#FFFFFF]">
+  <div class="min-h-screen bg-[#F4F5F7] flex justify-center">
+    <div class="w-full max-w-[402px] h-screen relative bg-[#F4F5F7]">
       <AgentAppHeader :unread-count="unreadCount" />
 
       <main class="px-4 py-3 pb-24 overflow-y-auto scrollbar-hide" style="height: calc(100dvh - 56px);">
@@ -17,7 +17,7 @@
 
         <!-- 기간 선택 -->
         <section class="mb-4">
-          <div class="flex items-center gap-2 bg-white rounded-xl px-3 py-2.5 shadow-[0_1px_4px_rgba(0,0,0,0.06)]">
+          <div class="flex items-center gap-2 bg-white rounded-2xl px-3 py-2.5 shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="1.5" stroke-linecap="round">
               <rect x="3" y="4" width="18" height="18" rx="2"/>
               <path d="M16 2v4M8 2v4M3 10h18"/>
@@ -26,19 +26,18 @@
           </div>
         </section>
 
-        <!-- 실적 카드 (밝은 베이지) -->
+        <!-- 실적 카드 -->
         <section class="mb-4">
-          <div class="rounded-2xl p-5" style="background: linear-gradient(135deg, #FFF8F0 0%, #FFF3E8 100%);">
-            <p class="text-[13px] text-[#999] mb-1">{{ currentMonth }}월의 실적</p>
-            <p class="text-[32px] font-extrabold leading-none tracking-tight text-[#8B6914]">{{ formatWon(perf.contracts_amount) }}</p>
-            <div class="flex items-center justify-between mt-3 text-[12px] text-[#888]">
+          <div class="px-1">
+            <p class="text-[16px] font-bold text-[#191C24] mb-1">{{ currentMonth }}월의 실적</p>
+            <p class="text-[40px] font-bold leading-none tracking-tight text-[#B9531A]">{{ formatWon(perf.contracts_amount) }}</p>
+            <div class="flex items-center justify-between mt-3 text-[14px] font-medium text-[#8E3D10]">
               <span>DB {{ perf.db_count }}건 중 계약 {{ perf.contracts_count }}건</span>
               <span>체결률 {{ perf.conversion_rate }}%</span>
             </div>
-            <div class="mt-2 h-2 rounded-full bg-[#E8E0D0] overflow-hidden">
+            <div class="mt-2 h-2 rounded-full bg-[#8E3D10] overflow-hidden">
               <div
-                class="h-full rounded-full transition-all duration-500"
-                style="background: linear-gradient(90deg, #D4A843 0%, #C49530 100%);"
+                class="h-full rounded-full bg-[#EDB83D] transition-all duration-500"
                 :style="{ width: Math.min(perf.conversion_rate, 100) + '%' }"
               />
             </div>
@@ -47,20 +46,20 @@
 
         <!-- 실적 요약 3열 -->
         <section class="mb-5">
-          <div class="bg-white rounded-2xl shadow-[0_1px_6px_rgba(0,0,0,0.06)] flex divide-x divide-[#F0F0F0]">
-            <div class="flex-1 py-4 text-center">
-              <p class="text-[11px] text-[#999] mb-1">DB</p>
-              <p class="text-[22px] font-extrabold text-[#222]">{{ perf.db_count }}<span class="text-[13px] font-bold text-[#999]">건</span></p>
+          <div class="flex gap-2">
+            <div class="flex-1 bg-white rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.06)] p-3 text-center">
+              <p class="text-[14px] text-[#626A79] mb-1">DB</p>
+              <p class="text-[24px] font-bold text-[#191C24]">{{ perf.db_count }}<span class="text-[14px] font-bold text-[#626A79]">건</span></p>
             </div>
-            <div class="flex-1 py-4 text-center">
-              <p class="text-[11px] text-[#999] mb-1">신규 고객</p>
-              <p class="text-[22px] font-extrabold text-[#222]">{{ perf.new_customers }}<span class="text-[13px] font-bold text-[#999]">명</span></p>
+            <div class="flex-1 bg-white rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.06)] p-3 text-center">
+              <p class="text-[14px] text-[#626A79] mb-1">신규 고객</p>
+              <p class="text-[24px] font-bold text-[#191C24]">{{ perf.new_customers }}<span class="text-[14px] font-bold text-[#626A79]">명</span></p>
             </div>
-            <div class="flex-1 py-4 text-center">
-              <p class="text-[11px] text-[#999] mb-1">지점 순위</p>
+            <div class="flex-1 bg-white rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.06)] p-3 text-center">
+              <p class="text-[14px] text-[#626A79] mb-1">지점 순위</p>
               <template v-if="perf.branch_rank != null && perf.branch_total != null">
-                <p class="text-[11px] text-[#BBB]">{{ perf.branch_total }}명 중</p>
-                <p class="text-[22px] font-extrabold text-[#222]">{{ perf.branch_rank }}<span class="text-[13px] font-bold text-[#999]">위</span></p>
+                <p class="text-[11px] text-[#626A79]">{{ perf.branch_total }}명 중</p>
+                <p class="text-[24px] font-bold text-[#191C24]">{{ perf.branch_rank }}<span class="text-[14px] font-bold text-[#626A79]">위</span></p>
               </template>
               <p v-else class="text-[16px] font-bold text-[#CCC] mt-1">-</p>
             </div>
@@ -69,11 +68,11 @@
 
         <!-- 업무 현황 -->
         <section class="mb-5">
-          <h3 class="text-[16px] font-bold text-[#222] mb-3">업무 현황</h3>
+          <h3 class="text-[16px] font-bold text-[#191C24] mb-3">업무 현황</h3>
 
           <!-- 미등록 DB (강조 배너) -->
           <button
-            class="w-full flex items-center gap-3 bg-[#FF6B2D] rounded-2xl px-4 py-3.5 mb-3 active:opacity-90"
+            class="w-full flex items-center gap-3 bg-[#C43D2E] rounded-2xl px-4 py-4 mb-3 shadow-[0_2px_8px_rgba(0,0,0,0.06)] active:opacity-90"
             @click="router.push('/db-distribution')"
           >
             <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
@@ -96,7 +95,7 @@
           <div class="grid grid-cols-2 gap-2.5">
             <!-- 미완료 청구 -->
             <button
-              class="bg-[#F5F7F7] rounded-2xl p-3.5 text-left active:bg-[#EDEDED]"
+              class="bg-white rounded-2xl p-4 text-left shadow-[0_2px_8px_rgba(0,0,0,0.06)] active:bg-[#FAFAFA]"
               @click="router.push('/claims')"
             >
               <div class="flex items-center gap-1.5 mb-2">
@@ -113,7 +112,7 @@
 
             <!-- 병원 예약 -->
             <button
-              class="bg-[#F5F7F7] rounded-2xl p-3.5 text-left active:bg-[#EDEDED]"
+              class="bg-white rounded-2xl p-4 text-left shadow-[0_2px_8px_rgba(0,0,0,0.06)] active:bg-[#FAFAFA]"
               @click="router.push('/schedule')"
             >
               <div class="flex items-center gap-1.5 mb-2">
@@ -130,7 +129,7 @@
 
             <!-- 고객 문의 -->
             <button
-              class="bg-[#F5F7F7] rounded-2xl p-3.5 text-left active:bg-[#EDEDED]"
+              class="bg-white rounded-2xl p-4 text-left shadow-[0_2px_8px_rgba(0,0,0,0.06)] active:bg-[#FAFAFA]"
               @click="router.push('/consultations')"
             >
               <div class="flex items-center gap-1.5 mb-2">
@@ -147,7 +146,7 @@
 
             <!-- 내 문의 -->
             <button
-              class="bg-[#F5F7F7] rounded-2xl p-3.5 text-left active:bg-[#EDEDED]"
+              class="bg-white rounded-2xl p-4 text-left shadow-[0_2px_8px_rgba(0,0,0,0.06)] active:bg-[#FAFAFA]"
               @click="router.push('/consultations')"
             >
               <div class="flex items-center gap-1.5 mb-2">
@@ -169,20 +168,20 @@
         <section class="mb-5">
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2">
-              <h3 class="text-[16px] font-bold text-[#222]">오늘의 일정</h3>
+              <h3 class="text-[16px] font-bold text-[#191C24]">오늘의 일정</h3>
               <span v-if="scheduleCount > 0" class="min-w-[20px] h-[20px] flex items-center justify-center rounded-full bg-[#FF6B2D] text-white text-[11px] font-bold px-1.5">{{ scheduleCount }}</span>
             </div>
             <span class="text-[12px] text-[#999]">{{ formattedShortDate }}</span>
           </div>
 
-          <div v-if="!dashboard || dashboard.today_schedules.length === 0" class="bg-white rounded-2xl shadow-[0_1px_6px_rgba(0,0,0,0.06)] p-6 text-center">
+          <div v-if="!dashboard || dashboard.today_schedules.length === 0" class="bg-white rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.06)] p-6 text-center">
             <svg class="mx-auto mb-2 text-[#DDD]" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
               <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
             </svg>
             <p class="text-[13px] text-[#BBB]">오늘 예정된 일정이 없습니다</p>
           </div>
 
-          <div v-else class="bg-white rounded-2xl shadow-[0_1px_6px_rgba(0,0,0,0.06)] overflow-hidden">
+          <div v-else class="bg-white rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.06)] overflow-hidden">
             <button
               v-for="(sch, idx) in dashboard.today_schedules"
               :key="sch.event_id"
@@ -224,10 +223,10 @@
         <!-- 공지 · 교육 -->
         <section v-if="dashboard && dashboard.notices.length > 0" class="mb-5">
           <div class="flex items-center gap-2 mb-3">
-            <h3 class="text-[16px] font-bold text-[#222]">공지 · 교육</h3>
+            <h3 class="text-[16px] font-bold text-[#191C24]">공지 · 교육</h3>
             <span v-if="dashboard.notices.length > 0" class="min-w-[20px] h-[20px] flex items-center justify-center rounded-full bg-[#FF6B2D] text-white text-[11px] font-bold px-1.5">{{ dashboard.notices.length }}</span>
           </div>
-          <div class="bg-white rounded-2xl shadow-[0_1px_6px_rgba(0,0,0,0.06)] overflow-hidden">
+          <div class="bg-white rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.06)] overflow-hidden">
             <div
               v-for="(notice, idx) in dashboard.notices"
               :key="notice.notice_id"
