@@ -69,10 +69,10 @@
                   v-if="banner.image_url"
                   :src="banner.image_url"
                   :alt="banner.title"
-                  class="w-full h-auto block"
+                  class="w-full h-[80px] object-cover block"
                 />
-                <div v-else class="w-full h-[120px] bg-gradient-to-r from-[#FF6B2D] to-[#FF9B6B] flex items-center justify-center">
-                  <span class="text-white text-[16px] font-bold">{{ banner.title }}</span>
+                <div v-else class="w-full h-[80px] bg-gradient-to-r from-[#FF6B2D] to-[#FF9B6B] flex items-center justify-center">
+                  <span class="text-white text-[14px] font-bold">{{ banner.title }}</span>
                 </div>
               </div>
             </div>
