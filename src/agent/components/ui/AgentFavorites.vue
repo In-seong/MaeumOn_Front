@@ -116,7 +116,7 @@ const ALL_MENU_OPTIONS: FavoriteMenuItem[] = [
   { key: 'new-insurance', label: '신규 보험 조회', path: '/unclaimed', image: 'fav_new_insurance.png' },
   { key: 'claim-form', label: '청구서 양식', path: '/forms', image: 'fav_claim_form.png' },
   { key: 'awards', label: '시상연', path: '/statistics', image: 'fav_awards.png' },
-  { key: 'dashboard', label: '대시보드', path: '/statistics', image: 'fav_dashboard.png' },
+  { key: 'statistics', label: '통계', path: '/statistics', image: 'fav_dashboard.png' },
 ]
 
 const DEFAULT_KEYS = ['schedule', 'qna', 'new-claim', 'existing-claim']
