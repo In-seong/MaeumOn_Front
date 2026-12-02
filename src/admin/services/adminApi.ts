@@ -15,6 +15,7 @@ import type {
   MaintenanceTask,
   InquiryItem,
   AdminPartner, AdminPartnerBanner, AdminBannerSubmission,
+  AdminUnclaimedSession, AdminUnclaimedResult, AdminUnclaimedStatistics,
 } from '../types'
 
 const BASE = '/admin'
@@ -667,3 +668,19 @@ export const fetchInquiryDetail = (id: number) =>
 
 export const answerInquiry = (id: number, answer: string) =>
   api.put<ApiResponse<InquiryItem>>(`${BASE}/inquiries/${id}/answer`, { answer })
+
+// ===== 숨은보험금 관리 =====
+export const fetchUnclaimedSessions = (params?: Record<string, unknown>) =>
+  api.get<ApiResponse<LaravelPagination<AdminUnclaimedSession>>>(`${BASE}/unclaimed/sessions`, { params })
+
+export const fetchUnclaimedSessionDetail = (sessionId: number) =>
+  api.get<ApiResponse<AdminUnclaimedSession>>(`${BASE}/unclaimed/sessions/${sessionId}`)
+
+export const assignUnclaimedAgent = (sessionId: number, agentId: string) =>
+  api.put<ApiResponse<AdminUnclaimedSession>>(`${BASE}/unclaimed/sessions/${sessionId}/assign-agent`, { agent_id: agentId })
+
+export const updateUnclaimedResultStatus = (resultId: number, data: { claim_status: string; claim_id?: number; notes?: string }) =>
+  api.put<ApiResponse<AdminUnclaimedResult>>(`${BASE}/unclaimed/results/${resultId}/status`, data)
+
+export const fetchUnclaimedStatistics = () =>
+  api.get<ApiResponse<AdminUnclaimedStatistics>>(`${BASE}/unclaimed/statistics`)

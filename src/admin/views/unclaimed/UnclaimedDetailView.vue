@@ -1,0 +1,263 @@
+<template>
+  <div class="p-4 lg:p-6">
+    <!-- 헤더 -->
+    <div class="mb-6 flex items-center gap-3">
+      <button class="p-1.5 hover:bg-[#F5F5F5] rounded-lg transition-colors" @click="router.push('/unclaimed')">
+        <svg class="w-5 h-5 text-[#333]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div>
+        <h1 class="text-[20px] lg:text-[22px] font-bold text-[#333]">숨은 보험금 상세</h1>
+        <p class="text-[13px] text-[#999] mt-0.5">세션 #{{ sessionId }}</p>
+      </div>
+    </div>
+
+    <!-- 로딩 -->
+    <div v-if="loading" class="text-center py-10">
+      <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-[#FF7B22] mx-auto"></div>
+    </div>
+
+    <template v-else-if="session">
+      <div class="grid lg:grid-cols-3 gap-4">
+        <!-- 고객 정보 -->
+        <div class="bg-white rounded-[14px] border border-[#E8E8E8] p-5">
+          <h2 class="text-[15px] font-bold text-[#333] mb-4">고객 정보</h2>
+          <dl class="space-y-3 text-[14px]">
+            <div class="flex justify-between">
+              <dt class="text-[#999]">이름</dt>
+              <dd class="font-medium text-[#333]">{{ session.customer_name }}</dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-[#999]">전화번호</dt>
+              <dd class="text-[#333]">{{ formatPhone(session.customer_phone) }}</dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-[#999]">생년월일</dt>
+              <dd class="text-[#333]">{{ session.customer_birth_date }}</dd>
+            </div>
+            <div v-if="session.customer_address" class="flex justify-between">
+              <dt class="text-[#999]">주소</dt>
+              <dd class="text-[#333]">{{ session.customer_address }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- 세션 정보 -->
+        <div class="bg-white rounded-[14px] border border-[#E8E8E8] p-5">
+          <h2 class="text-[15px] font-bold text-[#333] mb-4">세션 정보</h2>
+          <dl class="space-y-3 text-[14px]">
+            <div class="flex justify-between">
+              <dt class="text-[#999]">상태</dt>
+              <dd><span :class="statusBadgeClass(session.status)">{{ statusLabel(session.status) }}</span></dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-[#999]">생성일</dt>
+              <dd class="text-[#333]">{{ formatDateTime(session.created_at) }}</dd>
+            </div>
+            <div v-if="session.analyzed_at" class="flex justify-between">
+              <dt class="text-[#999]">분석완료</dt>
+              <dd class="text-[#333]">{{ formatDateTime(session.analyzed_at) }}</dd>
+            </div>
+            <div class="flex justify-between">
+              <dt class="text-[#999]">총 미청구액</dt>
+              <dd class="font-bold text-[#FF7B22]">{{ formatMoney(Number(session.total_unclaimed_amount ?? 0)) }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- 담당설계사 지정 -->
+        <div class="bg-white rounded-[14px] border border-[#E8E8E8] p-5">
+          <h2 class="text-[15px] font-bold text-[#333] mb-4">담당 설계사</h2>
+          <div v-if="session.agent" class="mb-3 p-3 bg-[#F9F9F9] rounded-[10px]">
+            <p class="text-[14px] font-medium text-[#333]">{{ session.agent.name }}</p>
+            <p class="text-[12px] text-[#999]">{{ session.agent_id }}</p>
+          </div>
+          <div v-else class="mb-3 text-[14px] text-[#999]">미지정</div>
+
+          <div class="flex gap-2">
+            <select
+              v-model="selectedAgentId"
+              class="flex-1 px-3 py-2.5 border border-[#E0E0E0] rounded-[10px] text-[14px] bg-white focus:outline-none focus:border-[#FF7B22]"
+            >
+              <option value="">설계사 선택</option>
+              <option v-for="a in agentList" :key="a.agent_id" :value="a.agent_id">{{ a.name }}</option>
+            </select>
+            <button
+              class="px-4 py-2.5 bg-[#FF7B22] text-white text-[13px] font-medium rounded-[10px] hover:bg-[#E56D1E] transition-colors disabled:opacity-40"
+              :disabled="!selectedAgentId || assigning"
+              @click="doAssignAgent"
+            >
+              {{ assigning ? '...' : '지정' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 분석 결과 -->
+      <div class="mt-6 bg-white rounded-[14px] border border-[#E8E8E8] overflow-hidden">
+        <div class="px-5 py-4 border-b border-[#E8E8E8] flex items-center justify-between">
+          <h2 class="text-[15px] font-bold text-[#333]">분석 결과 ({{ session.results?.length ?? 0 }}건)</h2>
+        </div>
+
+        <div v-if="session.results && session.results.length > 0" class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-[#E8E8E8]">
+            <thead class="bg-[#FAFAFA]">
+              <tr>
+                <th class="px-5 py-3 text-left text-[12px] font-medium text-[#999] uppercase">진료일</th>
+                <th class="px-5 py-3 text-left text-[12px] font-medium text-[#999] uppercase">병원</th>
+                <th class="px-5 py-3 text-left text-[12px] font-medium text-[#999] uppercase">진단</th>
+                <th class="px-5 py-3 text-left text-[12px] font-medium text-[#999] uppercase">구분</th>
+                <th class="px-5 py-3 text-right text-[12px] font-medium text-[#999] uppercase">진료비</th>
+                <th class="px-5 py-3 text-right text-[12px] font-medium text-[#999] uppercase">예상청구액</th>
+                <th class="px-5 py-3 text-left text-[12px] font-medium text-[#999] uppercase">매칭 보험</th>
+                <th class="px-5 py-3 text-left text-[12px] font-medium text-[#999] uppercase">청구 상태</th>
+                <th class="px-5 py-3 text-center text-[12px] font-medium text-[#999] uppercase">액션</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#F0F0F0]">
+              <tr v-for="r in session.results" :key="r.result_id" class="hover:bg-[#FAFAFA]">
+                <td class="px-5 py-4 text-[14px] text-[#333]">{{ r.visit_date ?? '-' }}</td>
+                <td class="px-5 py-4 text-[14px] text-[#333]">{{ r.hospital_name ?? '-' }}</td>
+                <td class="px-5 py-4 text-[14px] text-[#333] max-w-[200px] truncate">{{ r.diagnosis ?? '-' }}</td>
+                <td class="px-5 py-4 text-[14px] text-[#999]">{{ r.treatment_type ?? '-' }}</td>
+                <td class="px-5 py-4 text-[14px] text-right text-[#333]">{{ formatMoney(Number(r.total_cost ?? 0)) }}</td>
+                <td class="px-5 py-4 text-[14px] text-right font-medium text-[#FF7B22]">{{ formatMoney(Number(r.estimated_claim_amount ?? 0)) }}</td>
+                <td class="px-5 py-4 text-[14px] text-[#999]">{{ r.matched_insurance_product ?? '-' }}</td>
+                <td class="px-5 py-4">
+                  <span :class="claimStatusClass(r.claim_status)">{{ claimStatusLabel(r.claim_status) }}</span>
+                </td>
+                <td class="px-5 py-4 text-center">
+                  <select
+                    :value="r.claim_status"
+                    class="px-2 py-1.5 border border-[#E0E0E0] rounded-lg text-[13px] bg-white focus:outline-none focus:border-[#FF7B22]"
+                    @change="changeResultStatus(r.result_id, ($event.target as HTMLSelectElement).value)"
+                  >
+                    <option value="unclaimed">미청구</option>
+                    <option value="claiming">청구중</option>
+                    <option value="claimed">청구완료</option>
+                    <option value="not_applicable">해당없음</option>
+                  </select>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div v-else class="px-5 py-10 text-center text-[#999]">
+          분석 결과가 없습니다.
+        </div>
+      </div>
+    </template>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import type { AdminUnclaimedSession, AdminAgent } from '../../types'
+import { fetchUnclaimedSessionDetail, assignUnclaimedAgent, updateUnclaimedResultStatus, fetchAgents } from '../../services/adminApi'
+
+const route = useRoute()
+const router = useRouter()
+const sessionId = Number(route.params.id)
+
+const session = ref<AdminUnclaimedSession | null>(null)
+const loading = ref(true)
+const agentList = ref<AdminAgent[]>([])
+const selectedAgentId = ref('')
+const assigning = ref(false)
+
+function statusLabel(s: string): string {
+  const map: Record<string, string> = {
+    consent: '동의서', identity_verify: '본인인증', id_upload: '신분증',
+    signature: '서명', fetching: '조회중', analyzing: '분석중',
+    completed: '완료', cancelled: '취소',
+  }
+  return map[s] ?? s
+}
+
+function statusBadgeClass(s: string): string {
+  const base = 'inline-flex items-center px-2.5 py-1 text-[12px] font-medium rounded-full'
+  if (s === 'completed') return `${base} bg-green-50 text-green-600`
+  if (s === 'cancelled') return `${base} bg-gray-100 text-gray-500`
+  if (s === 'analyzing' || s === 'fetching') return `${base} bg-blue-50 text-blue-600`
+  return `${base} bg-[#FFF3ED] text-[#FF7B22]`
+}
+
+function claimStatusLabel(s: string): string {
+  const map: Record<string, string> = {
+    unclaimed: '미청구', claiming: '청구중', claimed: '청구완료', not_applicable: '해당없음',
+  }
+  return map[s] ?? s
+}
+
+function claimStatusClass(s: string): string {
+  const base = 'inline-flex items-center px-2.5 py-1 text-[12px] font-medium rounded-full'
+  if (s === 'claimed') return `${base} bg-green-50 text-green-600`
+  if (s === 'claiming') return `${base} bg-blue-50 text-blue-600`
+  if (s === 'not_applicable') return `${base} bg-gray-100 text-gray-500`
+  return `${base} bg-[#FFF3ED] text-[#FF7B22]`
+}
+
+function formatPhone(phone?: string): string {
+  if (!phone) return '-'
+  const cleaned = phone.replace(/\D/g, '')
+  if (cleaned.length === 11) return `${cleaned.slice(0, 3)}-****-${cleaned.slice(7)}`
+  return phone
+}
+
+function formatDateTime(d?: string): string {
+  if (!d) return '-'
+  return d.replace('T', ' ').slice(0, 16)
+}
+
+function formatMoney(amount: number): string {
+  if (!amount) return '0원'
+  return amount.toLocaleString('ko-KR') + '원'
+}
+
+async function doAssignAgent() {
+  if (!selectedAgentId.value) return
+  assigning.value = true
+  try {
+    await assignUnclaimedAgent(sessionId, selectedAgentId.value)
+    await loadDetail()
+    selectedAgentId.value = ''
+  } catch {
+    // 실패
+  } finally {
+    assigning.value = false
+  }
+}
+
+async function changeResultStatus(resultId: number, newStatus: string) {
+  try {
+    await updateUnclaimedResultStatus(resultId, { claim_status: newStatus })
+    await loadDetail()
+  } catch {
+    // 실패
+  }
+}
+
+async function loadDetail() {
+  try {
+    const res = await fetchUnclaimedSessionDetail(sessionId)
+    session.value = res.data.data
+  } catch {
+    session.value = null
+  }
+}
+
+async function loadAgents() {
+  try {
+    const res = await fetchAgents({ per_page: 100, is_active: 1 })
+    agentList.value = res.data.data.data
+  } catch {
+    agentList.value = []
+  }
+}
+
+onMounted(async () => {
+  loading.value = true
+  await Promise.all([loadDetail(), loadAgents()])
+  loading.value = false
+})
+</script>

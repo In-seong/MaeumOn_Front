@@ -79,6 +79,7 @@ const navGroups: NavGroup[] = [
     title: '영업',
     collapsible: true,
     items: [
+      { label: '숨은 보험금', icon: 'search', to: '/unclaimed', match: ['/unclaimed'] },
       { label: '추가계약 발굴', icon: 'person_search', to: '/additional-contracts', match: ['/additional-contracts'] },
       { label: '실적 현황', icon: 'bar_chart', to: '/performance', match: ['/performance'] },
       { label: '기업용 보험', icon: 'business', to: '/corporate-inquiries', match: ['/corporate-inquiries'] },

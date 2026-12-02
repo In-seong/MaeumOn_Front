@@ -610,3 +610,49 @@ export interface MaintenanceTask {
   created_at: string
   updated_at: string
 }
+
+export interface AdminUnclaimedSession {
+  session_id: number
+  agent_id: string
+  customer_id: string | null
+  customer_name: string
+  customer_phone: string
+  customer_birth_date: string
+  customer_address: string | null
+  customer_detailed_address: string | null
+  customer_gender: 'M' | 'F' | 'OTHER' | null
+  customer_telecom: string | null
+  status: 'consent' | 'identity_verify' | 'id_upload' | 'signature' | 'fetching' | 'analyzing' | 'completed' | 'cancelled'
+  total_unclaimed_amount: string | null
+  analyzed_at: string | null
+  notes: string | null
+  created_at: string
+  updated_at: string
+  agent?: { agent_id: string; name: string }
+  results?: AdminUnclaimedResult[]
+  results_count?: number
+}
+
+export interface AdminUnclaimedResult {
+  result_id: number
+  session_id: number
+  visit_date: string | null
+  hospital_name: string | null
+  diagnosis: string | null
+  treatment_type: string | null
+  total_cost: string | null
+  estimated_claim_amount: string | null
+  matched_insurance_product: string | null
+  matched_coverage: string | null
+  claim_status: 'unclaimed' | 'claiming' | 'claimed' | 'not_applicable'
+  claim_id: number | null
+  notes: string | null
+  created_at: string
+}
+
+export interface AdminUnclaimedStatistics {
+  total_sessions: number
+  by_status: Record<string, number>
+  total_unclaimed_amount: number
+  completed_sessions: number
+}

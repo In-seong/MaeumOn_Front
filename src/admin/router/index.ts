@@ -97,6 +97,19 @@ const router = createRouter({
       component: () => import('../views/corporate-inquiries/CorporateInquiryDetailView.vue'),
       meta: { requiresAuth: true },
     },
+    // 숨은보험금 관리
+    {
+      path: '/unclaimed',
+      name: 'unclaimed-list',
+      component: () => import('../views/unclaimed/UnclaimedListView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/unclaimed/:id',
+      name: 'unclaimed-detail',
+      component: () => import('../views/unclaimed/UnclaimedDetailView.vue'),
+      meta: { requiresAuth: true },
+    },
     // 추가계약 발굴 (SFR-040, 041)
     {
       path: '/additional-contracts',
