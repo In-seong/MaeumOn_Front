@@ -151,11 +151,20 @@ async function requestAuth() {
   authStatus.value = 'requesting'
   errorMsg.value = ''
   try {
-    await startUnclaimedFetch(props.sessionId, {
+    const res = await startUnclaimedFetch(props.sessionId, {
       loginTypeLevel: loginTypeLevel.value,
       telecom: telecom.value,
     })
-    authStatus.value = 'waiting'
+    const body = res.data as unknown as Record<string, unknown>
+    if (body.two_way) {
+      authStatus.value = 'waiting'
+    } else if (body.success) {
+      authStatus.value = 'completed'
+      emit('auth-completed')
+    } else {
+      authStatus.value = 'failed'
+      errorMsg.value = (body.message as string) || '인증 요청에 실패했습니다.'
+    }
   } catch (e: unknown) {
     authStatus.value = 'failed'
     const err = e as { response?: { data?: { message?: string } } }
@@ -166,9 +175,15 @@ async function requestAuth() {
 async function confirmAuth() {
   confirming.value = true
   try {
-    await confirmUnclaimedFetch(props.sessionId, {})
-    authStatus.value = 'completed'
-    emit('auth-completed')
+    const res = await confirmUnclaimedFetch(props.sessionId, {})
+    const body = res.data as unknown as Record<string, unknown>
+    if (body.success) {
+      authStatus.value = 'completed'
+      emit('auth-completed')
+    } else {
+      authStatus.value = 'failed'
+      errorMsg.value = (body.message as string) || '인증 확인에 실패했습니다.'
+    }
   } catch (e: unknown) {
     authStatus.value = 'failed'
     const err = e as { response?: { data?: { message?: string } } }
