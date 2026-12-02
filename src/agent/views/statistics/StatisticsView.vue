@@ -1,7 +1,31 @@
 <template>
   <div class="min-h-screen bg-[#F4F5F7] flex justify-center">
     <div class="w-full max-w-[402px] h-screen relative bg-[#F4F5F7]">
-      <AgentAppHeader :unread-count="unreadCount" />
+      <!-- 통계 전용 헤더: 뒤로가기 + 로고 -->
+      <header class="flex justify-between items-center h-[56px] px-5 py-2">
+        <div class="flex items-center gap-2">
+          <button class="p-1" @click="router.back()">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+          <img :src="`${baseUrl}icons/LogoIcon.svg`" alt="ON:CARE" class="w-6 h-6" />
+          <span class="text-[24px] font-bold leading-none translate-y-[0.5px]"><span class="text-[#FF6B2D]">ON:CARE</span></span>
+          <span class="text-[11px] text-[#555] bg-white rounded px-2 py-0.5 font-bold ml-0.5">설계사</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button class="p-1.5 relative" @click="router.push('/notifications')">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span
+              v-if="unreadCount > 0"
+              class="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 bg-[#FF3B30] rounded-full text-white text-[9px] font-bold flex items-center justify-center px-1"
+            >{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
+          </button>
+        </div>
+      </header>
 
       <main class="px-4 py-3 pb-24 overflow-y-auto scrollbar-hide" style="height: calc(100dvh - 56px);">
 
@@ -236,12 +260,12 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import AgentAppHeader from '../../components/layout/AgentAppHeader.vue'
 import { useNotificationStore } from '../../stores/notificationStore'
 import { fetchDashboardFull } from '../../services/agentApi'
 import type { DashboardFullData } from '../../services/agentApi'
 
 const router = useRouter()
+const baseUrl = import.meta.env.BASE_URL
 const notificationStore = useNotificationStore()
 const unreadCount = computed(() => notificationStore.unreadCount)
 
