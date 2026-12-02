@@ -42,7 +42,25 @@
 
       <!-- 제출 서류 -->
       <div v-if="session.id_card_url || session.signature_url" class="bg-white rounded-[14px] border border-[#E8E8E8] p-4">
-        <h2 class="text-[14px] font-bold text-[#333] mb-3">제출 서류</h2>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-[14px] font-bold text-[#333]">제출 서류</h2>
+          <div v-if="session.signature_url && session.status === 'completed'" class="flex gap-2">
+            <button
+              class="px-3 py-1.5 bg-[#FF6B2D] text-white text-[12px] font-medium rounded-[8px] active:scale-[0.97] transition-all flex items-center gap-1"
+              @click="printProxyForm"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              위임장
+            </button>
+            <button
+              class="px-3 py-1.5 border border-[#E0E0E0] text-[#666] text-[12px] font-medium rounded-[8px] active:scale-[0.97] transition-all flex items-center gap-1"
+              @click="printConsentForm"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              동의서
+            </button>
+          </div>
+        </div>
         <div class="space-y-3">
           <div v-if="session.id_card_url">
             <p class="text-[12px] text-[#999] mb-1.5">주민등록증</p>
@@ -187,6 +205,104 @@ function formatMoney(n: number): string {
 
 function openImage(url?: string | null) {
   if (url) window.open(url, '_blank')
+}
+
+function buildPrintPage(title: string, body: string): void {
+  const win = window.open('', '_blank')
+  if (!win) return
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title>
+<style>
+  @page { size: A4; margin: 20mm; }
+  body { font-family: 'Malgun Gothic', '맑은 고딕', sans-serif; font-size: 14px; line-height: 1.8; color: #111; padding: 20px; }
+  h1 { font-size: 22px; text-align: center; margin-bottom: 4px; }
+  .subtitle { text-align: center; font-size: 12px; color: #666; margin-bottom: 30px; }
+  table.info { width: 100%; border-collapse: collapse; margin: 16px 0; }
+  table.info th, table.info td { border: 1px solid #333; padding: 8px 12px; font-size: 13px; }
+  table.info th { background: #f5f5f5; width: 120px; text-align: left; font-weight: 600; }
+  .legal { font-size: 12px; color: #444; margin-top: 24px; line-height: 1.6; }
+  .sig-area { margin-top: 40px; text-align: center; }
+  .sig-area .date { font-size: 14px; margin-bottom: 20px; }
+  .sig-area .label { font-size: 14px; margin-bottom: 8px; }
+  .sig-area img { max-width: 200px; height: auto; }
+  .footer { margin-top: 40px; font-size: 11px; color: #999; text-align: center; }
+  @media print { body { padding: 0; } }
+</style></head><body>${body}
+<div class="footer">본 서류는 보험ON 시스템에서 전자적으로 생성되었습니다.</div>
+</body></html>`)
+  win.document.close()
+  setTimeout(() => win.print(), 500)
+}
+
+function printProxyForm(): void {
+  const s = session.value
+  if (!s) return
+  const createdDate = s.created_at ? s.created_at.slice(0, 10).replace(/-/g, '.') : ''
+  const birthDate = s.customer_birth_date ?? ''
+  const phone = s.customer_phone ? formatPhone(s.customer_phone) : ''
+  const body = `
+    <h1>진료기록 열람 및 사본발급 위임장</h1>
+    <p class="subtitle">(의료법 시행규칙 별지 제9호의3서식)</p>
+    <p>본인은 아래 대리인에게 본인의 진료기록 열람 및 사본 발급을 위임합니다.</p>
+    <h3 style="margin-top:24px; font-size:15px;">환자(위임인) 정보</h3>
+    <table class="info">
+      <tr><th>성명</th><td>${s.customer_name}</td></tr>
+      <tr><th>생년월일</th><td>${birthDate}</td></tr>
+      <tr><th>연락처</th><td>${phone}</td></tr>
+      <tr><th>주소</th><td>${s.customer_address ?? ''} ${(s as Record<string, unknown>).customer_detailed_address ?? ''}</td></tr>
+    </table>
+    <h3 style="margin-top:24px; font-size:15px;">대리인(수임인) 정보</h3>
+    <table class="info">
+      <tr><th>소속</th><td>(주)케어온 / 보험ON</td></tr>
+      <tr><th>담당 설계사</th><td>-</td></tr>
+      <tr><th>환자와의 관계</th><td>보험 설계사 (보험금 청구 대행)</td></tr>
+    </table>
+    <h3 style="margin-top:24px; font-size:15px;">위임 범위</h3>
+    <table class="info">
+      <tr><th>요청 서류</th><td>진료기록부, 진료비 계산서·영수증, 진료비 세부산정내역, 처방전, 진단서 등 보험금 청구에 필요한 일체의 의료기록</td></tr>
+      <tr><th>사용 목적</th><td>보험금 청구</td></tr>
+      <tr><th>유효기간</th><td>작성일로부터 90일</td></tr>
+    </table>
+    <p class="legal">「의료법」 제21조 및 같은 법 시행규칙 제13조의3에 따라 위 대리인에게 본인의 진료기록 열람 및 사본 발급 권한을 위임합니다.</p>
+    <div class="sig-area">
+      <p class="date">${createdDate}</p>
+      <p class="label">위임인(환자): ${s.customer_name} (서명)</p>
+      ${s.signature_url ? `<img src="${s.signature_url}" alt="서명" />` : '<p style="color:#999">(서명 없음)</p>'}
+    </div>`
+  buildPrintPage('위임장 - ' + s.customer_name, body)
+}
+
+function printConsentForm(): void {
+  const s = session.value
+  if (!s) return
+  const createdDate = s.created_at ? s.created_at.slice(0, 10).replace(/-/g, '.') : ''
+  const birthDate = s.customer_birth_date ?? ''
+  const phone = s.customer_phone ? formatPhone(s.customer_phone) : ''
+  const body = `
+    <h1>진료기록 열람 및 사본 발급 동의서</h1>
+    <p class="subtitle">(의료법 시행규칙 별지 제9호의2서식)</p>
+    <p>본인은 아래의 진료기록에 대하여 열람 또는 사본 발급에 동의합니다.</p>
+    <h3 style="margin-top:24px; font-size:15px;">환자 정보</h3>
+    <table class="info">
+      <tr><th>성명</th><td>${s.customer_name}</td></tr>
+      <tr><th>생년월일</th><td>${birthDate}</td></tr>
+      <tr><th>연락처</th><td>${phone}</td></tr>
+      <tr><th>주소</th><td>${s.customer_address ?? ''} ${(s as Record<string, unknown>).customer_detailed_address ?? ''}</td></tr>
+    </table>
+    <h3 style="margin-top:24px; font-size:15px;">요청 내용</h3>
+    <table class="info">
+      <tr><th>요청 서류</th><td>진료기록부, 진료비 계산서·영수증, 진료비 세부산정내역, 처방전, 진단서 등 제증명 서류</td></tr>
+      <tr><th>사용 목적</th><td>보험금 청구</td></tr>
+    </table>
+    <p class="legal">
+      「의료법」 제21조 및 같은 법 시행규칙 제13조의3에 따라 위 진료기록의 열람 또는 사본 발급에 동의합니다.<br>
+      ※ 본 동의서는 전자적 방법으로 작성되었으며, 자필 서명과 동등한 효력을 가집니다.
+    </p>
+    <div class="sig-area">
+      <p class="date">${createdDate}</p>
+      <p class="label">환자: ${s.customer_name} (서명)</p>
+      ${s.signature_url ? `<img src="${s.signature_url}" alt="서명" />` : '<p style="color:#999">(서명 없음)</p>'}
+    </div>`
+  buildPrintPage('동의서 - ' + s.customer_name, body)
 }
 
 onMounted(async () => {

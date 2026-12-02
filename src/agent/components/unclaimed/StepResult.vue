@@ -9,11 +9,12 @@
 
     <!-- 결과 없음 -->
     <div v-if="results.length === 0" class="bg-white rounded-[16px] border border-[#E8E8E8] p-10 text-center shadow-sm">
-      <div class="w-20 h-20 bg-[#F8F8F8] rounded-full flex items-center justify-center mx-auto mb-4">
-        <svg class="w-10 h-10 text-[#DDD]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      <div class="w-20 h-20 bg-[#E8F5E9] rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg class="w-10 h-10 text-[#4CAF50]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
       </div>
-      <p class="text-[16px] text-[#666] font-bold">미청구 보험금이 발견되지 않았습니다</p>
-      <p class="text-[13px] text-[#BBB] mt-2">모든 진료 건에 대해 보험금이 청구된 것으로 보입니다.</p>
+      <p class="text-[18px] text-[#333] font-bold">청구내역이 확인되지 않은 의료비가 없습니다</p>
+      <p class="text-[13px] text-[#999] mt-2">보험금이 모두 정상적으로 청구된 것으로 확인됩니다.</p>
+      <p class="text-[12px] text-[#BBB] mt-1">추가 의료 이용 내역이 있으면 다시 조회해 주세요.</p>
     </div>
 
     <!-- 결과 리스트 -->

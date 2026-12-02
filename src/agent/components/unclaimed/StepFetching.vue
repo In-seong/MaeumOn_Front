@@ -39,6 +39,7 @@
       <div>
         <h3 class="text-[20px] font-bold text-[#222]">{{ statusText }}</h3>
         <p class="text-[14px] text-[#888] mt-2">잠시만 기다려주세요. 최대 2~3분 소요될 수 있습니다.</p>
+        <p class="text-[12px] text-[#BBB] mt-1">국세청 및 보험사 데이터를 조회하고 분석하는 과정이므로<br/>시간이 다소 걸릴 수 있습니다.</p>
       </div>
 
       <!-- 진행 단계 -->
