@@ -62,6 +62,14 @@
       </div>
     </div>
 
+    <!-- 면책 고지문 -->
+    <div class="bg-[#F8F8F8] rounded-[12px] p-4 border border-[#E8E8E8]">
+      <p class="text-[12px] text-[#999] leading-relaxed">
+        * 표시된 금액은 보험금 예상액이 아니라, 보험금 청구내역이 확인되지 않은 의료비입니다.
+        실제 보험금 지급 여부 및 금액은 보험상품, 약관, 자기부담금, 면책사항 및 보험회사 심사 결과 등에 따라 달라질 수 있습니다.
+      </p>
+    </div>
+
     <!-- 액션 버튼 -->
     <div class="space-y-3 pt-2 pb-4">
       <button
