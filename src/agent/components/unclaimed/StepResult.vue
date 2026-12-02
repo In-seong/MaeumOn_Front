@@ -94,9 +94,10 @@ const emit = defineEmits<{
   'new-session': []
 }>()
 
-function formatCurrency(val?: number): string {
-  if (val == null) return '0원'
-  return new Intl.NumberFormat('ko-KR').format(Math.round(val)) + '원'
+function formatCurrency(val?: number | string): string {
+  const n = Number(val)
+  if (!n || isNaN(n)) return '0원'
+  return new Intl.NumberFormat('ko-KR').format(Math.round(n)) + '원'
 }
 
 function statusLabel(s: string): string {

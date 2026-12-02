@@ -204,7 +204,7 @@ async function loadExistingSession() {
 
     if (s.status === 'completed' && s.results) {
       results.value = s.results
-      totalAmount.value = s.total_unclaimed_amount ?? 0
+      totalAmount.value = Number(s.total_unclaimed_amount) || 0
     }
   } catch {
     // 세션 로드 실패 시 처음부터
@@ -292,7 +292,7 @@ async function onAnalysisCompleted() {
   try {
     const res = await fetchUnclaimedResults(sessionId.value)
     results.value = res.data.data
-    totalAmount.value = results.value.reduce((sum, r) => sum + (r.estimated_claim_amount ?? 0), 0)
+    totalAmount.value = results.value.reduce((sum, r) => sum + (Number(r.estimated_claim_amount) || 0), 0)
   } catch {
     // fallback
   }
