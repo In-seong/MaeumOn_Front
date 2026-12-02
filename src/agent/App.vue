@@ -2,23 +2,29 @@
 import { computed } from 'vue'
 import { useRoute, RouterView } from 'vue-router'
 import { useDeviceMode } from './composables/useDeviceMode'
+import { useAgentAuthStore } from './stores/agentAuthStore'
 import AgentPcLayout from './components/layout/AgentPcLayout.vue'
 import AgentBottomNav from './components/layout/AgentBottomNav.vue'
+import AppLockScreen from './components/AppLockScreen.vue'
 
 const route = useRoute()
 const { isPC } = useDeviceMode()
+const authStore = useAgentAuthStore()
 
 const showPcLayout = computed(() => isPC.value && route.meta.requiresAuth === true)
 const showBottomNav = computed(() => !isPC.value && route.meta.requiresAuth === true)
 </script>
 
 <template>
-  <AgentPcLayout v-if="showPcLayout">
-    <RouterView />
-  </AgentPcLayout>
+  <AppLockScreen v-if="authStore.needsAppUnlock" />
   <template v-else>
-    <RouterView />
-    <AgentBottomNav v-if="showBottomNav" />
+    <AgentPcLayout v-if="showPcLayout">
+      <RouterView />
+    </AgentPcLayout>
+    <template v-else>
+      <RouterView />
+      <AgentBottomNav v-if="showBottomNav" />
+    </template>
   </template>
 </template>
 

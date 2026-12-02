@@ -23,6 +23,16 @@ export const changePassword = (data: { current_password: string; new_password: s
 export const deleteAccount = () =>
   api.delete<ApiResponse<null>>('/auth/delete-account')
 
+// ===== App Lock (2차인증 PIN) =====
+export const setupAppLock = (pin: string) =>
+  api.post<ApiResponse<null>>(`${BASE}/app-lock/setup`, { pin })
+
+export const verifyAppLock = (pin: string) =>
+  api.post<ApiResponse<null>>(`${BASE}/app-lock/verify`, { pin })
+
+export const removeAppLock = (pin: string) =>
+  api.delete<ApiResponse<null>>(`${BASE}/app-lock`, { data: { pin } })
+
 // ===== Dashboard =====
 export const fetchDashboard = () =>
   api.get<ApiResponse<DashboardSummary>>(`${BASE}/dashboard`)

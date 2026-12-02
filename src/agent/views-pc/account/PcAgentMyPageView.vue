@@ -312,6 +312,72 @@
       </Transition>
     </Teleport>
 
+    <!-- 앱 잠금 PIN 설정/해제 모달 -->
+    <Teleport to="body">
+      <Transition name="slide-up">
+        <div
+          v-if="showPinModal"
+          class="fixed inset-0 z-[100] flex items-center justify-center"
+          @click.self="closePinModal"
+        >
+          <div class="absolute inset-0 bg-black/40" @click="closePinModal" />
+
+          <div class="relative w-full max-w-[400px] bg-white rounded-2xl p-6 z-10">
+            <div class="flex items-center justify-between mb-5">
+              <h3 class="text-[18px] font-bold text-[#333]">
+                {{ pinStep === 'remove' ? '앱 잠금 해제' : pinStep === 'confirm' ? 'PIN 확인' : '앱 잠금 설정' }}
+              </h3>
+              <button
+                class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-[#F5F5F5] transition-colors"
+                @click="closePinModal"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <p class="text-[14px] text-[#666] mb-5">
+              {{ pinStep === 'remove' ? '현재 PIN 4자리를 입력해주세요' : pinStep === 'confirm' ? 'PIN을 한번 더 입력해주세요' : '새 PIN 4자리를 입력해주세요' }}
+            </p>
+
+            <div class="flex justify-center gap-4 mb-3">
+              <span
+                v-for="i in 4"
+                :key="i"
+                class="w-4 h-4 rounded-full border-2 transition-all"
+                :class="(pinStep === 'confirm' ? pinConfirm.length : pinInput.length) >= i ? 'bg-[#FF6B2D] border-[#FF6B2D]' : 'border-[#DDD]'"
+              />
+            </div>
+
+            <p v-if="pinError" class="text-center text-[13px] text-[#F44336] mb-2">{{ pinError }}</p>
+
+            <div class="grid grid-cols-3 gap-2 mt-4 max-w-[280px] mx-auto">
+              <button v-for="n in [1,2,3,4,5,6,7,8,9]" :key="n"
+                class="h-[48px] rounded-lg bg-[#F5F5F5] text-[18px] font-semibold text-[#333] hover:bg-[#E8E8E8] transition-colors cursor-pointer"
+                @click="onPinKey(n)"
+              >{{ n }}</button>
+              <div />
+              <button
+                class="h-[48px] rounded-lg bg-[#F5F5F5] text-[18px] font-semibold text-[#333] hover:bg-[#E8E8E8] transition-colors cursor-pointer"
+                @click="onPinKey(0)"
+              >0</button>
+              <button
+                class="h-[48px] rounded-lg bg-[#F5F5F5] text-[13px] text-[#888] hover:bg-[#E8E8E8] transition-colors cursor-pointer"
+                @click="onPinDelete"
+              >삭제</button>
+            </div>
+
+            <button
+              :disabled="pinSaving || (pinStep === 'confirm' ? pinConfirm.length !== 4 : pinInput.length !== 4)"
+              class="w-full mt-4 py-3 rounded-lg bg-[#FF6B2D] text-white text-[14px] font-semibold hover:bg-[#E56A1A] transition-colors disabled:opacity-40 cursor-pointer"
+              @click="handlePinSubmit"
+            >
+              {{ pinSaving ? '처리 중...' : pinStep === 'remove' ? '잠금 해제' : pinStep === 'confirm' ? '설정 완료' : '다음' }}
+            </button>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
+
     <!-- Toast -->
     <Transition name="fade">
       <div
@@ -330,7 +396,7 @@ import { computed, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAgentAuthStore } from '../../stores/agentAuthStore'
 import { useToast } from '../../composables/useToast'
-import { changePassword as apiChangePassword, deleteAccount as apiDeleteAccount } from '../../services/agentApi'
+import { changePassword as apiChangePassword, deleteAccount as apiDeleteAccount, setupAppLock as setupAppLockApi, removeAppLock as removeAppLockApi } from '../../services/agentApi'
 import InfoRow from '@user/components/ui/InfoRow.vue'
 
 const router = useRouter()
@@ -471,13 +537,91 @@ onMounted(() => {
   }
 })
 
+// ===== 앱 잠금 (2차인증 PIN) =====
+const showPinModal = ref(false)
+const pinStep = ref<'enter' | 'confirm' | 'remove'>('enter')
+const pinInput = ref('')
+const pinConfirm = ref('')
+const pinError = ref('')
+const pinSaving = ref(false)
+
+function openPinModal(): void {
+  pinStep.value = authStore.hasAppLock ? 'remove' : 'enter'
+  pinInput.value = ''
+  pinConfirm.value = ''
+  pinError.value = ''
+  showPinModal.value = true
+}
+
+function closePinModal(): void {
+  showPinModal.value = false
+}
+
+function onPinKey(n: number): void {
+  if (pinSaving.value) return
+  pinError.value = ''
+  if (pinStep.value === 'confirm') {
+    if (pinConfirm.value.length < 4) pinConfirm.value += String(n)
+  } else {
+    if (pinInput.value.length < 4) pinInput.value += String(n)
+  }
+}
+
+function onPinDelete(): void {
+  if (pinSaving.value) return
+  if (pinStep.value === 'confirm') {
+    pinConfirm.value = pinConfirm.value.slice(0, -1)
+  } else {
+    pinInput.value = pinInput.value.slice(0, -1)
+  }
+  pinError.value = ''
+}
+
+async function handlePinSubmit(): Promise<void> {
+  pinSaving.value = true
+  pinError.value = ''
+  try {
+    if (pinStep.value === 'enter') {
+      if (pinInput.value.length !== 4) { pinError.value = '4자리를 입력해주세요'; return }
+      pinStep.value = 'confirm'
+      pinConfirm.value = ''
+    } else if (pinStep.value === 'confirm') {
+      if (pinConfirm.value !== pinInput.value) {
+        pinError.value = 'PIN이 일치하지 않습니다'
+        pinConfirm.value = ''
+        return
+      }
+      await setupAppLockApi(pinInput.value)
+      await authStore.fetchProfile()
+      closePinModal()
+      toast.showToast('앱 잠금이 설정되었습니다.')
+    } else if (pinStep.value === 'remove') {
+      if (pinInput.value.length !== 4) { pinError.value = '4자리를 입력해주세요'; return }
+      await removeAppLockApi(pinInput.value)
+      await authStore.fetchProfile()
+      closePinModal()
+      toast.showToast('앱 잠금이 해제되었습니다.')
+    }
+  } catch (e: unknown) {
+    const msg = (e as { response?: { data?: { message?: string } } })?.response?.data?.message
+    pinError.value = msg || '처리에 실패했습니다.'
+    if (pinStep.value === 'remove') pinInput.value = ''
+    if (pinStep.value === 'confirm') pinConfirm.value = ''
+  } finally {
+    pinSaving.value = false
+  }
+}
+
+const appLockLabel = computed(() => authStore.hasAppLock ? '앱 잠금 해제' : '앱 잠금 설정')
+
 // ===== 메뉴 =====
-const menuItems = [
+const menuItems = computed(() => [
   { label: '문의하기', action: () => router.push('/inquiry') },
   { label: '비밀번호 변경', action: () => openPwModal() },
+  { label: appLockLabel.value, action: () => openPinModal() },
   { label: '앱 정보', action: () => { showAppInfoModal.value = true } },
   { label: '회원 탈퇴', action: () => { showDeleteModal.value = true }, danger: true },
-]
+])
 
 // ===== 회원 탈퇴 =====
 const showDeleteModal = ref(false)
