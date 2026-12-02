@@ -1,113 +1,123 @@
 <template>
-  <div class="space-y-4">
-    <h3 class="text-[16px] font-bold text-[#222]">고객 정보 입력</h3>
-    <p class="text-[13px] text-[#888]">숨은 보험금을 조회할 고객의 정보를 입력해주세요.</p>
+  <div class="space-y-5">
+    <div class="text-center mb-2">
+      <h3 class="text-[20px] font-bold text-[#222]">고객 정보 입력</h3>
+      <p class="text-[14px] text-[#888] mt-1">숨은 보험금을 조회할 고객의 정보를 입력해주세요</p>
+    </div>
 
     <!-- 기존 고객 검색 -->
-    <div class="bg-white rounded-[14px] border border-[#E8E8E8] p-4">
-      <label class="block text-[12px] text-[#888] mb-2">기존 고객 검색</label>
+    <div class="bg-white rounded-[16px] border border-[#E8E8E8] p-5 shadow-sm">
+      <label class="block text-[13px] text-[#888] mb-2 font-medium">기존 고객 검색</label>
       <div class="relative">
         <input
           v-model="searchQuery"
           type="text"
           placeholder="이름 또는 전화번호로 검색"
-          class="w-full px-3 py-2.5 border border-[#E0E0E0] rounded-[10px] text-[14px] focus:outline-none focus:border-[#FF6B2D] pr-10"
+          class="w-full px-4 py-3.5 border border-[#E0E0E0] rounded-[12px] text-[15px] focus:outline-none focus:border-[#FF6B2D] focus:ring-2 focus:ring-[#FF6B2D]/10 pr-11 transition-all"
           @input="onSearch"
         />
-        <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#BBB]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <svg class="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#BBB]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
       </div>
-      <div v-if="searchResults.length > 0" class="mt-2 border border-[#E8E8E8] rounded-[10px] max-h-[200px] overflow-y-auto">
+      <div v-if="searchResults.length > 0" class="mt-2 border border-[#E8E8E8] rounded-[12px] max-h-[240px] overflow-y-auto">
         <button
           v-for="c in searchResults"
           :key="c.customer_id"
-          class="w-full text-left px-3 py-2.5 border-b border-[#F0F0F0] last:border-b-0 hover:bg-[#FFF8F3] transition-colors"
+          class="w-full text-left px-4 py-3.5 border-b border-[#F0F0F0] last:border-b-0 active:bg-[#FFF8F3] transition-colors"
           @click="selectCustomer(c)"
         >
-          <span class="text-[14px] text-[#333] font-medium">{{ c.name }}</span>
-          <span class="text-[12px] text-[#999] ml-2">{{ c.phone }}</span>
+          <span class="text-[15px] text-[#333] font-medium">{{ c.name }}</span>
+          <span class="text-[13px] text-[#999] ml-3">{{ c.phone }}</span>
         </button>
       </div>
     </div>
 
     <!-- 구분선 -->
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-4 py-1">
       <div class="flex-1 h-px bg-[#E8E8E8]" />
-      <span class="text-[12px] text-[#BBB]">또는 직접 입력</span>
+      <span class="text-[13px] text-[#BBB] font-medium">또는 직접 입력</span>
       <div class="flex-1 h-px bg-[#E8E8E8]" />
     </div>
 
     <!-- 직접 입력 폼 -->
-    <div class="bg-white rounded-[14px] border border-[#E8E8E8] p-4 space-y-3">
-      <div>
-        <label class="block text-[12px] text-[#888] mb-1">이름 <span class="text-red-400">*</span></label>
-        <input
-          v-model="form.customer_name"
-          type="text"
-          placeholder="홍길동"
-          class="w-full px-3 py-2.5 border border-[#E0E0E0] rounded-[10px] text-[14px] focus:outline-none focus:border-[#FF6B2D]"
-        />
+    <div class="bg-white rounded-[16px] border border-[#E8E8E8] p-5 shadow-sm space-y-4">
+      <!-- 이름 + 생년월일 (2열) -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-[13px] text-[#888] mb-1.5 font-medium">이름 <span class="text-[#FF6B2D]">*</span></label>
+          <input
+            v-model="form.customer_name"
+            type="text"
+            placeholder="홍길동"
+            class="w-full px-4 py-3.5 border border-[#E0E0E0] rounded-[12px] text-[15px] focus:outline-none focus:border-[#FF6B2D] focus:ring-2 focus:ring-[#FF6B2D]/10 transition-all"
+          />
+        </div>
+        <div>
+          <label class="block text-[13px] text-[#888] mb-1.5 font-medium">생년월일 <span class="text-[#FF6B2D]">*</span></label>
+          <input
+            v-model="form.customer_birth_date"
+            type="date"
+            class="w-full px-4 py-3.5 border border-[#E0E0E0] rounded-[12px] text-[15px] focus:outline-none focus:border-[#FF6B2D] focus:ring-2 focus:ring-[#FF6B2D]/10 transition-all"
+          />
+        </div>
       </div>
 
+      <!-- 전화번호 -->
       <div>
-        <label class="block text-[12px] text-[#888] mb-1">전화번호 <span class="text-red-400">*</span></label>
+        <label class="block text-[13px] text-[#888] mb-1.5 font-medium">전화번호 <span class="text-[#FF6B2D]">*</span></label>
         <input
           v-model="form.customer_phone"
           type="tel"
           placeholder="010-0000-0000"
-          class="w-full px-3 py-2.5 border border-[#E0E0E0] rounded-[10px] text-[14px] focus:outline-none focus:border-[#FF6B2D]"
+          class="w-full px-4 py-3.5 border border-[#E0E0E0] rounded-[12px] text-[15px] focus:outline-none focus:border-[#FF6B2D] focus:ring-2 focus:ring-[#FF6B2D]/10 transition-all"
         />
       </div>
 
-      <div>
-        <label class="block text-[12px] text-[#888] mb-1">생년월일 <span class="text-red-400">*</span></label>
-        <input
-          v-model="form.customer_birth_date"
-          type="date"
-          class="w-full px-3 py-2.5 border border-[#E0E0E0] rounded-[10px] text-[14px] focus:outline-none focus:border-[#FF6B2D]"
-        />
-      </div>
-
-      <div>
-        <label class="block text-[12px] text-[#888] mb-1">성별</label>
-        <div class="flex gap-2">
-          <button
-            v-for="g in genderOptions"
-            :key="g.value"
-            :class="[
-              'flex-1 py-2.5 rounded-[10px] text-[13px] font-medium border transition-colors',
-              form.customer_gender === g.value ? 'border-[#FF6B2D] bg-[#FFF8F3] text-[#FF6B2D]' : 'border-[#E0E0E0] text-[#888]'
-            ]"
-            @click="form.customer_gender = g.value"
+      <!-- 성별 + 통신사 (2열) -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-[13px] text-[#888] mb-1.5 font-medium">성별</label>
+          <div class="flex gap-2">
+            <button
+              v-for="g in genderOptions"
+              :key="g.value"
+              :class="[
+                'flex-1 py-3 rounded-[12px] text-[14px] font-medium border-2 transition-all',
+                form.customer_gender === g.value
+                  ? 'border-[#FF6B2D] bg-[#FFF3ED] text-[#FF6B2D]'
+                  : 'border-[#E0E0E0] text-[#888] active:border-[#CCC]'
+              ]"
+              @click="form.customer_gender = g.value"
+            >
+              {{ g.label }}
+            </button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[13px] text-[#888] mb-1.5 font-medium">통신사</label>
+          <select
+            v-model="form.customer_telecom"
+            class="w-full px-4 py-3 border border-[#E0E0E0] rounded-[12px] text-[15px] focus:outline-none focus:border-[#FF6B2D] bg-white transition-all"
           >
-            {{ g.label }}
-          </button>
+            <option value="">선택</option>
+            <option v-for="t in telecomOptions" :key="t" :value="t">{{ t }}</option>
+          </select>
         </div>
       </div>
 
+      <!-- 주소 -->
       <div>
-        <label class="block text-[12px] text-[#888] mb-1">통신사</label>
-        <select
-          v-model="form.customer_telecom"
-          class="w-full px-3 py-2.5 border border-[#E0E0E0] rounded-[10px] text-[14px] focus:outline-none focus:border-[#FF6B2D] bg-white"
-        >
-          <option value="">선택</option>
-          <option v-for="t in telecomOptions" :key="t" :value="t">{{ t }}</option>
-        </select>
-      </div>
-
-      <div>
-        <label class="block text-[12px] text-[#888] mb-1">주소</label>
+        <label class="block text-[13px] text-[#888] mb-1.5 font-medium">주소</label>
         <input
           v-model="form.customer_address"
           type="text"
           placeholder="주소"
-          class="w-full px-3 py-2.5 border border-[#E0E0E0] rounded-[10px] text-[14px] focus:outline-none focus:border-[#FF6B2D] mb-2"
+          class="w-full px-4 py-3.5 border border-[#E0E0E0] rounded-[12px] text-[15px] focus:outline-none focus:border-[#FF6B2D] focus:ring-2 focus:ring-[#FF6B2D]/10 mb-2 transition-all"
         />
         <input
           v-model="form.customer_detailed_address"
           type="text"
           placeholder="상세주소"
-          class="w-full px-3 py-2.5 border border-[#E0E0E0] rounded-[10px] text-[14px] focus:outline-none focus:border-[#FF6B2D]"
+          class="w-full px-4 py-3.5 border border-[#E0E0E0] rounded-[12px] text-[15px] focus:outline-none focus:border-[#FF6B2D] focus:ring-2 focus:ring-[#FF6B2D]/10 transition-all"
         />
       </div>
     </div>

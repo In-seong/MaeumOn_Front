@@ -1,64 +1,78 @@
 <template>
-  <div class="space-y-4">
+  <div class="space-y-5">
     <!-- 총 금액 헤더 -->
-    <div class="bg-gradient-to-br from-[#FF6B2D] to-[#FF9F5A] rounded-[16px] p-6 text-center text-white">
-      <p class="text-[13px] opacity-80">총 숨은 보험금 (추정)</p>
-      <p class="text-[32px] font-black mt-1">{{ formatCurrency(totalAmount) }}</p>
-      <p class="text-[12px] opacity-70 mt-2">{{ results.length }}건의 미청구 항목이 발견되었습니다</p>
+    <div class="bg-gradient-to-br from-[#FF6B2D] to-[#FF9F5A] rounded-[16px] p-7 text-center text-white shadow-lg shadow-[#FF6B2D]/20">
+      <p class="text-[14px] opacity-80">총 숨은 보험금 (추정)</p>
+      <p class="text-[36px] font-black mt-1 tracking-tight">{{ formatCurrency(totalAmount) }}</p>
+      <p class="text-[13px] opacity-70 mt-2">{{ results.length }}건의 미청구 항목이 발견되었습니다</p>
     </div>
 
     <!-- 결과 없음 -->
-    <div v-if="results.length === 0" class="bg-white rounded-[14px] border border-[#E8E8E8] p-8 text-center">
-      <svg class="w-16 h-16 text-[#DDD] mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-      <p class="text-[14px] text-[#888]">미청구 보험금이 발견되지 않았습니다.</p>
-      <p class="text-[12px] text-[#BBB] mt-1">모든 진료 건에 대해 보험금이 청구된 것으로 보입니다.</p>
+    <div v-if="results.length === 0" class="bg-white rounded-[16px] border border-[#E8E8E8] p-10 text-center shadow-sm">
+      <div class="w-20 h-20 bg-[#F8F8F8] rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg class="w-10 h-10 text-[#DDD]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      </div>
+      <p class="text-[16px] text-[#666] font-bold">미청구 보험금이 발견되지 않았습니다</p>
+      <p class="text-[13px] text-[#BBB] mt-2">모든 진료 건에 대해 보험금이 청구된 것으로 보입니다.</p>
     </div>
 
     <!-- 결과 리스트 -->
-    <div v-else class="space-y-2">
-      <h3 class="text-[14px] font-bold text-[#222] px-1">미청구 항목</h3>
+    <div v-else class="space-y-3">
+      <h3 class="text-[16px] font-bold text-[#222]">미청구 항목</h3>
       <div
         v-for="r in results"
         :key="r.result_id"
-        class="bg-white rounded-[14px] border border-[#E8E8E8] p-4"
+        class="bg-white rounded-[16px] border border-[#E8E8E8] p-5 shadow-sm"
       >
-        <div class="flex items-start justify-between mb-2">
+        <div class="flex items-start justify-between mb-3">
           <div class="min-w-0 flex-1">
-            <p class="text-[14px] font-semibold text-[#222]">{{ r.hospital_name || '-' }}</p>
-            <p class="text-[12px] text-[#999] mt-0.5">{{ r.visit_date || '-' }}</p>
+            <p class="text-[16px] font-bold text-[#222]">{{ r.hospital_name || '-' }}</p>
+            <p class="text-[13px] text-[#999] mt-0.5">{{ r.visit_date || '-' }}</p>
           </div>
           <span
             :class="statusClass(r.claim_status)"
-            class="px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0"
+            class="px-3 py-1 rounded-full text-[12px] font-bold shrink-0"
           >{{ statusLabel(r.claim_status) }}</span>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 text-[12px]">
-          <div><span class="text-[#999]">진단명</span> <span class="text-[#333] ml-1">{{ r.diagnosis || '-' }}</span></div>
-          <div><span class="text-[#999]">진료구분</span> <span class="text-[#333] ml-1">{{ r.treatment_type || '-' }}</span></div>
-          <div><span class="text-[#999]">진료비</span> <span class="text-[#333] ml-1">{{ formatCurrency(r.total_cost) }}</span></div>
-          <div><span class="text-[#999]">추정 청구액</span> <span class="text-[#FF6B2D] font-bold ml-1">{{ formatCurrency(r.estimated_claim_amount) }}</span></div>
+        <div class="grid grid-cols-2 gap-3 text-[13px]">
+          <div class="bg-[#FAFAFA] rounded-[10px] p-3">
+            <span class="text-[#999] text-[11px]">진단명</span>
+            <p class="text-[#333] font-medium mt-0.5">{{ r.diagnosis || '-' }}</p>
+          </div>
+          <div class="bg-[#FAFAFA] rounded-[10px] p-3">
+            <span class="text-[#999] text-[11px]">진료구분</span>
+            <p class="text-[#333] font-medium mt-0.5">{{ r.treatment_type || '-' }}</p>
+          </div>
+          <div class="bg-[#FAFAFA] rounded-[10px] p-3">
+            <span class="text-[#999] text-[11px]">진료비</span>
+            <p class="text-[#333] font-medium mt-0.5">{{ formatCurrency(r.total_cost) }}</p>
+          </div>
+          <div class="bg-[#FFF3ED] rounded-[10px] p-3">
+            <span class="text-[#FF6B2D] text-[11px]">추정 청구액</span>
+            <p class="text-[#FF6B2D] font-bold mt-0.5">{{ formatCurrency(r.estimated_claim_amount) }}</p>
+          </div>
         </div>
 
-        <div v-if="r.matched_insurance_product" class="mt-3 pt-2 border-t border-[#F0F0F0]">
-          <p class="text-[11px] text-[#999]">
-            매칭 보험: <span class="text-[#555]">{{ r.matched_insurance_product }}</span>
+        <div v-if="r.matched_insurance_product" class="mt-3 pt-3 border-t border-[#F0F0F0]">
+          <p class="text-[12px] text-[#999]">
+            매칭 보험: <span class="text-[#555] font-medium">{{ r.matched_insurance_product }}</span>
           </p>
         </div>
       </div>
     </div>
 
     <!-- 액션 버튼 -->
-    <div class="space-y-2 pt-2">
+    <div class="space-y-3 pt-2 pb-4">
       <button
         v-if="results.length > 0"
-        class="w-full py-3.5 bg-[#FF6B2D] text-white text-[14px] font-bold rounded-[12px] active:scale-[0.98] transition-transform"
+        class="w-full py-4 bg-[#FF6B2D] text-white text-[16px] font-bold rounded-[14px] active:scale-[0.98] transition-all shadow-lg shadow-[#FF6B2D]/20"
         @click="emit('start-claim')"
       >
         보험금 청구하기
       </button>
       <button
-        class="w-full py-3 border border-[#E0E0E0] text-[#888] text-[14px] font-medium rounded-[12px]"
+        class="w-full py-3.5 border-2 border-[#E0E0E0] text-[#888] text-[15px] font-medium rounded-[14px] active:bg-[#F8F8F8] transition-colors"
         @click="emit('new-session')"
       >
         새로 조회하기

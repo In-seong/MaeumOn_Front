@@ -1,82 +1,119 @@
 <template>
-  <div class="min-h-screen bg-[#F4F5F7]">
+  <div class="min-h-screen bg-gradient-to-b from-[#FFF8F3] to-[#F4F5F7]">
     <!-- 헤더 -->
-    <div class="sticky top-0 z-10 bg-white border-b border-[#E8E8E8]">
-      <div class="flex items-center h-[52px] px-4">
-        <button class="p-1 -ml-1" @click="handleBack">
+    <div class="sticky top-0 z-10 bg-white/95 backdrop-blur-sm border-b border-[#E8E8E8]">
+      <div class="max-w-[720px] mx-auto flex items-center h-[60px] px-6">
+        <button class="p-2 -ml-2 rounded-xl active:bg-[#F5F5F5] transition-colors" @click="handleBack">
           <svg class="w-6 h-6 text-[#333]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
         </button>
-        <h1 class="flex-1 text-center text-[16px] font-bold text-[#222]">숨은 보험금 찾기</h1>
-        <div class="w-6" />
+        <h1 class="flex-1 text-center text-[18px] font-bold text-[#222]">숨은 보험금 찾기</h1>
+        <div class="w-10" />
       </div>
 
       <!-- 스텝 인디케이터 -->
-      <div class="flex items-center gap-1 px-4 pb-3">
-        <div
-          v-for="s in totalSteps"
-          :key="s"
-          :class="[
-            'h-1 rounded-full flex-1 transition-colors',
-            s <= currentStep ? 'bg-[#FF6B2D]' : 'bg-[#E8E8E8]'
-          ]"
-        />
+      <div class="max-w-[720px] mx-auto px-6 pb-4">
+        <div class="flex items-center">
+          <template v-for="(label, idx) in stepLabels" :key="idx">
+            <div class="flex flex-col items-center" :class="idx === 0 || idx === stepLabels.length - 1 ? 'w-auto' : 'w-auto'">
+              <div
+                :class="[
+                  'w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-bold transition-all duration-300',
+                  idx + 1 < currentStep ? 'bg-[#34C759] text-white' :
+                  idx + 1 === currentStep ? 'bg-[#FF6B2D] text-white shadow-lg shadow-[#FF6B2D]/30' :
+                  'bg-[#E8E8E8] text-[#BBB]'
+                ]"
+              >
+                <svg v-if="idx + 1 < currentStep" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                <span v-else>{{ idx + 1 }}</span>
+              </div>
+              <span
+                :class="[
+                  'text-[10px] mt-1 whitespace-nowrap transition-colors',
+                  idx + 1 === currentStep ? 'text-[#FF6B2D] font-bold' :
+                  idx + 1 < currentStep ? 'text-[#34C759]' : 'text-[#BBB]'
+                ]"
+              >{{ label }}</span>
+            </div>
+            <div
+              v-if="idx < stepLabels.length - 1"
+              :class="[
+                'flex-1 h-[2px] mx-1 mt-[-14px] transition-colors duration-300',
+                idx + 1 < currentStep ? 'bg-[#34C759]' : 'bg-[#E8E8E8]'
+              ]"
+            />
+          </template>
+        </div>
       </div>
     </div>
 
     <!-- 컨텐츠 -->
-    <div class="px-4 pt-4 pb-4">
-      <StepCustomerInfo
-        v-if="currentStep === 1"
-        v-model="customerForm"
-      />
+    <div class="max-w-[680px] mx-auto px-6 pt-6 pb-8">
+      <Transition :name="transitionName" mode="out-in">
+        <StepCustomerInfo
+          v-if="currentStep === 1"
+          :key="1"
+          v-model="customerForm"
+        />
 
-      <StepConsent
-        v-else-if="currentStep === 2"
-        @update:template-ids="consentTemplateIds = $event"
-        @update:all-agreed="allConsentsAgreed = $event"
-      />
+        <StepConsent
+          v-else-if="currentStep === 2"
+          :key="2"
+          @update:template-ids="consentTemplateIds = $event"
+          @update:all-agreed="allConsentsAgreed = $event"
+        />
 
-      <StepAuth
-        v-else-if="currentStep === 3"
-        :session-id="sessionId"
-        :default-telecom="customerForm.customer_telecom"
-        @auth-completed="onAuthCompleted"
-      />
+        <StepAuth
+          v-else-if="currentStep === 3"
+          :key="3"
+          :session-id="sessionId"
+          :default-telecom="customerForm.customer_telecom"
+          @auth-completed="onAuthCompleted"
+        />
 
-      <StepIdCard
-        v-else-if="currentStep === 4"
-        :session-id="sessionId"
-        @uploaded="onIdCardUploaded"
-      />
+        <StepIdCard
+          v-else-if="currentStep === 4"
+          :key="4"
+          :session-id="sessionId"
+          @uploaded="onIdCardUploaded"
+        />
 
-      <StepSignature
-        v-else-if="currentStep === 5"
-        :session-id="sessionId"
-        @uploaded="onSignatureUploaded"
-      />
+        <StepSignature
+          v-else-if="currentStep === 5"
+          :key="5"
+          :session-id="sessionId"
+          @uploaded="onSignatureUploaded"
+        />
 
-      <StepFetching
-        v-else-if="currentStep === 6"
-        :session-id="sessionId"
-        @completed="onAnalysisCompleted"
-        @failed="onAnalysisFailed"
-      />
+        <StepFetching
+          v-else-if="currentStep === 6"
+          :key="6"
+          :session-id="sessionId"
+          @completed="onAnalysisCompleted"
+          @failed="onAnalysisFailed"
+        />
 
-      <StepResult
-        v-else-if="currentStep === 7"
-        :results="results"
-        :total-amount="totalAmount"
-        @start-claim="startClaim"
-        @new-session="resetWizard"
-      />
+        <StepResult
+          v-else-if="currentStep === 7"
+          :key="7"
+          :results="results"
+          :total-amount="totalAmount"
+          @start-claim="startClaim"
+          @new-session="resetWizard"
+        />
+      </Transition>
+
       <!-- 하단 버튼 -->
-      <div v-if="showBottomBtn" class="mt-4 pb-24">
+      <div v-if="showBottomBtn" class="mt-6 pb-8">
         <button
-          class="w-full py-3.5 bg-[#FF6B2D] text-white text-[14px] font-bold rounded-[12px] active:scale-[0.98] transition-transform disabled:opacity-40"
-          :disabled="!canNext"
+          class="w-full py-4 bg-[#FF6B2D] text-white text-[16px] font-bold rounded-[14px] active:scale-[0.98] transition-all duration-150 disabled:opacity-40 disabled:active:scale-100 shadow-lg shadow-[#FF6B2D]/20"
+          :disabled="!canNext || loading"
           @click="nextStep"
         >
-          {{ nextBtnText }}
+          <span v-if="loading" class="flex items-center justify-center gap-2">
+            <svg class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+            처리 중...
+          </span>
+          <span v-else>{{ nextBtnText }}</span>
         </button>
       </div>
     </div>
@@ -104,10 +141,15 @@ import StepResult from '../../components/unclaimed/StepResult.vue'
 const route = useRoute()
 const router = useRouter()
 
-const totalSteps = 7
+const stepLabels = ['고객정보', '동의서', '본인인증', '신분증', '서명', '분석', '결과']
 const currentStep = ref(1)
+const prevStep = ref(1)
 const sessionId = ref(0)
 const loading = ref(false)
+
+const transitionName = computed(() =>
+  currentStep.value > prevStep.value ? 'slide-left' : 'slide-right'
+)
 
 const customerForm = ref({
   customer_id: undefined as string | undefined,
@@ -128,7 +170,6 @@ const signatureUploaded = ref(false)
 const results = ref<UnclaimedResult[]>([])
 const totalAmount = ref(0)
 
-// 기존 세션 이어가기
 const existingSessionId = route.params.sessionId
 if (existingSessionId) {
   sessionId.value = Number(existingSessionId)
@@ -161,6 +202,11 @@ async function loadExistingSession() {
   }
 }
 
+function goToStep(step: number) {
+  prevStep.value = currentStep.value
+  currentStep.value = step
+}
+
 const showBottomBtn = computed(() => {
   return currentStep.value <= 2 || currentStep.value === 4 || currentStep.value === 5
 })
@@ -176,11 +222,11 @@ const canNext = computed(() => {
 })
 
 const nextBtnText = computed(() => {
-  if (currentStep.value === 1) return '다음'
+  if (currentStep.value === 1) return '다음 단계로'
   if (currentStep.value === 2) return '동의하고 진행'
-  if (currentStep.value === 4) return '다음'
+  if (currentStep.value === 4) return '다음 단계로'
   if (currentStep.value === 5) return '조회 시작'
-  return '다음'
+  return '다음 단계로'
 })
 
 async function nextStep() {
@@ -200,16 +246,16 @@ async function nextStep() {
         customer_detailed_address: customerForm.value.customer_detailed_address || undefined,
       })
       sessionId.value = res.data.data.session_id
-      currentStep.value = 2
+      goToStep(2)
     } else if (currentStep.value === 2) {
       await submitUnclaimedConsents(sessionId.value, {
         consent_template_ids: consentTemplateIds.value,
       })
-      currentStep.value = 3
+      goToStep(3)
     } else if (currentStep.value === 4) {
-      currentStep.value = 5
+      goToStep(5)
     } else if (currentStep.value === 5) {
-      currentStep.value = 6
+      goToStep(6)
     }
   } catch {
     // 에러 처리
@@ -220,7 +266,7 @@ async function nextStep() {
 
 function onAuthCompleted() {
   authCompleted.value = true
-  currentStep.value = 4
+  goToStep(4)
 }
 
 function onIdCardUploaded() {
@@ -239,12 +285,12 @@ async function onAnalysisCompleted() {
   } catch {
     // fallback
   }
-  currentStep.value = 7
+  goToStep(7)
 }
 
 function onAnalysisFailed(msg: string) {
   alert(msg)
-  currentStep.value = 3
+  goToStep(3)
 }
 
 function startClaim() {
@@ -253,6 +299,7 @@ function startClaim() {
 
 function resetWizard() {
   currentStep.value = 1
+  prevStep.value = 1
   sessionId.value = 0
   customerForm.value = {
     customer_id: undefined,
@@ -275,7 +322,7 @@ function resetWizard() {
 
 function handleBack() {
   if (currentStep.value > 1 && currentStep.value < 6) {
-    currentStep.value--
+    goToStep(currentStep.value - 1)
   } else {
     router.back()
   }
@@ -283,7 +330,14 @@ function handleBack() {
 </script>
 
 <style scoped>
-.safe-area-bottom {
-  padding-bottom: max(16px, env(safe-area-inset-bottom));
+.slide-left-enter-active,
+.slide-left-leave-active,
+.slide-right-enter-active,
+.slide-right-leave-active {
+  transition: all 0.25s ease-out;
 }
+.slide-left-enter-from { opacity: 0; transform: translateX(30px); }
+.slide-left-leave-to { opacity: 0; transform: translateX(-30px); }
+.slide-right-enter-from { opacity: 0; transform: translateX(-30px); }
+.slide-right-leave-to { opacity: 0; transform: translateX(30px); }
 </style>

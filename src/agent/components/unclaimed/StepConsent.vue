@@ -1,55 +1,67 @@
 <template>
-  <div class="space-y-4">
-    <h3 class="text-[16px] font-bold text-[#222]">동의서 확인</h3>
-    <p class="text-[13px] text-[#888]">숨은 보험금 찾기 서비스 이용을 위해 아래 동의서를 확인하고 동의해주세요.</p>
+  <div class="space-y-5">
+    <div class="text-center mb-2">
+      <h3 class="text-[20px] font-bold text-[#222]">동의서 확인</h3>
+      <p class="text-[14px] text-[#888] mt-1">서비스 이용을 위해 아래 동의서를 확인해주세요</p>
+    </div>
 
     <!-- 전체 동의 -->
-    <label class="flex items-center gap-3 bg-[#FF6B2D] rounded-[14px] p-4 cursor-pointer">
+    <button
+      class="w-full flex items-center gap-4 bg-gradient-to-r from-[#FF6B2D] to-[#FF8F5A] rounded-[16px] p-5 shadow-lg shadow-[#FF6B2D]/15 active:scale-[0.99] transition-transform"
+      @click="toggleAll"
+    >
       <div
         :class="[
-          'w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors',
-          allAgreed ? 'border-white bg-white' : 'border-white/60'
+          'w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors',
+          allAgreed ? 'border-white bg-white' : 'border-white/50'
         ]"
       >
-        <svg v-if="allAgreed" class="w-3 h-3 text-[#FF6B2D]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+        <svg v-if="allAgreed" class="w-4 h-4 text-[#FF6B2D]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
       </div>
-      <span class="text-[14px] font-bold text-white" @click="toggleAll">전체 동의</span>
-    </label>
+      <span class="text-[16px] font-bold text-white">전체 동의하기</span>
+    </button>
 
     <!-- 로딩 -->
-    <div v-if="loading" class="text-center py-8">
-      <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-[#FF6B2D] mx-auto" />
+    <div v-if="loading" class="flex justify-center py-12">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#FF6B2D]" />
     </div>
 
     <!-- 개별 동의서 -->
-    <div v-else class="space-y-2">
+    <div v-else class="space-y-3">
       <div
         v-for="(item, idx) in consentItems"
         :key="item.consent_template_id"
-        class="bg-white rounded-[14px] border border-[#E8E8E8] overflow-hidden"
+        class="bg-white rounded-[16px] border border-[#E8E8E8] overflow-hidden shadow-sm"
       >
-        <div class="flex items-center gap-3 p-4">
-          <label class="flex items-center gap-3 flex-1 cursor-pointer" @click.prevent="toggleItem(idx)">
+        <div class="flex items-center gap-4 p-5">
+          <button
+            class="flex items-center gap-4 flex-1 text-left"
+            @click="toggleItem(idx)"
+          >
             <div
               :class="[
-                'w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition-colors',
+                'w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all',
                 item.agreed ? 'border-[#FF6B2D] bg-[#FF6B2D]' : 'border-[#DDD]'
               ]"
             >
-              <svg v-if="item.agreed" class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+              <svg v-if="item.agreed" class="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
             </div>
-            <span class="text-[13px] text-[#333] font-medium">[필수] {{ item.title }}</span>
-          </label>
+            <span class="text-[14px] text-[#333] font-medium">
+              <span class="text-[#FF6B2D] font-bold">[필수]</span> {{ item.title }}
+            </span>
+          </button>
           <button
-            class="text-[12px] text-[#999] underline shrink-0"
+            class="text-[13px] text-[#999] font-medium px-3 py-1.5 rounded-lg active:bg-[#F5F5F5] shrink-0 transition-colors"
             @click="toggleExpand(idx)"
           >
-            {{ expandedIdx === idx ? '접기' : '보기' }}
+            {{ expandedIdx === idx ? '접기' : '내용보기' }}
           </button>
         </div>
-        <div v-if="expandedIdx === idx" class="px-4 pb-4 border-t border-[#F0F0F0]">
-          <div class="text-[12px] text-[#666] leading-relaxed mt-3 max-h-[300px] overflow-y-auto consent-content" v-html="item.content" />
-        </div>
+        <Transition name="expand">
+          <div v-if="expandedIdx === idx" class="px-5 pb-5 border-t border-[#F0F0F0]">
+            <div class="text-[13px] text-[#666] leading-relaxed mt-4 max-h-[350px] overflow-y-auto consent-content" v-html="item.content" />
+          </div>
+        </Transition>
       </div>
     </div>
   </div>
@@ -113,10 +125,12 @@ function emitState() {
 </script>
 
 <style scoped>
-.consent-content :deep(h3) { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
-.consent-content :deep(h4) { font-size: 13px; font-weight: 600; margin-top: 12px; margin-bottom: 4px; }
+.consent-content :deep(h3) { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.consent-content :deep(h4) { font-size: 14px; font-weight: 600; margin-top: 12px; margin-bottom: 4px; }
 .consent-content :deep(ul) { padding-left: 16px; list-style: disc; }
 .consent-content :deep(li) { margin-bottom: 2px; }
 .consent-content :deep(ol) { padding-left: 16px; list-style: decimal; }
 .consent-content :deep(p) { margin-bottom: 6px; }
+.expand-enter-active, .expand-leave-active { transition: all 0.2s ease; }
+.expand-enter-from, .expand-leave-to { opacity: 0; max-height: 0; }
 </style>
