@@ -147,6 +147,7 @@ const customerForm = ref({
   customer_name: '',
   customer_phone: '',
   customer_birth_date: '',
+  customer_resident_number: '',
   customer_gender: '',
   customer_telecom: '',
   customer_address: '',
@@ -155,6 +156,7 @@ const customerForm = ref({
 
 const consentTemplateIds = ref<number[]>([])
 const allConsentsAgreed = ref(false)
+const errorMessage = ref('')
 const idCardUploaded = ref(false)
 const signatureUploaded = ref(false)
 const results = ref<UnclaimedResult[]>([])
@@ -173,9 +175,8 @@ async function loadExistingSession() {
     const statusStep: Record<string, number> = {
       consent: 2,
       identity_verify: 3,
-      id_upload: 4,
+      fetching: 3,
       signature: 5,
-      fetching: 6,
       analyzing: 6,
       completed: 7,
     }
@@ -198,7 +199,7 @@ const showBottomBtn = computed(() => {
 
 const canNext = computed(() => {
   if (currentStep.value === 1) {
-    return !!(customerForm.value.customer_name && customerForm.value.customer_phone && customerForm.value.customer_birth_date)
+    return !!(customerForm.value.customer_name && customerForm.value.customer_phone && customerForm.value.customer_birth_date && customerForm.value.customer_resident_number.replace(/\D/g, '').length === 13)
   }
   if (currentStep.value === 2) return allConsentsAgreed.value
   if (currentStep.value === 4) return idCardUploaded.value
@@ -224,6 +225,7 @@ async function nextStep() {
         customer_name: customerForm.value.customer_name,
         customer_phone: customerForm.value.customer_phone,
         customer_birth_date: customerForm.value.customer_birth_date,
+        customer_resident_number: customerForm.value.customer_resident_number.replace(/\D/g, ''),
         customer_gender: customerForm.value.customer_gender || undefined,
         customer_telecom: customerForm.value.customer_telecom || undefined,
         customer_address: customerForm.value.customer_address || undefined,
@@ -241,8 +243,9 @@ async function nextStep() {
     } else if (currentStep.value === 5) {
       currentStep.value = 6
     }
-  } catch {
-    // 에러 처리
+  } catch (e: unknown) {
+    const err = e as { response?: { data?: { message?: string } } }
+    errorMessage.value = err.response?.data?.message ?? '처리 중 오류가 발생했습니다.'
   } finally {
     loading.value = false
   }
@@ -272,7 +275,7 @@ async function onAnalysisCompleted() {
 }
 
 function onAnalysisFailed(msg: string) {
-  alert(msg)
+  errorMessage.value = msg
   currentStep.value = 3
 }
 
@@ -288,11 +291,13 @@ function resetWizard() {
     customer_name: '',
     customer_phone: '',
     customer_birth_date: '',
+    customer_resident_number: '',
     customer_gender: '',
     customer_telecom: '',
     customer_address: '',
     customer_detailed_address: '',
   }
+  errorMessage.value = ''
   consentTemplateIds.value = []
   allConsentsAgreed.value = false
   idCardUploaded.value = false

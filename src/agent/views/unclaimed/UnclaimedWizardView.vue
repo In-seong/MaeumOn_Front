@@ -48,6 +48,15 @@
 
     <!-- 컨텐츠 -->
     <div class="max-w-[680px] mx-auto px-6 pt-6 pb-8">
+      <!-- 에러 메시지 -->
+      <div v-if="errorMessage" class="mb-4 bg-red-50 rounded-[14px] p-4 flex items-start gap-3">
+        <svg class="w-5 h-5 text-red-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div class="flex-1">
+          <p class="text-[14px] text-red-700">{{ errorMessage }}</p>
+          <button class="text-[12px] text-red-400 mt-1 underline" @click="errorMessage = ''">닫기</button>
+        </div>
+      </div>
+
       <Transition :name="transitionName" mode="out-in">
         <StepCustomerInfo
           v-if="currentStep === 1"
@@ -156,6 +165,7 @@ const customerForm = ref({
   customer_name: '',
   customer_phone: '',
   customer_birth_date: '',
+  customer_resident_number: '',
   customer_gender: '',
   customer_telecom: '',
   customer_address: '',
@@ -183,9 +193,8 @@ async function loadExistingSession() {
     const statusStep: Record<string, number> = {
       consent: 2,
       identity_verify: 3,
-      id_upload: 4,
+      fetching: 3,
       signature: 5,
-      fetching: 6,
       analyzing: 6,
       completed: 7,
     }
@@ -213,7 +222,7 @@ const showBottomBtn = computed(() => {
 
 const canNext = computed(() => {
   if (currentStep.value === 1) {
-    return !!(customerForm.value.customer_name && customerForm.value.customer_phone && customerForm.value.customer_birth_date)
+    return !!(customerForm.value.customer_name && customerForm.value.customer_phone && customerForm.value.customer_birth_date && customerForm.value.customer_resident_number.replace(/\D/g, '').length === 13)
   }
   if (currentStep.value === 2) return allConsentsAgreed.value
   if (currentStep.value === 4) return idCardUploaded.value
@@ -240,6 +249,7 @@ async function nextStep() {
         customer_name: customerForm.value.customer_name,
         customer_phone: customerForm.value.customer_phone,
         customer_birth_date: customerForm.value.customer_birth_date,
+        customer_resident_number: customerForm.value.customer_resident_number.replace(/\D/g, ''),
         customer_gender: customerForm.value.customer_gender || undefined,
         customer_telecom: customerForm.value.customer_telecom || undefined,
         customer_address: customerForm.value.customer_address || undefined,
@@ -257,8 +267,9 @@ async function nextStep() {
     } else if (currentStep.value === 5) {
       goToStep(6)
     }
-  } catch {
-    // 에러 처리
+  } catch (e: unknown) {
+    const err = e as { response?: { data?: { message?: string } } }
+    errorMessage.value = err.response?.data?.message ?? '처리 중 오류가 발생했습니다.'
   } finally {
     loading.value = false
   }
@@ -288,8 +299,10 @@ async function onAnalysisCompleted() {
   goToStep(7)
 }
 
+const errorMessage = ref('')
+
 function onAnalysisFailed(msg: string) {
-  alert(msg)
+  errorMessage.value = msg
   goToStep(3)
 }
 
@@ -306,11 +319,13 @@ function resetWizard() {
     customer_name: '',
     customer_phone: '',
     customer_birth_date: '',
+    customer_resident_number: '',
     customer_gender: '',
     customer_telecom: '',
     customer_address: '',
     customer_detailed_address: '',
   }
+  errorMessage.value = ''
   consentTemplateIds.value = []
   allConsentsAgreed.value = false
   authCompleted.value = false

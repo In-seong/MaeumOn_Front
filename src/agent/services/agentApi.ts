@@ -529,6 +529,7 @@ export const createUnclaimedSession = (data: {
   customer_name: string
   customer_phone: string
   customer_birth_date: string
+  customer_resident_number?: string
   customer_address?: string
   customer_detailed_address?: string
   customer_gender?: string

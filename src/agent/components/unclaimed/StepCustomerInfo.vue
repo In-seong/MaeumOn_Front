@@ -61,6 +61,21 @@
         </div>
       </div>
 
+      <!-- 주민등록번호 -->
+      <div>
+        <label class="block text-[13px] text-[#888] mb-1.5 font-medium">주민등록번호 <span class="text-[#FF6B2D]">*</span></label>
+        <input
+          v-model="form.customer_resident_number"
+          type="text"
+          inputmode="numeric"
+          maxlength="14"
+          placeholder="000000-0000000"
+          class="w-full px-4 py-3.5 border border-[#E0E0E0] rounded-[12px] text-[15px] focus:outline-none focus:border-[#FF6B2D] focus:ring-2 focus:ring-[#FF6B2D]/10 transition-all tracking-wider"
+          @input="formatResidentNumber"
+        />
+        <p class="text-[11px] text-[#BBB] mt-1">본인인증에 필요한 정보입니다. 암호화 저장됩니다.</p>
+      </div>
+
       <!-- 전화번호 -->
       <div>
         <label class="block text-[13px] text-[#888] mb-1.5 font-medium">전화번호 <span class="text-[#FF6B2D]">*</span></label>
@@ -99,7 +114,7 @@
             class="w-full px-4 py-3 border border-[#E0E0E0] rounded-[12px] text-[15px] focus:outline-none focus:border-[#FF6B2D] bg-white transition-all"
           >
             <option value="">선택</option>
-            <option v-for="t in telecomOptions" :key="t" :value="t">{{ t }}</option>
+            <option v-for="t in telecomOptions" :key="t.value" :value="t.value">{{ t.label }}</option>
           </select>
         </div>
       </div>
@@ -134,6 +149,7 @@ interface CustomerForm {
   customer_name: string
   customer_phone: string
   customer_birth_date: string
+  customer_resident_number: string
   customer_gender: string
   customer_telecom: string
   customer_address: string
@@ -167,7 +183,14 @@ const genderOptions = [
   { value: 'F', label: '여성' },
 ]
 
-const telecomOptions = ['SKT', 'KT', 'LGU+', 'SKT알뜰폰', 'KT알뜰폰', 'LGU+알뜰폰']
+const telecomOptions = [
+  { value: '0', label: 'SKT' },
+  { value: '1', label: 'KT' },
+  { value: '2', label: 'LGU+' },
+  { value: '3', label: 'SKT 알뜰폰' },
+  { value: '4', label: 'KT 알뜰폰' },
+  { value: '5', label: 'LGU+ 알뜰폰' },
+]
 
 function onSearch() {
   if (searchTimer) clearTimeout(searchTimer)
@@ -190,11 +213,22 @@ function selectCustomer(c: Customer) {
   form.customer_name = c.name
   form.customer_phone = c.phone
   form.customer_birth_date = c.birth_date ?? ''
+  form.customer_resident_number = c.resident_number ?? ''
   form.customer_gender = c.gender ?? ''
   form.customer_telecom = c.telecom ?? ''
   form.customer_address = c.address ?? ''
   form.customer_detailed_address = c.detailed_address ?? ''
   searchQuery.value = ''
   searchResults.value = []
+}
+
+function formatResidentNumber() {
+  let val = form.customer_resident_number.replace(/[^0-9]/g, '')
+  if (val.length > 13) val = val.slice(0, 13)
+  if (val.length > 6) {
+    form.customer_resident_number = val.slice(0, 6) + '-' + val.slice(6)
+  } else {
+    form.customer_resident_number = val
+  }
 }
 </script>
