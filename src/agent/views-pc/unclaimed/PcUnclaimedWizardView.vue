@@ -47,6 +47,15 @@
 
       <!-- 우측: 현재 스텝 컨텐츠 -->
       <div class="flex-1 min-w-0">
+        <!-- 에러 메시지 -->
+        <div v-if="errorMessage" class="mb-4 bg-red-50 rounded-[14px] p-4 flex items-start gap-3">
+          <svg class="w-5 h-5 text-red-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <div class="flex-1">
+            <p class="text-[14px] text-red-700">{{ errorMessage }}</p>
+            <button class="text-[12px] text-red-400 mt-1 underline" @click="errorMessage = ''">닫기</button>
+          </div>
+        </div>
+
         <div class="bg-white rounded-[14px] border border-[#E8E8E8] p-6">
           <StepCustomerInfo
             v-if="currentStep === 1"
