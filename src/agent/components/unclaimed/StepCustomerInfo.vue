@@ -73,8 +73,11 @@
         <input
           v-model="form.customer_phone"
           type="tel"
+          inputmode="numeric"
+          maxlength="13"
           placeholder="010-0000-0000"
           class="w-full px-4 py-3.5 border border-[#E0E0E0] rounded-[12px] text-[15px] focus:outline-none focus:border-[#FF6B2D] focus:ring-2 focus:ring-[#FF6B2D]/10 transition-all"
+          @input="formatPhone"
         />
       </div>
 
@@ -221,6 +224,18 @@ function parseResidentNumber(digits: string) {
 
   form.customer_birth_date = `${century}${yy}-${mm}-${dd}`
   form.customer_gender = (genderCode === '1' || genderCode === '3') ? 'M' : 'F'
+}
+
+function formatPhone() {
+  let val = form.customer_phone.replace(/[^0-9]/g, '')
+  if (val.length > 11) val = val.slice(0, 11)
+  if (val.length > 7) {
+    form.customer_phone = val.slice(0, 3) + '-' + val.slice(3, 7) + '-' + val.slice(7)
+  } else if (val.length > 3) {
+    form.customer_phone = val.slice(0, 3) + '-' + val.slice(3)
+  } else {
+    form.customer_phone = val
+  }
 }
 
 const parsedInfo = computed(() => {

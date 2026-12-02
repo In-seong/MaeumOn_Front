@@ -65,22 +65,34 @@
 
     <!-- 인증 대기 -->
     <div v-else-if="authStatus === 'waiting'" class="bg-white rounded-[16px] border-2 border-[#FF6B2D] p-8 text-center shadow-sm">
-      <div class="w-20 h-20 bg-[#FFF3ED] rounded-full flex items-center justify-center mx-auto mb-5">
-        <svg class="w-10 h-10 text-[#FF6B2D]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-      </div>
-      <p class="text-[18px] text-[#222] font-bold">간편인증 앱을 확인해주세요</p>
-      <p class="text-[14px] text-[#888] mt-2">고객님 휴대폰의 인증 앱에서<br/>인증을 완료해주세요</p>
-      <div class="mt-4 inline-flex items-center gap-1.5 bg-[#FFF3ED] rounded-full px-4 py-1.5">
-        <svg class="w-4 h-4 text-[#FF6B2D]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span class="text-[13px] text-[#FF6B2D] font-bold">제한시간 3분</span>
-      </div>
+      <template v-if="!confirming">
+        <div class="w-20 h-20 bg-[#FFF3ED] rounded-full flex items-center justify-center mx-auto mb-5">
+          <svg class="w-10 h-10 text-[#FF6B2D]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        </div>
+        <p class="text-[18px] text-[#222] font-bold">간편인증 앱을 확인해주세요</p>
+        <p class="text-[14px] text-[#888] mt-2">고객님 휴대폰의 인증 앱에서<br/>인증을 완료해주세요</p>
+        <div class="mt-4 inline-flex items-center gap-1.5 bg-[#FFF3ED] rounded-full px-4 py-1.5">
+          <svg class="w-4 h-4 text-[#FF6B2D]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span class="text-[13px] text-[#FF6B2D] font-bold">제한시간 3분</span>
+        </div>
+      </template>
+      <template v-else>
+        <div class="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-5">
+          <svg class="w-10 h-10 text-[#34C759]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <p class="text-[18px] text-[#222] font-bold">인증 완료</p>
+        <p class="text-[14px] text-[#888] mt-2">진료 데이터를 가져오는 중입니다...</p>
+        <div class="mt-4">
+          <div class="animate-spin rounded-full h-8 w-8 border-4 border-[#FFE0C4] border-t-[#FF6B2D] mx-auto" />
+        </div>
+      </template>
 
       <button
+        v-if="!confirming"
         class="mt-6 w-full py-4 bg-[#FF6B2D] text-white text-[16px] font-bold rounded-[14px] active:scale-[0.98] transition-all disabled:opacity-40 shadow-lg shadow-[#FF6B2D]/20"
-        :disabled="confirming"
         @click="confirmAuth"
       >
-        {{ confirming ? '확인 중...' : '인증 완료 확인' }}
+        인증 완료 확인
       </button>
     </div>
 
@@ -140,7 +152,7 @@ const telecomCodes = [
 
 const authMethods = [
   { value: '1', label: '카카오톡' },
-  { value: '2', label: 'PASS' },
+  { value: '5', label: 'PASS' },
   { value: '6', label: '네이버' },
   { value: '4', label: 'PAYCO' },
 ]
