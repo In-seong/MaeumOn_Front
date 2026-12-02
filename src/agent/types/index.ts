@@ -608,9 +608,13 @@ export interface UnclaimedSession {
   status: 'consent' | 'identity_verify' | 'id_upload' | 'signature' | 'fetching' | 'analyzing' | 'completed' | 'cancelled'
   id_card_path?: string
   signature_path?: string
+  id_card_url?: string | null
+  signature_url?: string | null
   total_unclaimed_amount?: number
   analyzed_at?: string
   notes?: string
+  nts_insurance_data?: Record<string, unknown>[] | null
+  nts_fetched_at?: string | null
   created_at: string
   updated_at: string
   results?: UnclaimedResult[]

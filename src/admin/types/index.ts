@@ -628,6 +628,8 @@ export interface AdminUnclaimedSession {
   notes: string | null
   nts_insurance_data: Record<string, unknown>[] | null
   nts_fetched_at: string | null
+  id_card_url: string | null
+  signature_url: string | null
   created_at: string
   updated_at: string
   agent?: { agent_id: string; name: string }

@@ -250,6 +250,24 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/unclaimed-history',
+      name: 'unclaimed-history',
+      component: adaptiveView(
+        () => import('../views/unclaimed/UnclaimedHistoryView.vue'),
+        () => import('../views-pc/unclaimed/PcUnclaimedHistoryView.vue'),
+      ),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/unclaimed-history/:sessionId',
+      name: 'unclaimed-detail',
+      component: adaptiveView(
+        () => import('../views/unclaimed/UnclaimedDetailView.vue'),
+        () => import('../views-pc/unclaimed/PcUnclaimedDetailView.vue'),
+      ),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/notifications',
       name: 'agent-notifications',
       component: adaptiveView(

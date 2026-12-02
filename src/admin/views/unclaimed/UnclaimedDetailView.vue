@@ -92,6 +92,21 @@
         </div>
       </div>
 
+      <!-- 제출 서류 (신분증/서명) -->
+      <div v-if="session.id_card_url || session.signature_url" class="mt-6 bg-white rounded-[14px] border border-[#E8E8E8] p-5">
+        <h2 class="text-[15px] font-bold text-[#333] mb-4">제출 서류</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div v-if="session.id_card_url">
+            <p class="text-[13px] text-[#999] mb-2">주민등록증</p>
+            <img :src="session.id_card_url" alt="주민등록증" class="w-full max-w-[400px] rounded-lg border border-[#E8E8E8] cursor-pointer" @click="openImage(session.id_card_url)" />
+          </div>
+          <div v-if="session.signature_url">
+            <p class="text-[13px] text-[#999] mb-2">서명</p>
+            <img :src="session.signature_url" alt="서명" class="max-w-[300px] h-auto rounded-lg border border-[#E8E8E8] bg-white p-2" />
+          </div>
+        </div>
+      </div>
+
       <!-- 분석 결과 -->
       <div class="mt-6 bg-white rounded-[14px] border border-[#E8E8E8] overflow-hidden">
         <div class="px-5 py-4 border-b border-[#E8E8E8] flex items-center justify-between">
@@ -344,6 +359,10 @@ function formatDateTime(d?: string): string {
 function formatMoney(amount: number): string {
   if (!amount) return '0원'
   return amount.toLocaleString('ko-KR') + '원'
+}
+
+function openImage(url?: string | null) {
+  if (url) window.open(url, '_blank')
 }
 
 async function doAssignAgent() {
