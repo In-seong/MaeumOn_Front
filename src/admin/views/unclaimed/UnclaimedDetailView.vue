@@ -421,10 +421,12 @@ function buildPrintPage(title: string, body: string): void {
   table.info th, table.info td { border: 1px solid #333; padding: 8px 12px; font-size: 13px; }
   table.info th { background: #f5f5f5; width: 120px; text-align: left; font-weight: 600; }
   .legal { font-size: 12px; color: #444; margin-top: 24px; line-height: 1.6; }
-  .sig-area { margin-top: 40px; text-align: center; }
-  .sig-area .date { font-size: 14px; margin-bottom: 20px; }
-  .sig-area .label { font-size: 14px; margin-bottom: 8px; }
-  .sig-area img { max-width: 200px; height: auto; }
+  .sig-area { margin-top: 40px; text-align: right; padding-right: 40px; }
+  .sig-area .date { font-size: 14px; margin-bottom: 20px; text-align: center; }
+  .sig-line { display: inline-block; position: relative; font-size: 14px; }
+  .sig-line .seal-mark { display: inline-block; position: relative; width: 60px; text-align: center; }
+  .sig-line .seal-mark img { position: absolute; top: -30px; left: -10px; width: 80px; height: 60px; object-fit: contain; opacity: 0.85; }
+  .sig-line .seal-text { color: #ccc; font-size: 13px; }
   .footer { margin-top: 40px; font-size: 11px; color: #999; text-align: center; }
   @media print { body { padding: 0; } }
 </style></head><body>${body}
@@ -473,8 +475,7 @@ function printProxyForm(): void {
 
     <div class="sig-area">
       <p class="date">${createdDate}</p>
-      <p class="label">위임인(환자): ${s.customer_name} (서명)</p>
-      ${s.signature_url ? `<img src="${s.signature_url}" alt="서명" />` : '<p style="color:#999">(서명 없음)</p>'}
+      <span class="sig-line">위임인(환자): ${s.customer_name} <span class="seal-mark">${s.signature_url ? `<img src="${s.signature_url}" alt="서명" />` : ''}<span class="seal-text">(인)</span></span></span>
     </div>`
   buildPrintPage('위임장 - ' + s.customer_name, body)
 }
@@ -511,8 +512,7 @@ function printConsentForm(): void {
 
     <div class="sig-area">
       <p class="date">${createdDate}</p>
-      <p class="label">환자: ${s.customer_name} (서명)</p>
-      ${s.signature_url ? `<img src="${s.signature_url}" alt="서명" />` : '<p style="color:#999">(서명 없음)</p>'}
+      <span class="sig-line">환자: ${s.customer_name} <span class="seal-mark">${s.signature_url ? `<img src="${s.signature_url}" alt="서명" />` : ''}<span class="seal-text">(인)</span></span></span>
     </div>`
   buildPrintPage('동의서 - ' + s.customer_name, body)
 }
