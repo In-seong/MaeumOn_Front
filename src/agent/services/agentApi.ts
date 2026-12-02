@@ -570,6 +570,12 @@ export const startUnclaimedFetch = (sessionId: number, data: { loginTypeLevel: s
 export const confirmUnclaimedFetch = (sessionId: number, data: Record<string, string>) =>
   api.post<ApiResponse<unknown>>(`${BASE}/unclaimed/sessions/${sessionId}/fetch/confirm`, data, { timeout: 300000 })
 
+export const startNtsFetch = (sessionId: number) =>
+  api.post<ApiResponse<unknown>>(`${BASE}/unclaimed/sessions/${sessionId}/fetch-nts`, {}, { timeout: 300000 })
+
+export const confirmNtsFetch = (sessionId: number, data: Record<string, string>) =>
+  api.post<ApiResponse<unknown>>(`${BASE}/unclaimed/sessions/${sessionId}/fetch-nts/confirm`, data, { timeout: 300000 })
+
 export const analyzeUnclaimed = (sessionId: number) =>
   api.post<ApiResponse<import('../types').UnclaimedSession>>(`${BASE}/unclaimed/sessions/${sessionId}/analyze`, {}, { timeout: 120000 })
 

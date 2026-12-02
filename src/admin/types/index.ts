@@ -626,6 +626,8 @@ export interface AdminUnclaimedSession {
   total_unclaimed_amount: string | null
   analyzed_at: string | null
   notes: string | null
+  nts_insurance_data: Record<string, unknown>[] | null
+  nts_fetched_at: string | null
   created_at: string
   updated_at: string
   agent?: { agent_id: string; name: string }

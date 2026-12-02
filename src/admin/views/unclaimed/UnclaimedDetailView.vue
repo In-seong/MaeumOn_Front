@@ -145,12 +145,131 @@
           분석 결과가 없습니다.
         </div>
       </div>
+
+      <!-- 국세청 연말정산간소화 데이터 -->
+      <div v-if="ntsData.length > 0" class="mt-6 space-y-4">
+        <template v-for="(group, gIdx) in ntsData" :key="gIdx">
+          <!-- 보험료 (공제항목 2) -->
+          <div v-if="group.resDeductibleItem === '2'" class="bg-white rounded-[14px] border border-[#E8E8E8] overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#E8E8E8] bg-blue-50/50">
+              <h2 class="text-[15px] font-bold text-[#333]">
+                <svg class="w-4 h-4 inline-block mr-1 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                국세청 보험료 공제자료
+              </h2>
+              <p class="text-[12px] text-[#999] mt-0.5">고객이 가입한 보험 목록 (연말정산간소화)</p>
+            </div>
+            <div v-if="group.resBasicList && group.resBasicList.length > 0" class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-[#E8E8E8]">
+                <thead class="bg-[#FAFAFA]">
+                  <tr>
+                    <th class="px-5 py-3 text-left text-[12px] font-medium text-[#999]">보험사</th>
+                    <th class="px-5 py-3 text-left text-[12px] font-medium text-[#999]">보험종류</th>
+                    <th class="px-5 py-3 text-left text-[12px] font-medium text-[#999]">주피보험자</th>
+                    <th class="px-5 py-3 text-left text-[12px] font-medium text-[#999]">계약자</th>
+                    <th class="px-5 py-3 text-left text-[12px] font-medium text-[#999]">납입방법</th>
+                    <th class="px-5 py-3 text-right text-[12px] font-medium text-[#999]">납입금액</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#F0F0F0]">
+                  <tr v-for="(item, idx) in group.resBasicList" :key="idx" class="hover:bg-[#FAFAFA]">
+                    <td class="px-5 py-3 text-[14px] text-[#333]">{{ item.resCompanyNm ?? '-' }}</td>
+                    <td class="px-5 py-3 text-[14px] text-[#333]">{{ item.resInsureType ?? '-' }}</td>
+                    <td class="px-5 py-3 text-[14px] text-[#333]">{{ item.resInsuredPerson ?? '-' }}</td>
+                    <td class="px-5 py-3 text-[14px] text-[#333]">{{ item.resContractor ?? '-' }}</td>
+                    <td class="px-5 py-3 text-[14px] text-[#999]">{{ item.resPaymentMethods ?? '-' }}</td>
+                    <td class="px-5 py-3 text-[14px] text-right font-medium text-[#333]">{{ formatMoney(Number(String(item.resAmountPayment ?? '0').replace(/,/g, ''))) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div v-else class="px-5 py-6 text-center text-[#999] text-[14px]">보험료 공제 내역이 없습니다.</div>
+          </div>
+
+          <!-- 의료비 (공제항목 3) -->
+          <div v-if="group.resDeductibleItem === '3'" class="bg-white rounded-[14px] border border-[#E8E8E8] overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#E8E8E8] bg-green-50/50">
+              <h2 class="text-[15px] font-bold text-[#333]">
+                <svg class="w-4 h-4 inline-block mr-1 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                국세청 의료비 공제자료
+              </h2>
+              <p class="text-[12px] text-[#999] mt-0.5">의료비 지출 및 실손보험금 수령 내역</p>
+            </div>
+            <div v-if="group.resBasicList && group.resBasicList.length > 0" class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-[#E8E8E8]">
+                <thead class="bg-[#FAFAFA]">
+                  <tr>
+                    <th class="px-5 py-3 text-left text-[12px] font-medium text-[#999]">의료기관/보험사</th>
+                    <th class="px-5 py-3 text-left text-[12px] font-medium text-[#999]">구분</th>
+                    <th class="px-5 py-3 text-left text-[12px] font-medium text-[#999]">대상자</th>
+                    <th class="px-5 py-3 text-right text-[12px] font-medium text-[#999]">금액</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#F0F0F0]">
+                  <tr v-for="(item, idx) in group.resBasicList" :key="idx" class="hover:bg-[#FAFAFA]">
+                    <td class="px-5 py-3 text-[14px] text-[#333]">{{ item.resCompanyNm ?? '-' }}</td>
+                    <td class="px-5 py-3 text-[14px] text-[#333]">{{ item.resType ?? '-' }}</td>
+                    <td class="px-5 py-3 text-[14px] text-[#333]">{{ item.resUserNm ?? '-' }}</td>
+                    <td class="px-5 py-3 text-[14px] text-right font-medium text-[#333]">{{ formatMoney(Number(String(item.resAmount ?? '0').replace(/,/g, ''))) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- 월별 상세 내역 -->
+            <div v-if="group.resDetailList && group.resDetailList.length > 0">
+              <div class="px-5 py-3 border-t border-[#E8E8E8] bg-[#FAFAFA]">
+                <p class="text-[13px] font-medium text-[#666]">월별 상세 내역</p>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-[#E8E8E8]">
+                  <thead class="bg-[#F8F8F8]">
+                    <tr>
+                      <th class="px-5 py-2.5 text-left text-[12px] font-medium text-[#999]">월분</th>
+                      <th class="px-5 py-2.5 text-left text-[12px] font-medium text-[#999]">납부일자</th>
+                      <th class="px-5 py-2.5 text-right text-[12px] font-medium text-[#999]">금액</th>
+                      <th class="px-5 py-2.5 text-right text-[12px] font-medium text-[#999]">합계</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[#F5F5F5]">
+                    <tr v-for="(d, dIdx) in group.resDetailList" :key="dIdx">
+                      <td class="px-5 py-2.5 text-[13px] text-[#333]">{{ d.resMonth ?? '-' }}</td>
+                      <td class="px-5 py-2.5 text-[13px] text-[#999]">{{ d.resDatePayment ?? '-' }}</td>
+                      <td class="px-5 py-2.5 text-[13px] text-right text-[#333]">{{ formatMoney(Number(String(d.resAmount ?? '0').replace(/,/g, ''))) }}</td>
+                      <td class="px-5 py-2.5 text-[13px] text-right text-[#333]">{{ formatMoney(Number(String(d.resTotalAmount ?? '0').replace(/,/g, ''))) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div v-if="!group.resBasicList?.length && !group.resDetailList?.length" class="px-5 py-6 text-center text-[#999] text-[14px]">의료비 공제 내역이 없습니다.</div>
+          </div>
+        </template>
+
+        <!-- 기타 공제항목 (보험료/의료비 외) -->
+        <template v-for="(group, gIdx) in ntsData" :key="'other-' + gIdx">
+          <div v-if="group.resDeductibleItem !== '2' && group.resDeductibleItem !== '3'" class="bg-white rounded-[14px] border border-[#E8E8E8] overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#E8E8E8]">
+              <h2 class="text-[15px] font-bold text-[#333]">국세청 공제항목 {{ group.resDeductibleItem }}</h2>
+            </div>
+            <div v-if="group.resBasicList && group.resBasicList.length > 0" class="p-5">
+              <pre class="text-[12px] text-[#666] whitespace-pre-wrap break-all">{{ JSON.stringify(group.resBasicList, null, 2) }}</pre>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- NTS 데이터 없을 때 안내 -->
+      <div v-else-if="session.status === 'completed' && !session.nts_fetched_at" class="mt-6 bg-[#FFF8F3] rounded-[14px] border border-[#FFE0C4] p-5 text-center">
+        <p class="text-[14px] text-[#999]">국세청 연말정산간소화 데이터가 조회되지 않았습니다.</p>
+        <p class="text-[12px] text-[#BBB] mt-1">심평원 진료내역만으로 분석되었습니다.</p>
+      </div>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { AdminUnclaimedSession, AdminAgent } from '../../types'
 import { fetchUnclaimedSessionDetail, assignUnclaimedAgent, updateUnclaimedResultStatus, fetchAgents } from '../../services/adminApi'
@@ -164,6 +283,19 @@ const loading = ref(true)
 const agentList = ref<AdminAgent[]>([])
 const selectedAgentId = ref('')
 const assigning = ref(false)
+
+interface NtsItem {
+  resDeductibleItem?: string
+  resBasicList?: Record<string, string>[]
+  resDetailList?: Record<string, string>[]
+}
+
+const ntsData = computed<NtsItem[]>(() => {
+  if (!session.value) return []
+  const raw = session.value.nts_insurance_data
+  if (!raw || !Array.isArray(raw)) return []
+  return raw as NtsItem[]
+})
 
 function statusLabel(s: string): string {
   const map: Record<string, string> = {
