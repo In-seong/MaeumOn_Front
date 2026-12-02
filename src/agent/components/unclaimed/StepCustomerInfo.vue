@@ -40,25 +40,15 @@
 
     <!-- 직접 입력 폼 -->
     <div class="bg-white rounded-[16px] border border-[#E8E8E8] p-5 shadow-sm space-y-4">
-      <!-- 이름 + 생년월일 (2열) -->
-      <div class="grid grid-cols-2 gap-4">
-        <div>
-          <label class="block text-[13px] text-[#888] mb-1.5 font-medium">이름 <span class="text-[#FF6B2D]">*</span></label>
-          <input
-            v-model="form.customer_name"
-            type="text"
-            placeholder="홍길동"
-            class="w-full px-4 py-3.5 border border-[#E0E0E0] rounded-[12px] text-[15px] focus:outline-none focus:border-[#FF6B2D] focus:ring-2 focus:ring-[#FF6B2D]/10 transition-all"
-          />
-        </div>
-        <div>
-          <label class="block text-[13px] text-[#888] mb-1.5 font-medium">생년월일 <span class="text-[#FF6B2D]">*</span></label>
-          <input
-            v-model="form.customer_birth_date"
-            type="date"
-            class="w-full px-4 py-3.5 border border-[#E0E0E0] rounded-[12px] text-[15px] focus:outline-none focus:border-[#FF6B2D] focus:ring-2 focus:ring-[#FF6B2D]/10 transition-all"
-          />
-        </div>
+      <!-- 이름 -->
+      <div>
+        <label class="block text-[13px] text-[#888] mb-1.5 font-medium">이름 <span class="text-[#FF6B2D]">*</span></label>
+        <input
+          v-model="form.customer_name"
+          type="text"
+          placeholder="홍길동"
+          class="w-full px-4 py-3.5 border border-[#E0E0E0] rounded-[12px] text-[15px] focus:outline-none focus:border-[#FF6B2D] focus:ring-2 focus:ring-[#FF6B2D]/10 transition-all"
+        />
       </div>
 
       <!-- 주민등록번호 -->
@@ -73,6 +63,7 @@
           class="w-full px-4 py-3.5 border border-[#E0E0E0] rounded-[12px] text-[15px] focus:outline-none focus:border-[#FF6B2D] focus:ring-2 focus:ring-[#FF6B2D]/10 transition-all tracking-wider"
           @input="formatResidentNumber"
         />
+        <p v-if="parsedInfo" class="text-[12px] text-[#FF6B2D] mt-1.5 font-medium">{{ parsedInfo }}</p>
         <p class="text-[11px] text-[#BBB] mt-1">본인인증에 필요한 정보입니다. 암호화 저장됩니다.</p>
       </div>
 
@@ -87,36 +78,16 @@
         />
       </div>
 
-      <!-- 성별 + 통신사 (2열) -->
-      <div class="grid grid-cols-2 gap-4">
-        <div>
-          <label class="block text-[13px] text-[#888] mb-1.5 font-medium">성별</label>
-          <div class="flex gap-2">
-            <button
-              v-for="g in genderOptions"
-              :key="g.value"
-              :class="[
-                'flex-1 py-3 rounded-[12px] text-[14px] font-medium border-2 transition-all',
-                form.customer_gender === g.value
-                  ? 'border-[#FF6B2D] bg-[#FFF3ED] text-[#FF6B2D]'
-                  : 'border-[#E0E0E0] text-[#888] active:border-[#CCC]'
-              ]"
-              @click="form.customer_gender = g.value"
-            >
-              {{ g.label }}
-            </button>
-          </div>
-        </div>
-        <div>
-          <label class="block text-[13px] text-[#888] mb-1.5 font-medium">통신사</label>
-          <select
-            v-model="form.customer_telecom"
-            class="w-full px-4 py-3 border border-[#E0E0E0] rounded-[12px] text-[15px] focus:outline-none focus:border-[#FF6B2D] bg-white transition-all"
-          >
-            <option value="">선택</option>
-            <option v-for="t in telecomOptions" :key="t.value" :value="t.value">{{ t.label }}</option>
-          </select>
-        </div>
+      <!-- 통신사 -->
+      <div>
+        <label class="block text-[13px] text-[#888] mb-1.5 font-medium">통신사</label>
+        <select
+          v-model="form.customer_telecom"
+          class="w-full px-4 py-3 border border-[#E0E0E0] rounded-[12px] text-[15px] focus:outline-none focus:border-[#FF6B2D] bg-white transition-all"
+        >
+          <option value="">선택</option>
+          <option v-for="t in telecomOptions" :key="t.value" :value="t.value">{{ t.label }}</option>
+        </select>
       </div>
 
       <!-- 주소 -->
@@ -140,7 +111,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, watch } from 'vue'
+import { ref, reactive, watch, computed } from 'vue'
 import type { Customer } from '../../types'
 import { fetchCustomers } from '../../services/agentApi'
 
@@ -178,11 +149,6 @@ const searchQuery = ref('')
 const searchResults = ref<Customer[]>([])
 let searchTimer: ReturnType<typeof setTimeout> | null = null
 
-const genderOptions = [
-  { value: 'M', label: '남성' },
-  { value: 'F', label: '여성' },
-]
-
 const telecomOptions = [
   { value: '0', label: 'SKT' },
   { value: '1', label: 'KT' },
@@ -212,12 +178,17 @@ function selectCustomer(c: Customer) {
   form.customer_id = c.customer_id
   form.customer_name = c.name
   form.customer_phone = c.phone
-  form.customer_birth_date = c.birth_date ?? ''
   form.customer_resident_number = c.resident_number ?? ''
-  form.customer_gender = c.gender ?? ''
   form.customer_telecom = c.telecom ?? ''
   form.customer_address = c.address ?? ''
   form.customer_detailed_address = c.detailed_address ?? ''
+  const digits = form.customer_resident_number.replace(/[^0-9]/g, '')
+  if (digits.length >= 7) {
+    parseResidentNumber(digits)
+  } else {
+    form.customer_birth_date = c.birth_date ?? ''
+    form.customer_gender = c.gender ?? ''
+  }
   searchQuery.value = ''
   searchResults.value = []
 }
@@ -230,5 +201,37 @@ function formatResidentNumber() {
   } else {
     form.customer_resident_number = val
   }
+  parseResidentNumber(val)
 }
+
+function parseResidentNumber(digits: string) {
+  if (digits.length < 7) return
+
+  const front = digits.slice(0, 6)
+  const genderCode = digits[6]
+  if (!genderCode) return
+
+  const yy = front.slice(0, 2)
+  const mm = front.slice(2, 4)
+  const dd = front.slice(4, 6)
+
+  let century = '19'
+  if (genderCode === '3' || genderCode === '4') century = '20'
+  else if (genderCode === '9' || genderCode === '0') century = '18'
+
+  form.customer_birth_date = `${century}${yy}-${mm}-${dd}`
+  form.customer_gender = (genderCode === '1' || genderCode === '3') ? 'M' : 'F'
+}
+
+const parsedInfo = computed(() => {
+  const digits = form.customer_resident_number.replace(/[^0-9]/g, '')
+  if (digits.length < 7) return ''
+  const genderCode = digits[6]
+  if (!genderCode) return ''
+  const gender = (genderCode === '1' || genderCode === '3') ? '남성' : '여성'
+  const front = digits.slice(0, 6)
+  let century = '19'
+  if (genderCode === '3' || genderCode === '4') century = '20'
+  return `${century}${front.slice(0, 2)}.${front.slice(2, 4)}.${front.slice(4, 6)} / ${gender}`
+})
 </script>
