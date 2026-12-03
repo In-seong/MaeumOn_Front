@@ -87,6 +87,8 @@
         </div>
       </template>
 
+      <p v-if="errorMsg && !confirming" class="mt-3 text-[13px] text-[#FF6B2D]">{{ errorMsg }}</p>
+
       <button
         v-if="!confirming"
         class="mt-6 w-full py-4 bg-[#FF6B2D] text-white text-[16px] font-bold rounded-[14px] active:scale-[0.98] transition-all disabled:opacity-40 shadow-lg shadow-[#FF6B2D]/20"
@@ -186,19 +188,23 @@ async function requestAuth() {
 
 async function confirmAuth() {
   confirming.value = true
+  errorMsg.value = ''
   try {
     const res = await confirmUnclaimedFetch(props.sessionId, {})
     const body = res.data as unknown as Record<string, unknown>
     if (body.success) {
       authStatus.value = 'completed'
       emit('auth-completed')
+    } else if (body.two_way) {
+      authStatus.value = 'waiting'
+      errorMsg.value = '아직 인증이 완료되지 않았습니다. 고객님의 인증 완료 후 다시 확인해주세요.'
     } else {
       authStatus.value = 'failed'
       errorMsg.value = (body.message as string) || '인증 확인에 실패했습니다.'
     }
   } catch (e: unknown) {
     authStatus.value = 'failed'
-    const err = e as { response?: { data?: { message?: string } } }
+    const err = e as { response?: { data?: { message?: string; two_way?: boolean } } }
     errorMsg.value = err.response?.data?.message ?? '인증 확인에 실패했습니다.'
   } finally {
     confirming.value = false
