@@ -773,6 +773,47 @@
           </div>
         </template>
       </div>
+
+      <!-- ===== 숨은보험금 탭 ===== -->
+      <div v-if="activeTab === 'unclaimed'">
+        <div v-if="unclaimedLoading" class="flex items-center justify-center py-20">
+          <p class="text-[14px] text-[#BBB]">불러오는 중...</p>
+        </div>
+
+        <template v-else>
+          <div v-if="unclaimedSessions.length === 0" class="flex items-center justify-center py-20">
+            <p class="text-[14px] text-[#AAAAAA]">숨은보험금 조회 이력이 없습니다</p>
+          </div>
+
+          <div v-else class="bg-white rounded-xl border border-[#E8E8E8] overflow-hidden">
+            <table class="w-full">
+              <thead>
+                <tr class="bg-[#FAFAFA] border-b border-[#E8E8E8]">
+                  <th class="px-4 py-3 text-left text-[12px] font-semibold text-[#888]">분석일</th>
+                  <th class="px-4 py-3 text-left text-[12px] font-semibold text-[#888]">분석 건수</th>
+                  <th class="px-4 py-3 text-left text-[12px] font-semibold text-[#888]">예상 청구 금액</th>
+                  <th class="px-4 py-3 text-left text-[12px] font-semibold text-[#888]">상태</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="session in unclaimedSessions"
+                  :key="session.session_id"
+                  class="border-b border-[#F5F5F5] last:border-0 cursor-pointer hover:bg-[#FAFAFA] transition-colors"
+                  @click="router.push(`/unclaimed-history/${session.session_id}`)"
+                >
+                  <td class="px-4 py-3 text-[13px] text-[#333] font-medium">{{ formatDateTime(session.analyzed_at ?? session.created_at) }}</td>
+                  <td class="px-4 py-3 text-[13px] text-[#666]">{{ session.results ? session.results.length + '건' : '-' }}</td>
+                  <td class="px-4 py-3 text-[13px] text-[#FF6B2D] font-bold">{{ formatMoney(session.total_unclaimed_amount ?? 0) }}</td>
+                  <td class="px-4 py-3">
+                    <StatusBadge label="분석완료" variant="success" />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </template>
+      </div>
     </div>
 
     <!-- Toast -->
@@ -796,12 +837,12 @@ import InfoRow from '@user/components/ui/InfoRow.vue'
 import FormTextarea from '@user/components/form/FormTextarea.vue'
 import { useCustomerStore } from '../../stores/customerStore'
 import { useToast } from '../../composables/useToast'
-import { fetchInsuranceCompanies, unmaskResidentNumber, fetchCustomerCodefLogs } from '../../services/agentApi'
+import { fetchInsuranceCompanies, unmaskResidentNumber, fetchCustomerCodefLogs, fetchUnclaimedByCustomer } from '../../services/agentApi'
 import type { CodefLogEntry } from '../../services/agentApi'
-import type { Memo, Contract } from '../../types'
+import type { Memo, Contract, UnclaimedSession } from '../../types'
 import type { InsuranceCompany } from '@shared/types'
 
-type TabKey = 'info' | 'contracts' | 'claims' | 'inquiries'
+type TabKey = 'info' | 'contracts' | 'claims' | 'inquiries' | 'unclaimed'
 
 interface Tab {
   key: TabKey
@@ -818,6 +859,11 @@ const showRrn = ref(false)
 const fullRrnData = ref<string | null>(null)
 const rrnLoading = ref(false)
 const memoSortOrder = ref<'desc' | 'asc'>('desc')
+
+// ===== 숨은보험금 =====
+const unclaimedSessions = ref<UnclaimedSession[]>([])
+const unclaimedLoading = ref(false)
+const unclaimedLoaded = ref(false)
 
 // ===== 보험조회 이력 =====
 const codefLogs = ref<CodefLogEntry[]>([])
@@ -983,6 +1029,7 @@ const tabs: Tab[] = [
   { key: 'contracts', label: '체결보험' },
   { key: 'claims', label: '청구이력' },
   { key: 'inquiries', label: '보험조회' },
+  { key: 'unclaimed', label: '숨은보험금' },
 ]
 
 const customerId = computed(() => String(route.params.id))
@@ -1316,7 +1363,27 @@ async function loadCodefLogs(): Promise<void> {
 
 watch(activeTab, (tab) => {
   if (tab === 'inquiries') loadCodefLogs()
+  if (tab === 'unclaimed') loadUnclaimedSessions()
 })
+
+async function loadUnclaimedSessions() {
+  if (unclaimedLoaded.value) return
+  unclaimedLoading.value = true
+  try {
+    const res = await fetchUnclaimedByCustomer(customerId.value)
+    unclaimedSessions.value = res.data.data
+    unclaimedLoaded.value = true
+  } catch {
+    unclaimedSessions.value = []
+  } finally {
+    unclaimedLoading.value = false
+  }
+}
+
+function formatMoney(n: number): string {
+  if (!n) return '0원'
+  return n.toLocaleString('ko-KR') + '원'
+}
 
 function codefApiTypeLabel(type: string): string {
   const map: Record<string, string> = {
