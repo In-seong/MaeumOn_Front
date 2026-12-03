@@ -682,5 +682,8 @@ export const assignUnclaimedAgent = (sessionId: number, agentId: string) =>
 export const updateUnclaimedResultStatus = (resultId: number, data: { claim_status: string; claim_id?: number; notes?: string }) =>
   api.put<ApiResponse<AdminUnclaimedResult>>(`${BASE}/unclaimed/results/${resultId}/status`, data)
 
+export const deleteUnclaimedSession = (sessionId: number) =>
+  api.delete<ApiResponse<null>>(`${BASE}/unclaimed/sessions/${sessionId}`)
+
 export const fetchUnclaimedStatistics = () =>
   api.get<ApiResponse<AdminUnclaimedStatistics>>(`${BASE}/unclaimed/statistics`)

@@ -72,6 +72,7 @@
             <th class="px-5 py-3 text-right text-[12px] font-medium text-[#999] uppercase">미청구액</th>
             <th class="px-5 py-3 text-left text-[12px] font-medium text-[#999] uppercase">생성일</th>
             <th class="px-5 py-3 text-right text-[12px] font-medium text-[#999] uppercase">상세</th>
+            <th class="px-5 py-3 text-center text-[12px] font-medium text-[#999] uppercase w-[60px]">삭제</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-[#F0F0F0]">
@@ -95,9 +96,22 @@
             <td class="px-5 py-4 text-right">
               <span class="text-[14px] text-[#FF7B22] font-medium">상세보기</span>
             </td>
+            <td class="px-5 py-4 text-center" @click.stop>
+              <button
+                class="w-7 h-7 rounded-lg flex items-center justify-center text-[#999] hover:bg-red-50 hover:text-red-500 transition-colors"
+                @click="confirmDelete(item)"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                  <line x1="10" y1="11" x2="10" y2="17"/>
+                  <line x1="14" y1="11" x2="14" y2="17"/>
+                </svg>
+              </button>
+            </td>
           </tr>
           <tr v-if="sessions.length === 0">
-            <td colspan="8" class="px-5 py-10 text-center text-[#999]">조회 결과가 없습니다.</td>
+            <td colspan="9" class="px-5 py-10 text-center text-[#999]">조회 결과가 없습니다.</td>
           </tr>
         </tbody>
       </table>
@@ -123,7 +137,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import type { AdminUnclaimedSession, AdminUnclaimedStatistics } from '../../types'
-import { fetchUnclaimedSessions, fetchUnclaimedStatistics } from '../../services/adminApi'
+import { fetchUnclaimedSessions, fetchUnclaimedStatistics, deleteUnclaimedSession } from '../../services/adminApi'
 
 const router = useRouter()
 
@@ -217,6 +231,24 @@ async function loadStats() {
     stats.value = res.data.data
   } catch {
     // 통계 실패해도 목록은 보여준다
+  }
+}
+
+const deleting = ref(false)
+
+async function confirmDelete(item: AdminUnclaimedSession) {
+  const name = item.customer_name || '알 수 없음'
+  const ok = window.confirm(`"${name}" 세션을 삭제하시겠습니까?\n관련 조회 결과·동의서도 함께 삭제됩니다.`)
+  if (!ok) return
+  deleting.value = true
+  try {
+    await deleteUnclaimedSession(item.session_id)
+    await fetchData(pagination.value?.current_page ?? 1)
+    await loadStats()
+  } catch {
+    window.alert('삭제에 실패했습니다.')
+  } finally {
+    deleting.value = false
   }
 }
 
