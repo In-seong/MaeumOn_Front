@@ -85,7 +85,7 @@
             @click="goToDetail(claim.claim_id)"
           >
             <td class="px-6 py-4 whitespace-nowrap text-[14px] text-[#999]">{{ rowNum(index) }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-[14px] font-medium text-[#333]">{{ claim.customer?.name || '-' }}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-[14px] font-medium text-[#333]">{{ claim.customer?.name || claim.form_customer_name || '-' }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-[14px] text-[#666]">{{ claimTypeLabel(claim.claim_type) }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-[14px] text-[#666] hidden md:table-cell">{{ claim.claim_form?.insurance_company?.company_name || '-' }}</td>
             <td class="px-6 py-4 whitespace-nowrap">

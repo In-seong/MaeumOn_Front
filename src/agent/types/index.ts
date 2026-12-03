@@ -146,6 +146,7 @@ export interface InsuranceClaim {
   fax_sent_at?: string
   fax_status?: string
   notes?: string
+  form_customer_name?: string | null
   created_at: string
   updated_at: string
   // Eager loaded

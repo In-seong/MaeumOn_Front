@@ -7,7 +7,7 @@
     <!-- Top: Customer Name + Status -->
     <div class="flex items-center justify-between mb-2">
       <div class="flex items-center gap-2">
-        <span class="text-[15px] font-semibold text-[#222]">{{ claim.customer?.name ?? '-' }}</span>
+        <span class="text-[15px] font-semibold text-[#222]">{{ claim.customer?.name || claim.form_customer_name || '-' }}</span>
         <span class="text-[12px] font-medium text-[#FF6B2D] bg-[#FFF3ED] px-2 py-0.5 rounded-full">
           {{ claim.claim_type }}
         </span>

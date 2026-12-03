@@ -41,9 +41,9 @@
               <span class="text-[13px] text-[#888]">청구번호</span>
               <span class="text-[14px] font-bold text-[#FF6B2D]">#{{ claim.claim_id }}</span>
             </div>
-            <div v-if="claim.customer" class="flex items-center gap-2">
+            <div v-if="claim.customer?.name || claim.form_customer_name" class="flex items-center gap-2">
               <span class="text-[13px] text-[#888]">고객명</span>
-              <span class="text-[14px] font-medium text-[#333]">{{ claim.customer.name }}</span>
+              <span class="text-[14px] font-medium text-[#333]">{{ claim.customer?.name || claim.form_customer_name }}</span>
             </div>
             <div v-if="claim.claim_form?.insurance_company?.contact_phone" class="flex items-center gap-2">
               <span class="text-[13px] text-[#888]">보험사 전화</span>
