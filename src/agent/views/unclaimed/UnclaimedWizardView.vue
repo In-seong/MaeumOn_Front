@@ -1,5 +1,30 @@
 <template>
   <div class="min-h-screen bg-gradient-to-b from-[#FFF8F3] to-[#F4F5F7]">
+    <!-- 진행 중 세션 복원 팝업 -->
+    <Teleport to="body">
+      <Transition name="fade">
+        <div v-if="resumePrompt" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40">
+          <div class="bg-white rounded-[20px] mx-6 w-full max-w-[340px] overflow-hidden shadow-xl">
+            <div class="p-6 text-center">
+              <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-[#FFF3ED] flex items-center justify-center">
+                <svg class="w-7 h-7 text-[#FF6B2D]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <h3 class="text-[17px] font-bold text-[#222] mb-2">진행 중인 조회가 있습니다</h3>
+              <p class="text-[14px] text-[#888]">
+                <span class="font-semibold text-[#333]">{{ resumeSession?.customer_name }}</span>
+                님의 조회를 이어서 하시겠습니까?
+              </p>
+            </div>
+            <div class="flex border-t border-[#F0F0F0]">
+              <button class="flex-1 py-4 text-[15px] text-[#999] font-medium" @click="startNew">새로 시작</button>
+              <div class="w-px bg-[#F0F0F0]" />
+              <button class="flex-1 py-4 text-[15px] text-[#FF6B2D] font-bold" @click="resumeExisting">이어서 하기</button>
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
+
     <!-- 헤더 -->
     <div class="sticky top-0 z-10 bg-white/95 backdrop-blur-sm border-b border-[#E8E8E8]">
       <div class="max-w-[720px] mx-auto flex items-center h-[60px] px-6">
@@ -130,7 +155,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { UnclaimedResult } from '../../types'
 import {
@@ -138,6 +163,7 @@ import {
   fetchUnclaimedSession,
   submitUnclaimedConsents,
   fetchUnclaimedResults,
+  fetchUnclaimedInProgress,
 } from '../../services/agentApi'
 import StepCustomerInfo from '../../components/unclaimed/StepCustomerInfo.vue'
 import StepConsent from '../../components/unclaimed/StepConsent.vue'
@@ -180,10 +206,38 @@ const signatureUploaded = ref(false)
 const results = ref<UnclaimedResult[]>([])
 const totalAmount = ref(0)
 
+const resumePrompt = ref(false)
+const resumeSession = ref<{ session_id: number; customer_name: string; status: string } | null>(null)
+
 const existingSessionId = route.params.sessionId
 if (existingSessionId) {
   sessionId.value = Number(existingSessionId)
   loadExistingSession()
+}
+
+onMounted(async () => {
+  if (existingSessionId) return
+  try {
+    const res = await fetchUnclaimedInProgress()
+    const s = res.data.data
+    if (s) {
+      resumeSession.value = { session_id: s.session_id, customer_name: s.customer_name, status: s.status }
+      resumePrompt.value = true
+    }
+  } catch {
+    // 무시
+  }
+})
+
+function resumeExisting() {
+  if (!resumeSession.value) return
+  resumePrompt.value = false
+  router.replace(`/unclaimed/${resumeSession.value.session_id}`)
+}
+
+function startNew() {
+  resumePrompt.value = false
+  resumeSession.value = null
 }
 
 async function loadExistingSession() {

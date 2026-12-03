@@ -531,6 +531,12 @@ export const fetchAwardPlanMonths = () =>
   api.get<ApiResponse<AwardPlanMonth[]>>(`${BASE}/award-plans/months`)
 
 // ===== 숨은 보험금 찾기 =====
+export const fetchUnclaimedInProgress = () =>
+  api.get<ApiResponse<import('../types').UnclaimedSession | null>>(`${BASE}/unclaimed/in-progress`)
+
+export const fetchUnclaimedByCustomer = (customerId: string) =>
+  api.get<ApiResponse<import('../types').UnclaimedSession[]>>(`${BASE}/unclaimed/by-customer/${customerId}`)
+
 export const fetchUnclaimedSessions = (params?: Record<string, unknown>) =>
   api.get<ApiResponse<LaravelPagination<import('../types').UnclaimedSession>>>(`${BASE}/unclaimed/sessions`, { params })
 
