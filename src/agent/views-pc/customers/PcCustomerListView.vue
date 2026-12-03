@@ -161,11 +161,15 @@ async function downloadExcel() {
     })
     const customers = res.data.data.data as Customer[]
     const rows = customers.map(c => {
-      const memos = (c as unknown as Record<string, unknown>).memos as Array<{ title?: string; content?: string; category?: string; progress?: string }> | undefined
-      const memoText = memos?.length
-        ? memos.map((m: { title?: string; content?: string }) => [m.title, m.content].filter(Boolean).join(' - ')).join('\n')
+      const memos = (c as unknown as Record<string, unknown>).memos as Array<{ title?: string; content?: string; category?: string; progress?: string; memo_date?: string; memo_id?: number }> | undefined
+      const sorted = memos?.slice().sort((a, b) => {
+        const d = (b.memo_date ?? '').localeCompare(a.memo_date ?? '')
+        return d !== 0 ? d : (b.memo_id ?? 0) - (a.memo_id ?? 0)
+      })
+      const memoText = sorted?.length
+        ? sorted.map((m) => [m.title, m.content].filter(Boolean).join(' - ')).join('\n')
         : ''
-      const latestMemo = memos?.[0]
+      const latestMemo = sorted?.[0]
       return {
         name: c.name,
         gender: c.gender === 'M' ? '남' : c.gender === 'F' ? '여' : c.gender ?? '',
