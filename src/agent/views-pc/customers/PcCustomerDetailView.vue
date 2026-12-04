@@ -283,9 +283,20 @@
 
         <!-- 계약 추가/수정 폼 -->
         <div v-if="showContractForm" class="bg-white rounded-xl border border-[#E8E8E8] p-5 mb-6 max-w-[900px]">
-          <h4 class="text-[15px] font-semibold text-[#FF6B2D] mb-5">
-            {{ editingContractId ? '계약 수정' : '계약 등록' }}
-          </h4>
+          <div class="flex items-center justify-between mb-5">
+            <h4 class="text-[15px] font-semibold text-[#FF6B2D]">
+              {{ editingContractId ? '계약 수정' : '계약 등록' }}
+            </h4>
+            <select
+              v-model="contractForm.contract_source"
+              class="bg-[#F8F8F8] rounded-[8px] px-3 py-1.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D] transition-colors text-[#333] appearance-none"
+            >
+              <option value="">출처 선택</option>
+              <option value="상주DB">상주DB</option>
+              <option value="배분DB">배분DB</option>
+              <option value="기타">기타</option>
+            </select>
+          </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="text-[13px] text-[#888] mb-1 block">계약자</label>
@@ -415,6 +426,7 @@
                 <th class="px-5 py-3 text-left text-[12px] font-medium text-[#999] uppercase hidden md:table-cell">피보험자</th>
                 <th class="px-5 py-3 text-right text-[12px] font-medium text-[#999] uppercase">계약금액</th>
                 <th class="px-5 py-3 text-left text-[12px] font-medium text-[#999] uppercase hidden lg:table-cell">체결일</th>
+                <th class="px-5 py-3 text-center text-[12px] font-medium text-[#999] uppercase">출처</th>
                 <th class="px-5 py-3 text-center text-[12px] font-medium text-[#999] uppercase">상태</th>
                 <th class="px-5 py-3 text-center text-[12px] font-medium text-[#999] uppercase">관리</th>
               </tr>
@@ -431,6 +443,10 @@
                 <td class="px-5 py-3.5 text-[13px] text-[#666] hidden md:table-cell">{{ contract.insured_person ?? '-' }}</td>
                 <td class="px-5 py-3.5 text-[13px] font-semibold text-[#333] text-right">{{ contract.contract_amount ? formatCurrency(contract.contract_amount) + '원' : '-' }}</td>
                 <td class="px-5 py-3.5 text-[13px] text-[#666] hidden lg:table-cell">{{ contract.contract_date ? formatDate(contract.contract_date) : '-' }}</td>
+                <td class="px-5 py-3.5 text-center">
+                  <span v-if="contract.contract_source" class="text-[11px] px-2 py-0.5 rounded-full bg-[#F0F0F0] text-[#666]">{{ contract.contract_source }}</span>
+                  <span v-else class="text-[12px] text-[#CCC]">-</span>
+                </td>
                 <td class="px-5 py-3.5 text-center">
                   <StatusBadge
                     v-if="contract.contract_status"
@@ -896,6 +912,7 @@ const contractForm = ref({
   company_id: '' as string | number,
   contractor: '',
   insured_person: '',
+  contract_source: '',
   insurance_product: '',
   contract_amount: '',
   contract_date: '',
@@ -916,6 +933,7 @@ function resetContractForm(): void {
     company_id: '',
     contractor: '',
     insured_person: '',
+    contract_source: '',
     insurance_product: '',
     contract_amount: '',
     contract_date: '',
@@ -940,6 +958,7 @@ function startContractEdit(contract: Contract): void {
     company_id: contract.company_id ?? '',
     contractor: contract.contractor ?? '',
     insured_person: contract.insured_person ?? '',
+    contract_source: contract.contract_source ?? '',
     insurance_product: contract.insurance_product ?? '',
     contract_amount: contract.contract_amount ?? '',
     contract_date: (contract.contract_date ?? '').slice(0, 10),
@@ -966,6 +985,7 @@ async function handleSaveContract(): Promise<void> {
       company_id: Number(contractForm.value.company_id),
       contractor: contractForm.value.contractor.trim() || undefined,
       insured_person: sameAsContractor.value ? contractForm.value.contractor.trim() || undefined : contractForm.value.insured_person.trim() || undefined,
+      contract_source: contractForm.value.contract_source || undefined,
       insurance_product: contractForm.value.insurance_product.trim(),
       contract_amount: contractForm.value.contract_amount ? String(contractForm.value.contract_amount) : undefined,
       contract_date: contractForm.value.contract_date || undefined,

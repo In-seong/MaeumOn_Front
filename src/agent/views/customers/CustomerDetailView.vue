@@ -278,9 +278,20 @@
 
           <!-- 계약 추가/수정 폼 -->
           <CardSection v-if="showContractForm">
-            <h4 class="text-[13px] font-semibold text-[#FF6B2D] mb-3">
-              {{ editingContractId ? '계약 수정' : '계약 등록' }}
-            </h4>
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="text-[13px] font-semibold text-[#FF6B2D]">
+                {{ editingContractId ? '계약 수정' : '계약 등록' }}
+              </h4>
+              <select
+                v-model="contractForm.contract_source"
+                class="bg-[#F8F8F8] rounded-[8px] px-2.5 py-1.5 text-[12px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D] transition-colors text-[#333] appearance-none"
+              >
+                <option value="">출처 선택</option>
+                <option value="상주DB">상주DB</option>
+                <option value="배분DB">배분DB</option>
+                <option value="기타">기타</option>
+              </select>
+            </div>
             <div class="contract-form flex flex-col gap-3">
               <div>
                 <label class="text-[12px] text-[#888] mb-1 block">계약자</label>
@@ -368,7 +379,10 @@
             <div class="flex items-start justify-between mb-2">
               <div>
                 <p class="text-[14px] font-semibold text-[#333]">{{ contract.insurance_product ?? '-' }}</p>
-                <p class="text-[12px] text-[#AAAAAA] mt-0.5">{{ contract.insurance_company?.company_name ?? '-' }}</p>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  <p class="text-[12px] text-[#AAAAAA]">{{ contract.insurance_company?.company_name ?? '-' }}</p>
+                  <span v-if="contract.contract_source" class="text-[10px] px-1.5 py-0.5 rounded-full bg-[#F0F0F0] text-[#666]">{{ contract.contract_source }}</span>
+                </div>
               </div>
               <div class="flex items-center gap-1.5">
                 <StatusBadge
@@ -884,6 +898,7 @@ const contractForm = ref({
   contractor: '',
   insured_person: '',
   product_category: '',
+  contract_source: '',
   insurance_product: '',
   contract_amount: '',
   contract_date: '',
@@ -900,6 +915,7 @@ function resetContractForm(): void {
     contractor: '',
     insured_person: '',
     product_category: '',
+    contract_source: '',
     insurance_product: '',
     contract_amount: '',
     contract_date: '',
@@ -926,6 +942,7 @@ function startContractEdit(contract: Contract): void {
     contractor: contract.contractor ?? '',
     insured_person: contract.insured_person ?? '',
     product_category: contract.product_category ?? '',
+    contract_source: contract.contract_source ?? '',
     insurance_product: contract.insurance_product ?? '',
     contract_amount: contract.contract_amount ?? '',
     contract_date: (contract.contract_date ?? '').slice(0, 10),
@@ -953,6 +970,7 @@ async function handleSaveContract(): Promise<void> {
       contractor: contractForm.value.contractor.trim() || undefined,
       insured_person: sameAsContractor.value ? contractForm.value.contractor.trim() || undefined : contractForm.value.insured_person.trim() || undefined,
       product_category: contractForm.value.product_category || undefined,
+      contract_source: contractForm.value.contract_source || undefined,
       insurance_product: contractForm.value.insurance_product.trim(),
       contract_amount: contractForm.value.contract_amount ? String(contractForm.value.contract_amount) : undefined,
       contract_date: contractForm.value.contract_date || undefined,

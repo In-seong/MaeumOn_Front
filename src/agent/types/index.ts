@@ -85,6 +85,7 @@ export interface Contract {
   contractor?: string        // 계약자
   insured_person?: string    // 피보험자
   product_category?: string  // 상품군
+  contract_source?: string   // DB 출처: 상주DB, 배분DB, 기타
   contract_amount?: string   // decimal
   contract_date?: string
   expiration_date?: string
