@@ -484,10 +484,9 @@
                   <option value="1차">1차</option>
                   <option value="2차">2차</option>
                   <option value="3차">3차</option>
-                  <option value="4차">4차</option>
-                  <option value="5차">5차</option>
                   <option value="체결">체결</option>
                   <option value="미체결">미체결</option>
+                  <option value="기타">기타</option>
                 </select>
               </div>
               <div class="lg:col-span-2">
@@ -567,10 +566,9 @@
                         <option value="1차">1차</option>
                         <option value="2차">2차</option>
                         <option value="3차">3차</option>
-                        <option value="4차">4차</option>
-                        <option value="5차">5차</option>
                         <option value="체결">체결</option>
                         <option value="미체결">미체결</option>
+                        <option value="기타">기타</option>
                       </select>
                     </div>
                     <textarea

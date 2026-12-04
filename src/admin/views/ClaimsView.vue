@@ -17,7 +17,7 @@
       <select
         v-model="filters.status"
         class="px-4 py-2.5 bg-[#F8F8F8] border border-[#E8E8E8] rounded-[12px] focus:outline-none focus:border-[#FF7B22] text-[14px] text-[#333]"
-        @change="fetchData()"
+        @change="fetchData(1)"
       >
         <option value="">전체 상태</option>
         <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
@@ -28,14 +28,14 @@
         v-model="filters.date_from"
         type="date"
         class="px-4 py-2.5 bg-[#F8F8F8] border border-[#E8E8E8] rounded-[12px] focus:outline-none focus:border-[#FF7B22] text-[14px] text-[#333]"
-        @change="fetchData()"
+        @change="fetchData(1)"
       />
       <span class="self-center text-[#999]">~</span>
       <input
         v-model="filters.date_to"
         type="date"
         class="px-4 py-2.5 bg-[#F8F8F8] border border-[#E8E8E8] rounded-[12px] focus:outline-none focus:border-[#FF7B22] text-[14px] text-[#333]"
-        @change="fetchData()"
+        @change="fetchData(1)"
       />
     </div>
 
@@ -207,6 +207,7 @@ const router = useRouter()
 const claims = ref<InsuranceClaim[]>([])
 const pagination = ref<Omit<PaginatedResponse<InsuranceClaim>, 'data'> | null>(null)
 const loading = ref(false)
+const PAGE_KEY = 'claims_last_page'
 const branchStore = useBranchStore()
 const statusOptions = CLAIM_STATUS_OPTIONS
 const { toggleSort, sortParams, sortIcon } = useSortable()
@@ -237,10 +238,15 @@ function goToDetail(event: MouseEvent, claimId: number) {
 
 function debouncedSearch() {
   clearTimeout(searchTimeout)
-  searchTimeout = setTimeout(() => fetchData(), 300)
+  searchTimeout = setTimeout(() => fetchData(1), 300)
 }
 
-async function fetchData(page = 1) {
+function getSavedPage(): number {
+  try { return Number(sessionStorage.getItem(PAGE_KEY)) || 1 } catch { return 1 }
+}
+
+async function fetchData(page?: number) {
+  const p = page ?? getSavedPage()
   loading.value = true
   try {
     const response = await claimApi.getAdminList({
@@ -248,13 +254,14 @@ async function fetchData(page = 1) {
       claim_status: filters.status || undefined,
       date_from: filters.date_from || undefined,
       date_to: filters.date_to || undefined,
-      page,
+      page: p,
       ...sortParams(),
       ...branchStore.getBranchParam(),
     })
     const { data, ...paginationData } = response.data.data
     claims.value = data
     pagination.value = paginationData
+    try { sessionStorage.setItem(PAGE_KEY, String(p)) } catch {}
   } finally {
     loading.value = false
   }
@@ -262,7 +269,7 @@ async function fetchData(page = 1) {
 
 function handleSort(field: string) {
   toggleSort(field)
-  fetchData()
+  fetchData(1)
 }
 
 function goToPage(page: number) {
@@ -350,7 +357,7 @@ async function doStatusChange(claimId: number, newStatus: string, amount?: numbe
   }
 }
 
-watch(() => branchStore.selectedBranchId, () => fetchData())
+watch(() => branchStore.selectedBranchId, () => fetchData(1))
 
 onMounted(() => {
   fetchData()
