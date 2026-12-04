@@ -6,6 +6,7 @@
     >
       <!-- 진도 배지 -->
       <div
+        v-if="progressLabel"
         :class="[
           'min-w-[40px] h-[26px] rounded-full flex items-center justify-center flex-shrink-0 px-2',
           progressStyle.bg,
