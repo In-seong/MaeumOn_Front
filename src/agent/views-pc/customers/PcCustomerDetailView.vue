@@ -212,6 +212,26 @@
                 class="w-full bg-[#F8F8F8] rounded-[10px] px-4 py-2.5 text-[14px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D] transition-colors text-[#333]"
               />
             </div>
+            <div>
+              <label class="text-[13px] text-[#888] mb-1 block">고객유입경로</label>
+              <select
+                v-model="editForm.acquisition_channel"
+                class="w-full bg-[#F8F8F8] rounded-[10px] px-4 py-2.5 text-[14px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D] transition-colors text-[#333] appearance-none"
+              >
+                <option value="">선택안함</option>
+                <option v-for="ch in acquisitionChannelOptions" :key="ch" :value="ch">{{ ch }}</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[13px] text-[#888] mb-1 block">월납보험료</label>
+              <input
+                v-model="editForm.monthly_premium"
+                type="number"
+                inputmode="numeric"
+                placeholder="금액 입력"
+                class="w-full bg-[#F8F8F8] rounded-[10px] px-4 py-2.5 text-[14px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D] transition-colors text-[#333]"
+              />
+            </div>
           </div>
           <div class="flex justify-end gap-2 mt-5">
             <button
@@ -261,7 +281,9 @@
             <InfoRow label="직업" :value="customer.job ?? '-'" />
             <InfoRow label="통신사" :value="customer.telecom ?? '-'" />
             <InfoRow label="병원" :value="customer.hospital ?? '-'" />
-            <InfoRow label="등록일" :value="formatDateTime(customer.created_at)" />
+            <InfoRow label="고객유입경로" :value="customer.acquisition_channel ?? '-'" />
+            <InfoRow label="월납보험료" :value="customer.monthly_premium ? formatMoney(customer.monthly_premium) : '-'" />
+            <InfoRow label="최초등록일" :value="formatDateTime(customer.created_at)" />
           </div>
         </div>
 
@@ -788,6 +810,259 @@
         </template>
       </div>
 
+      <!-- ===== 미팅활동 탭 ===== -->
+      <div v-if="activeTab === 'meetings'">
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <div v-for="round in 4" :key="round" class="bg-white rounded-xl border border-[#E8E8E8] overflow-hidden">
+            <div
+              class="flex items-center justify-between px-5 py-4 cursor-pointer hover:bg-[#FAFAFA] transition-colors"
+              @click="toggleMeetingAccordion(round)"
+            >
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-bold"
+                  :class="getMeetingForRound(round) ? 'bg-[#FF6B2D] text-white' : 'bg-[#E8E8E8] text-[#999]'"
+                >{{ round }}</span>
+                <div>
+                  <p class="text-[14px] font-semibold text-[#333]">{{ meetingRoundTitle(round) }}</p>
+                  <p class="text-[12px] text-[#AAAAAA]">{{ meetingRoundSubtitle(round) }}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <span v-if="getMeetingForRound(round)" class="text-[12px] text-[#FF6B2D] font-medium bg-[#FFF0E5] px-2.5 py-1 rounded-full">등록됨</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"
+                  class="transition-transform" :class="openMeetingRounds.includes(round) ? 'rotate-180' : ''"
+                ><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+
+            <Transition name="slide">
+              <div v-if="openMeetingRounds.includes(round)" class="px-5 pb-5 border-t border-[#F0F0F0]">
+                <template v-if="getMeetingForRound(round)">
+                  <div class="grid grid-cols-2 gap-x-6 gap-y-2 mt-4 text-[13px]">
+                    <div v-if="getMeetingForRound(round)!.meeting_datetime" class="flex justify-between">
+                      <span class="text-[#888]">일시</span>
+                      <span class="text-[#333]">{{ formatDateTime(getMeetingForRound(round)!.meeting_datetime!) }}</span>
+                    </div>
+                    <div v-if="getMeetingForRound(round)!.meeting_place" class="flex justify-between">
+                      <span class="text-[#888]">장소</span>
+                      <span class="text-[#333]">{{ getMeetingForRound(round)!.meeting_place }}</span>
+                    </div>
+                    <div v-if="getMeetingForRound(round)!.companion" class="flex justify-between">
+                      <span class="text-[#888]">동반자</span>
+                      <span class="text-[#333]">{{ getMeetingForRound(round)!.companion }}</span>
+                    </div>
+
+                    <template v-if="round === 1">
+                      <div class="flex justify-between"><span class="text-[#888]">보험조회 동의</span><span class="text-[#333]">{{ getMeetingForRound(round)!.insurance_check_agreed ? 'O' : 'X' }}</span></div>
+                      <div v-if="getMeetingForRound(round)!.existing_premium" class="flex justify-between"><span class="text-[#888]">기존 보험료</span><span class="text-[#333]">{{ formatMoney(getMeetingForRound(round)!.existing_premium!) }}</span></div>
+                      <div v-if="getMeetingForRound(round)!.customer_needs" class="col-span-2 flex justify-between"><span class="text-[#888]">고객 니즈</span><span class="text-[#333] text-right max-w-[70%]">{{ getMeetingForRound(round)!.customer_needs }}</span></div>
+                      <div class="flex justify-between"><span class="text-[#888]">보장분석 요청</span><span class="text-[#333]">{{ getMeetingForRound(round)!.analysis_requested ? 'O' : 'X' }}</span></div>
+                      <div v-if="getMeetingForRound(round)!.expected_amount" class="flex justify-between"><span class="text-[#888]">예상 계약금액</span><span class="text-[#333]">{{ formatMoney(getMeetingForRound(round)!.expected_amount!) }}</span></div>
+                    </template>
+
+                    <template v-if="round === 2">
+                      <div class="flex justify-between"><span class="text-[#888]">보장분석 완료</span><span class="text-[#333]">{{ getMeetingForRound(round)!.analysis_completed ? 'O' : 'X' }}</span></div>
+                      <div v-if="getMeetingForRound(round)!.proposed_company" class="flex justify-between"><span class="text-[#888]">제안 보험사</span><span class="text-[#333]">{{ getMeetingForRound(round)!.proposed_company }}</span></div>
+                      <div v-if="getMeetingForRound(round)!.proposed_premium" class="flex justify-between"><span class="text-[#888]">제안 보험료</span><span class="text-[#333]">{{ formatMoney(getMeetingForRound(round)!.proposed_premium!) }}</span></div>
+                      <div v-if="getMeetingForRound(round)!.customer_reaction" class="col-span-2 flex justify-between"><span class="text-[#888]">고객 반응</span><span class="text-[#333] text-right max-w-[70%]">{{ getMeetingForRound(round)!.customer_reaction }}</span></div>
+                      <div v-if="getMeetingForRound(round)!.rejection_reason" class="col-span-2 flex justify-between"><span class="text-[#888]">거절 사유</span><span class="text-[#333] text-right max-w-[70%]">{{ getMeetingForRound(round)!.rejection_reason }}</span></div>
+                    </template>
+
+                    <template v-if="round === 3">
+                      <div v-if="getMeetingForRound(round)!.final_proposed_premium" class="flex justify-between"><span class="text-[#888]">최종 제안 보험료</span><span class="text-[#333]">{{ formatMoney(getMeetingForRound(round)!.final_proposed_premium!) }}</span></div>
+                      <div class="flex justify-between"><span class="text-[#888]">가입 의사</span><span class="text-[#333]">{{ getMeetingForRound(round)!.intent_to_join ? 'O' : 'X' }}</span></div>
+                      <div class="flex justify-between"><span class="text-[#888]">심사 진행</span><span class="text-[#333]">{{ getMeetingForRound(round)!.underwriting_started ? 'O' : 'X' }}</span></div>
+                      <div v-if="getMeetingForRound(round)!.contract_amount" class="flex justify-between"><span class="text-[#888]">계약 체결금액</span><span class="text-[#333]">{{ formatMoney(getMeetingForRound(round)!.contract_amount!) }}</span></div>
+                      <div v-if="getMeetingForRound(round)!.non_contract_reason" class="col-span-2 flex justify-between"><span class="text-[#888]">미체결 사유</span><span class="text-[#333] text-right max-w-[70%]">{{ getMeetingForRound(round)!.non_contract_reason }}</span></div>
+                    </template>
+
+                    <template v-if="round === 4">
+                      <div v-if="getMeetingForRound(round)!.final_contract_amount" class="flex justify-between"><span class="text-[#888]">최종 체결금액</span><span class="text-[#333]">{{ formatMoney(getMeetingForRound(round)!.final_contract_amount!) }}</span></div>
+                      <div class="flex justify-between"><span class="text-[#888]">증권 전달</span><span class="text-[#333]">{{ getMeetingForRound(round)!.policy_delivered ? 'O' : 'X' }}</span></div>
+                      <div v-if="getMeetingForRound(round)!.family_additional" class="col-span-2 flex justify-between"><span class="text-[#888]">가족 추가계약</span><span class="text-[#333] text-right max-w-[70%]">{{ getMeetingForRound(round)!.family_additional }}</span></div>
+                      <div v-if="getMeetingForRound(round)!.referral_secured" class="col-span-2 flex justify-between"><span class="text-[#888]">소개 고객 확보</span><span class="text-[#333] text-right max-w-[70%]">{{ getMeetingForRound(round)!.referral_secured }}</span></div>
+                      <div v-if="getMeetingForRound(round)!.followup_schedule" class="flex justify-between"><span class="text-[#888]">사후관리 일정</span><span class="text-[#333]">{{ formatDate(getMeetingForRound(round)!.followup_schedule!) }}</span></div>
+                      <div v-if="getMeetingForRound(round)!.final_result" class="col-span-2 flex justify-between"><span class="text-[#888]">최종 상담 결과</span><span class="text-[#333] text-right max-w-[70%]">{{ getMeetingForRound(round)!.final_result }}</span></div>
+                    </template>
+
+                    <div v-if="getMeetingForRound(round)!.next_meeting_date" class="flex justify-between"><span class="text-[#888]">다음 미팅 예약</span><span class="text-[#333]">{{ formatDateTime(getMeetingForRound(round)!.next_meeting_date!) }}</span></div>
+                    <div v-if="getMeetingForRound(round)!.notes" class="col-span-2 flex justify-between"><span class="text-[#888]">메모</span><span class="text-[#333] text-right max-w-[70%]">{{ getMeetingForRound(round)!.notes }}</span></div>
+                  </div>
+                  <div class="flex gap-2 mt-4">
+                    <button class="px-4 py-2 rounded-[8px] border border-[#E0E0E0] text-[13px] text-[#666] hover:bg-[#F5F5F5]" @click="startMeetingEdit(round)">수정</button>
+                    <button class="px-4 py-2 rounded-[8px] border border-[#FFD0D0] text-[13px] text-[#FF4444] hover:bg-[#FFF0F0]" @click="handleDeleteMeeting(round)">삭제</button>
+                  </div>
+                </template>
+
+                <template v-else>
+                  <div v-if="meetingFormRound === round" class="mt-4 grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="text-[12px] text-[#888] mb-1 block">미팅 일시</label>
+                      <input v-model="meetingForm.meeting_datetime" type="datetime-local"
+                        class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
+                    </div>
+                    <div>
+                      <label class="text-[12px] text-[#888] mb-1 block">장소</label>
+                      <input v-model="meetingForm.meeting_place" type="text" placeholder="미팅 장소"
+                        class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
+                    </div>
+                    <div>
+                      <label class="text-[12px] text-[#888] mb-1 block">동반자</label>
+                      <input v-model="meetingForm.companion" type="text" placeholder="동반자"
+                        class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
+                    </div>
+
+                    <template v-if="round === 1">
+                      <div class="flex items-center justify-between">
+                        <label class="text-[12px] text-[#888]">보험조회 동의</label>
+                        <button type="button" class="w-10 h-5 rounded-full transition-colors" :class="meetingForm.insurance_check_agreed ? 'bg-[#FF6B2D]' : 'bg-[#DDD]'" @click="meetingForm.insurance_check_agreed = !meetingForm.insurance_check_agreed">
+                          <div class="w-4 h-4 rounded-full bg-white shadow transition-transform" :class="meetingForm.insurance_check_agreed ? 'translate-x-5' : 'translate-x-0.5'"></div>
+                        </button>
+                      </div>
+                      <div>
+                        <label class="text-[12px] text-[#888] mb-1 block">기존 보험료</label>
+                        <input v-model="meetingForm.existing_premium" type="number" inputmode="numeric" placeholder="금액"
+                          class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
+                      </div>
+                      <div class="col-span-2">
+                        <label class="text-[12px] text-[#888] mb-1 block">고객 니즈</label>
+                        <textarea v-model="meetingForm.customer_needs" rows="2" placeholder="고객의 보험 관련 니즈"
+                          class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D] resize-none"></textarea>
+                      </div>
+                      <div class="flex items-center justify-between">
+                        <label class="text-[12px] text-[#888]">보장분석 요청</label>
+                        <button type="button" class="w-10 h-5 rounded-full transition-colors" :class="meetingForm.analysis_requested ? 'bg-[#FF6B2D]' : 'bg-[#DDD]'" @click="meetingForm.analysis_requested = !meetingForm.analysis_requested">
+                          <div class="w-4 h-4 rounded-full bg-white shadow transition-transform" :class="meetingForm.analysis_requested ? 'translate-x-5' : 'translate-x-0.5'"></div>
+                        </button>
+                      </div>
+                      <div>
+                        <label class="text-[12px] text-[#888] mb-1 block">예상 계약금액</label>
+                        <input v-model="meetingForm.expected_amount" type="number" inputmode="numeric" placeholder="금액"
+                          class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
+                      </div>
+                    </template>
+
+                    <template v-if="round === 2">
+                      <div class="flex items-center justify-between">
+                        <label class="text-[12px] text-[#888]">보장분석 완료</label>
+                        <button type="button" class="w-10 h-5 rounded-full transition-colors" :class="meetingForm.analysis_completed ? 'bg-[#FF6B2D]' : 'bg-[#DDD]'" @click="meetingForm.analysis_completed = !meetingForm.analysis_completed">
+                          <div class="w-4 h-4 rounded-full bg-white shadow transition-transform" :class="meetingForm.analysis_completed ? 'translate-x-5' : 'translate-x-0.5'"></div>
+                        </button>
+                      </div>
+                      <div>
+                        <label class="text-[12px] text-[#888] mb-1 block">제안 보험사</label>
+                        <input v-model="meetingForm.proposed_company" type="text" placeholder="보험사명"
+                          class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
+                      </div>
+                      <div>
+                        <label class="text-[12px] text-[#888] mb-1 block">제안 보험료</label>
+                        <input v-model="meetingForm.proposed_premium" type="number" inputmode="numeric" placeholder="금액"
+                          class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
+                      </div>
+                      <div class="col-span-2">
+                        <label class="text-[12px] text-[#888] mb-1 block">고객 반응</label>
+                        <textarea v-model="meetingForm.customer_reaction" rows="2" placeholder="고객의 반응 및 피드백"
+                          class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D] resize-none"></textarea>
+                      </div>
+                      <div class="col-span-2">
+                        <label class="text-[12px] text-[#888] mb-1 block">거절 사유</label>
+                        <input v-model="meetingForm.rejection_reason" type="text" placeholder="거절 사유 (있을 경우)"
+                          class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
+                      </div>
+                    </template>
+
+                    <template v-if="round === 3">
+                      <div>
+                        <label class="text-[12px] text-[#888] mb-1 block">최종 제안 보험료</label>
+                        <input v-model="meetingForm.final_proposed_premium" type="number" inputmode="numeric" placeholder="금액"
+                          class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
+                      </div>
+                      <div class="flex items-center justify-between">
+                        <label class="text-[12px] text-[#888]">가입 의사</label>
+                        <button type="button" class="w-10 h-5 rounded-full transition-colors" :class="meetingForm.intent_to_join ? 'bg-[#FF6B2D]' : 'bg-[#DDD]'" @click="meetingForm.intent_to_join = !meetingForm.intent_to_join">
+                          <div class="w-4 h-4 rounded-full bg-white shadow transition-transform" :class="meetingForm.intent_to_join ? 'translate-x-5' : 'translate-x-0.5'"></div>
+                        </button>
+                      </div>
+                      <div class="flex items-center justify-between">
+                        <label class="text-[12px] text-[#888]">심사 진행</label>
+                        <button type="button" class="w-10 h-5 rounded-full transition-colors" :class="meetingForm.underwriting_started ? 'bg-[#FF6B2D]' : 'bg-[#DDD]'" @click="meetingForm.underwriting_started = !meetingForm.underwriting_started">
+                          <div class="w-4 h-4 rounded-full bg-white shadow transition-transform" :class="meetingForm.underwriting_started ? 'translate-x-5' : 'translate-x-0.5'"></div>
+                        </button>
+                      </div>
+                      <div>
+                        <label class="text-[12px] text-[#888] mb-1 block">계약 체결금액</label>
+                        <input v-model="meetingForm.contract_amount" type="number" inputmode="numeric" placeholder="금액"
+                          class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
+                      </div>
+                      <div class="col-span-2">
+                        <label class="text-[12px] text-[#888] mb-1 block">미체결 사유</label>
+                        <input v-model="meetingForm.non_contract_reason" type="text" placeholder="미체결 사유 (있을 경우)"
+                          class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
+                      </div>
+                    </template>
+
+                    <template v-if="round === 4">
+                      <div>
+                        <label class="text-[12px] text-[#888] mb-1 block">최종 체결금액</label>
+                        <input v-model="meetingForm.final_contract_amount" type="number" inputmode="numeric" placeholder="금액"
+                          class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
+                      </div>
+                      <div class="flex items-center justify-between">
+                        <label class="text-[12px] text-[#888]">증권 전달</label>
+                        <button type="button" class="w-10 h-5 rounded-full transition-colors" :class="meetingForm.policy_delivered ? 'bg-[#FF6B2D]' : 'bg-[#DDD]'" @click="meetingForm.policy_delivered = !meetingForm.policy_delivered">
+                          <div class="w-4 h-4 rounded-full bg-white shadow transition-transform" :class="meetingForm.policy_delivered ? 'translate-x-5' : 'translate-x-0.5'"></div>
+                        </button>
+                      </div>
+                      <div>
+                        <label class="text-[12px] text-[#888] mb-1 block">가족 추가계약</label>
+                        <input v-model="meetingForm.family_additional" type="text" placeholder="가족 추가계약 정보"
+                          class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
+                      </div>
+                      <div>
+                        <label class="text-[12px] text-[#888] mb-1 block">소개 고객 확보</label>
+                        <input v-model="meetingForm.referral_secured" type="text" placeholder="소개 고객 정보"
+                          class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
+                      </div>
+                      <div>
+                        <label class="text-[12px] text-[#888] mb-1 block">사후관리 일정</label>
+                        <input v-model="meetingForm.followup_schedule" type="date"
+                          class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
+                      </div>
+                      <div class="col-span-2">
+                        <label class="text-[12px] text-[#888] mb-1 block">최종 상담 결과</label>
+                        <textarea v-model="meetingForm.final_result" rows="2" placeholder="최종 상담 결과"
+                          class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D] resize-none"></textarea>
+                      </div>
+                    </template>
+
+                    <div v-if="round < 4">
+                      <label class="text-[12px] text-[#888] mb-1 block">다음 미팅 예약일</label>
+                      <input v-model="meetingForm.next_meeting_date" type="datetime-local"
+                        class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
+                    </div>
+                    <div class="col-span-2">
+                      <label class="text-[12px] text-[#888] mb-1 block">메모</label>
+                      <textarea v-model="meetingForm.notes" rows="2" placeholder="추가 메모"
+                        class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D] resize-none"></textarea>
+                    </div>
+
+                    <div class="col-span-2 flex gap-2">
+                      <button class="px-4 py-2 rounded-[8px] border border-[#E0E0E0] text-[13px] text-[#666] hover:bg-[#F5F5F5]" @click="meetingFormRound = null">취소</button>
+                      <button :disabled="meetingSaving" class="px-5 py-2 rounded-[8px] bg-[#FF6B2D] text-white text-[13px] font-medium hover:bg-[#E56A1A] disabled:opacity-50" @click="handleSaveMeeting(round)">{{ meetingSaving ? '저장 중...' : (editingMeetingId ? '수정' : '저장') }}</button>
+                    </div>
+                  </div>
+                  <button
+                    v-else
+                    class="w-full mt-4 py-3 rounded-[8px] border-2 border-dashed border-[#E0E0E0] text-[13px] text-[#888] hover:bg-[#F8F8F8] transition-colors"
+                    @click="startMeetingAdd(round)"
+                  >미팅 기록 추가</button>
+                </template>
+              </div>
+            </Transition>
+          </div>
+        </div>
+      </div>
+
       <!-- ===== 숨은보험금 탭 ===== -->
       <div v-if="activeTab === 'unclaimed'">
         <div v-if="unclaimedLoading" class="flex items-center justify-center py-20">
@@ -851,12 +1126,12 @@ import InfoRow from '@user/components/ui/InfoRow.vue'
 import FormTextarea from '@user/components/form/FormTextarea.vue'
 import { useCustomerStore } from '../../stores/customerStore'
 import { useToast } from '../../composables/useToast'
-import { fetchInsuranceCompanies, unmaskResidentNumber, fetchCustomerCodefLogs, fetchUnclaimedByCustomer } from '../../services/agentApi'
+import { fetchInsuranceCompanies, unmaskResidentNumber, fetchCustomerCodefLogs, fetchUnclaimedByCustomer, createMeeting, updateMeeting, deleteMeeting } from '../../services/agentApi'
 import type { CodefLogEntry } from '../../services/agentApi'
-import type { Memo, Contract, UnclaimedSession } from '../../types'
+import type { Memo, Contract, UnclaimedSession, CustomerMeeting } from '../../types'
 import type { InsuranceCompany } from '@shared/types'
 
-type TabKey = 'info' | 'contracts' | 'claims' | 'inquiries' | 'unclaimed'
+type TabKey = 'info' | 'contracts' | 'meetings' | 'claims' | 'inquiries' | 'unclaimed'
 
 interface Tab {
   key: TabKey
@@ -921,6 +1196,40 @@ const contractForm = ref({
   notes: '',
 })
 const sameAsContractor = ref(false)
+
+// ===== 미팅 활동 =====
+const openMeetingRounds = ref<number[]>([])
+const meetingFormRound = ref<number | null>(null)
+const editingMeetingId = ref<number | null>(null)
+const meetingSaving = ref(false)
+const meetingForm = reactive({
+  meeting_datetime: '',
+  meeting_place: '',
+  companion: '',
+  insurance_check_agreed: false,
+  existing_premium: '' as string | number,
+  customer_needs: '',
+  analysis_requested: false,
+  expected_amount: '' as string | number,
+  analysis_completed: false,
+  proposed_company: '',
+  proposed_premium: '' as string | number,
+  customer_reaction: '',
+  rejection_reason: '',
+  final_proposed_premium: '' as string | number,
+  intent_to_join: false,
+  underwriting_started: false,
+  contract_amount: '' as string | number,
+  non_contract_reason: '',
+  final_contract_amount: '' as string | number,
+  policy_delivered: false,
+  family_additional: '',
+  referral_secured: '',
+  followup_schedule: '',
+  final_result: '',
+  next_meeting_date: '',
+  notes: '',
+})
 
 const contractStatusOptions = [
   { value: 'active', label: '유지중' },
@@ -1018,6 +1327,177 @@ async function handleDeleteContract(contractId: number): Promise<void> {
   }
 }
 
+// ===== 미팅 활동 함수 =====
+function getMeetingForRound(round: number): CustomerMeeting | undefined {
+  return customer.value?.meetings?.find(m => m.meeting_round === round)
+}
+
+function meetingRoundTitle(round: number): string {
+  const titles: Record<number, string> = {
+    1: '1차 미팅 - 고객 발굴 및 니즈 파악',
+    2: '2차 미팅 - 보장분석 및 상품 제안',
+    3: '3차 미팅 - 최종 상담 및 계약 추진',
+    4: '4차 미팅 - 계약 마무리 및 추가 영업',
+  }
+  return titles[round] ?? `${round}차 미팅`
+}
+
+function meetingRoundSubtitle(round: number): string {
+  const subs: Record<number, string> = {
+    1: '신뢰 형성 및 보장분석 자료 확보',
+    2: '기존 보험 문제점 및 개선 방향 설명',
+    3: '가입 의사 확인 및 계약 조건 확정',
+    4: '증권 전달 및 가족계약 소개 확보',
+  }
+  return subs[round] ?? ''
+}
+
+function toggleMeetingAccordion(round: number): void {
+  const idx = openMeetingRounds.value.indexOf(round)
+  if (idx >= 0) {
+    openMeetingRounds.value.splice(idx, 1)
+  } else {
+    openMeetingRounds.value.push(round)
+  }
+}
+
+function resetMeetingForm(): void {
+  meetingForm.meeting_datetime = ''
+  meetingForm.meeting_place = ''
+  meetingForm.companion = ''
+  meetingForm.insurance_check_agreed = false
+  meetingForm.existing_premium = ''
+  meetingForm.customer_needs = ''
+  meetingForm.analysis_requested = false
+  meetingForm.expected_amount = ''
+  meetingForm.analysis_completed = false
+  meetingForm.proposed_company = ''
+  meetingForm.proposed_premium = ''
+  meetingForm.customer_reaction = ''
+  meetingForm.rejection_reason = ''
+  meetingForm.final_proposed_premium = ''
+  meetingForm.intent_to_join = false
+  meetingForm.underwriting_started = false
+  meetingForm.contract_amount = ''
+  meetingForm.non_contract_reason = ''
+  meetingForm.final_contract_amount = ''
+  meetingForm.policy_delivered = false
+  meetingForm.family_additional = ''
+  meetingForm.referral_secured = ''
+  meetingForm.followup_schedule = ''
+  meetingForm.final_result = ''
+  meetingForm.next_meeting_date = ''
+  meetingForm.notes = ''
+}
+
+function startMeetingAdd(round: number): void {
+  resetMeetingForm()
+  editingMeetingId.value = null
+  meetingFormRound.value = round
+}
+
+function startMeetingEdit(round: number): void {
+  const meeting = getMeetingForRound(round)
+  if (!meeting) return
+  editingMeetingId.value = meeting.meeting_id
+  meetingFormRound.value = round
+  meetingForm.meeting_datetime = meeting.meeting_datetime ? meeting.meeting_datetime.slice(0, 16) : ''
+  meetingForm.meeting_place = meeting.meeting_place ?? ''
+  meetingForm.companion = meeting.companion ?? ''
+  meetingForm.insurance_check_agreed = meeting.insurance_check_agreed ?? false
+  meetingForm.existing_premium = meeting.existing_premium ?? ''
+  meetingForm.customer_needs = meeting.customer_needs ?? ''
+  meetingForm.analysis_requested = meeting.analysis_requested ?? false
+  meetingForm.expected_amount = meeting.expected_amount ?? ''
+  meetingForm.analysis_completed = meeting.analysis_completed ?? false
+  meetingForm.proposed_company = meeting.proposed_company ?? ''
+  meetingForm.proposed_premium = meeting.proposed_premium ?? ''
+  meetingForm.customer_reaction = meeting.customer_reaction ?? ''
+  meetingForm.rejection_reason = meeting.rejection_reason ?? ''
+  meetingForm.final_proposed_premium = meeting.final_proposed_premium ?? ''
+  meetingForm.intent_to_join = meeting.intent_to_join ?? false
+  meetingForm.underwriting_started = meeting.underwriting_started ?? false
+  meetingForm.contract_amount = meeting.contract_amount ?? ''
+  meetingForm.non_contract_reason = meeting.non_contract_reason ?? ''
+  meetingForm.final_contract_amount = meeting.final_contract_amount ?? ''
+  meetingForm.policy_delivered = meeting.policy_delivered ?? false
+  meetingForm.family_additional = meeting.family_additional ?? ''
+  meetingForm.referral_secured = meeting.referral_secured ?? ''
+  meetingForm.followup_schedule = meeting.followup_schedule ?? ''
+  meetingForm.final_result = meeting.final_result ?? ''
+  meetingForm.next_meeting_date = meeting.next_meeting_date ? meeting.next_meeting_date.slice(0, 16) : ''
+  meetingForm.notes = meeting.notes ?? ''
+}
+
+async function handleSaveMeeting(round: number): Promise<void> {
+  meetingSaving.value = true
+  const payload: Record<string, unknown> = {
+    meeting_round: round,
+    meeting_datetime: meetingForm.meeting_datetime || undefined,
+    meeting_place: meetingForm.meeting_place || undefined,
+    companion: meetingForm.companion || undefined,
+    next_meeting_date: meetingForm.next_meeting_date || undefined,
+    notes: meetingForm.notes || undefined,
+  }
+
+  if (round === 1) {
+    payload.insurance_check_agreed = meetingForm.insurance_check_agreed
+    payload.existing_premium = meetingForm.existing_premium ? Number(meetingForm.existing_premium) : undefined
+    payload.customer_needs = meetingForm.customer_needs || undefined
+    payload.analysis_requested = meetingForm.analysis_requested
+    payload.expected_amount = meetingForm.expected_amount ? Number(meetingForm.expected_amount) : undefined
+  } else if (round === 2) {
+    payload.analysis_completed = meetingForm.analysis_completed
+    payload.proposed_company = meetingForm.proposed_company || undefined
+    payload.proposed_premium = meetingForm.proposed_premium ? Number(meetingForm.proposed_premium) : undefined
+    payload.customer_reaction = meetingForm.customer_reaction || undefined
+    payload.rejection_reason = meetingForm.rejection_reason || undefined
+  } else if (round === 3) {
+    payload.final_proposed_premium = meetingForm.final_proposed_premium ? Number(meetingForm.final_proposed_premium) : undefined
+    payload.intent_to_join = meetingForm.intent_to_join
+    payload.underwriting_started = meetingForm.underwriting_started
+    payload.contract_amount = meetingForm.contract_amount ? Number(meetingForm.contract_amount) : undefined
+    payload.non_contract_reason = meetingForm.non_contract_reason || undefined
+  } else if (round === 4) {
+    payload.final_contract_amount = meetingForm.final_contract_amount ? Number(meetingForm.final_contract_amount) : undefined
+    payload.policy_delivered = meetingForm.policy_delivered
+    payload.family_additional = meetingForm.family_additional || undefined
+    payload.referral_secured = meetingForm.referral_secured || undefined
+    payload.followup_schedule = meetingForm.followup_schedule || undefined
+    payload.final_result = meetingForm.final_result || undefined
+  }
+
+  try {
+    if (editingMeetingId.value) {
+      await updateMeeting(customerId.value, editingMeetingId.value, payload as Partial<CustomerMeeting>)
+      toast.showToast(`${round}차 미팅이 수정되었습니다.`)
+    } else {
+      await createMeeting(customerId.value, payload as Partial<CustomerMeeting>)
+      toast.showToast(`${round}차 미팅이 등록되었습니다.`)
+    }
+    meetingFormRound.value = null
+    editingMeetingId.value = null
+    await store.loadCustomer(customerId.value)
+  } catch {
+    toast.showToast('미팅 저장에 실패했습니다.', 'error')
+  } finally {
+    meetingSaving.value = false
+  }
+}
+
+async function handleDeleteMeeting(round: number): Promise<void> {
+  const meeting = getMeetingForRound(round)
+  if (!meeting) return
+  if (!confirm(`${round}차 미팅 기록을 삭제하시겠습니까?`)) return
+  try {
+    await deleteMeeting(customerId.value, meeting.meeting_id)
+    toast.showToast(`${round}차 미팅이 삭제되었습니다.`)
+    await store.loadCustomer(customerId.value)
+  } catch {
+    toast.showToast('미팅 삭제에 실패했습니다.', 'error')
+  }
+}
+
 // ===== 고객 정보 수정 =====
 const isEditing = ref(false)
 const editSaving = ref(false)
@@ -1033,6 +1513,8 @@ const editForm = ref({
   job: '',
   telecom: '',
   hospital: '',
+  acquisition_channel: '',
+  monthly_premium: '' as string | number,
 })
 
 const genderOptions = [
@@ -1041,10 +1523,12 @@ const genderOptions = [
 ] as const
 
 const telecomOptions = ['SKT', 'KT', 'LGU+', 'SKT 알뜰', 'KT 알뜰', 'LGU+ 알뜰'] as const
+const acquisitionChannelOptions = ['상주', '소개', '가족', '병원', '기존'] as const
 
 const tabs: Tab[] = [
   { key: 'info', label: '기본정보' },
   { key: 'contracts', label: '체결보험' },
+  { key: 'meetings', label: '미팅활동' },
   { key: 'claims', label: '청구이력' },
   { key: 'inquiries', label: '보험조회' },
   { key: 'unclaimed', label: '숨은보험금' },
@@ -1133,6 +1617,8 @@ function handleStartEdit(): void {
     job: customer.value.job ?? '',
     telecom: customer.value.telecom ?? '',
     hospital: customer.value.hospital ?? '',
+    acquisition_channel: customer.value.acquisition_channel ?? '',
+    monthly_premium: customer.value.monthly_premium ?? '',
   }
   isEditing.value = true
   activeTab.value = 'info'
@@ -1219,6 +1705,8 @@ async function handleSaveEdit(): Promise<void> {
       job: editForm.value.job || undefined,
       telecom: editForm.value.telecom || undefined,
       hospital: editForm.value.hospital || undefined,
+      acquisition_channel: editForm.value.acquisition_channel || undefined,
+      monthly_premium: editForm.value.monthly_premium ? Number(editForm.value.monthly_premium) : undefined,
     })
     isEditing.value = false
     toast.showToast('고객 정보가 수정되었습니다.')

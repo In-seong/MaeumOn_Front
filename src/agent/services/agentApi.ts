@@ -129,6 +129,19 @@ export const updateContract = (customerId: string, contractId: number, data: Par
 export const deleteContract = (customerId: string, contractId: number) =>
   api.delete<ApiResponse<null>>(`${BASE}/customers/${customerId}/contracts/${contractId}`)
 
+// ===== Customer Meetings =====
+export const fetchMeetings = (customerId: string) =>
+  api.get<ApiResponse<import('../types').CustomerMeeting[]>>(`${BASE}/customers/${customerId}/meetings`)
+
+export const createMeeting = (customerId: string, data: Partial<import('../types').CustomerMeeting>) =>
+  api.post<ApiResponse<import('../types').CustomerMeeting>>(`${BASE}/customers/${customerId}/meetings`, data)
+
+export const updateMeeting = (customerId: string, meetingId: number, data: Partial<import('../types').CustomerMeeting>) =>
+  api.put<ApiResponse<import('../types').CustomerMeeting>>(`${BASE}/customers/${customerId}/meetings/${meetingId}`, data)
+
+export const deleteMeeting = (customerId: string, meetingId: number) =>
+  api.delete<ApiResponse<null>>(`${BASE}/customers/${customerId}/meetings/${meetingId}`)
+
 // ===== Customer Memos =====
 export const fetchMemos = (customerId: string) =>
   api.get<ApiResponse<LaravelPagination<Memo>>>(`${BASE}/customers/${customerId}/memos`)

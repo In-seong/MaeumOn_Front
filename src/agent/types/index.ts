@@ -63,6 +63,7 @@ export interface Customer {
   hospital?: string          // 병원
   acquisition_channel?: string
   acquisition_note?: string
+  monthly_premium?: number
   category?: string
   is_active: boolean
   created_at: string
@@ -71,7 +72,45 @@ export interface Customer {
   contracts?: Contract[]
   insurance_claims?: InsuranceClaim[]
   memos?: Memo[]
+  meetings?: CustomerMeeting[]
   latest_memo?: { memo_id: number; progress?: string } | null
+}
+
+// ===== CustomerMeeting (미팅 활동) =====
+export interface CustomerMeeting {
+  meeting_id: number
+  customer_id: string
+  agent_id: string
+  meeting_round: number
+  meeting_datetime?: string
+  meeting_place?: string
+  companion?: string
+  insurance_check_agreed?: boolean
+  existing_premium?: number
+  customer_needs?: string
+  analysis_requested?: boolean
+  expected_amount?: number
+  analysis_completed?: boolean
+  proposal_attachment?: string
+  proposed_company?: string
+  proposed_premium?: number
+  customer_reaction?: string
+  rejection_reason?: string
+  final_proposed_premium?: number
+  intent_to_join?: boolean
+  underwriting_started?: boolean
+  contract_amount?: number
+  non_contract_reason?: string
+  final_contract_amount?: number
+  policy_delivered?: boolean
+  family_additional?: string
+  referral_secured?: string
+  followup_schedule?: string
+  final_result?: string
+  next_meeting_date?: string
+  notes?: string
+  created_at: string
+  updated_at: string
 }
 
 // ===== Contract (보험 계약) =====
