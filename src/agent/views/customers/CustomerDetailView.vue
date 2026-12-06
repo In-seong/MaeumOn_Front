@@ -378,6 +378,24 @@
                   class="w-full bg-[#F8F8F8] rounded-[10px] px-3 py-2.5 text-[14px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D] transition-colors text-[#333]"
                 />
               </div>
+              <div>
+                <label class="text-[12px] text-[#888] mb-1 block">계약금액</label>
+                <input
+                  v-model="contractForm.contract_amount"
+                  type="number"
+                  inputmode="numeric"
+                  placeholder="금액 입력"
+                  class="w-full bg-[#F8F8F8] rounded-[10px] px-3 py-2.5 text-[14px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D] transition-colors text-[#333]"
+                />
+              </div>
+              <div>
+                <label class="text-[12px] text-[#888] mb-1 block">체결일</label>
+                <input
+                  v-model="contractForm.contract_date"
+                  type="date"
+                  class="w-full bg-[#F8F8F8] rounded-[10px] px-3 py-2.5 text-[14px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D] transition-colors text-[#333]"
+                />
+              </div>
             </div>
             <div class="flex gap-2 mt-4">
               <button
