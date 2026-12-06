@@ -757,7 +757,7 @@
         <!-- ===== 미팅활동 탭 ===== -->
         <div v-if="activeTab === 'meetings'" class="flex flex-col gap-2.5">
           <div v-for="round in 4" :key="round">
-            <CardSection>
+            <CardSection :style="{ borderLeft: `4px solid ${['#FFD4B8','#FFB380','#FF8C40','#FF6B2D'][round-1]}`, backgroundColor: ['#FFFCF9','#FFF9F4','#FFF6EF','#FFF3EA'][round-1] }">
               <div
                 class="flex items-center justify-between cursor-pointer"
                 @click="toggleMeetingAccordion(round)"
@@ -782,7 +782,7 @@
 
               <Transition name="slide">
                 <div v-if="openMeetingRounds.includes(round)" class="mt-3 pt-3 border-t border-[#F0F0F0]">
-                  <template v-if="getMeetingForRound(round)">
+                  <template v-if="getMeetingForRound(round) && meetingFormRound !== round">
                     <!-- 등록된 미팅 정보 표시 -->
                     <div class="flex flex-col gap-1.5 text-[12px]">
                       <div v-if="getMeetingForRound(round)!.meeting_datetime" class="flex justify-between">
@@ -921,12 +921,11 @@
                   </template>
 
                   <template v-else>
-                    <!-- 미팅 등록 폼 -->
-                    <div v-if="meetingFormRound === round" class="flex flex-col gap-2.5">
+                    <div v-if="meetingFormRound === round" class="flex flex-col gap-2.5 overflow-hidden">
                       <div>
                         <label class="text-[11px] text-[#888] mb-1 block">미팅 일시</label>
                         <input v-model="meetingForm.meeting_datetime" type="datetime-local"
-                          class="w-full bg-[#F8F8F8] rounded-[8px] px-2.5 py-2 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
+                          class="w-full max-w-full box-border bg-[#F8F8F8] rounded-[8px] px-2.5 py-2 text-[12px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
                       </div>
                       <div>
                         <label class="text-[11px] text-[#888] mb-1 block">장소</label>
@@ -1070,7 +1069,7 @@
                       <div v-if="round < 4">
                         <label class="text-[11px] text-[#888] mb-1 block">다음 미팅 예약일</label>
                         <input v-model="meetingForm.next_meeting_date" type="datetime-local"
-                          class="w-full bg-[#F8F8F8] rounded-[8px] px-2.5 py-2 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
+                          class="w-full max-w-full box-border bg-[#F8F8F8] rounded-[8px] px-2.5 py-2 text-[12px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
                       </div>
                       <div>
                         <label class="text-[11px] text-[#888] mb-1 block">메모</label>

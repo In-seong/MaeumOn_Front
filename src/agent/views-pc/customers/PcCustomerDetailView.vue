@@ -813,9 +813,11 @@
       <!-- ===== 미팅활동 탭 ===== -->
       <div v-if="activeTab === 'meetings'">
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-          <div v-for="round in 4" :key="round" class="bg-white rounded-xl border border-[#E8E8E8] overflow-hidden">
+          <div v-for="round in 4" :key="round" class="rounded-xl border border-[#E8E8E8] overflow-hidden"
+            :style="{ borderLeft: `4px solid ${['#FFD4B8','#FFB380','#FF8C40','#FF6B2D'][round-1]}`, backgroundColor: ['#FFFCF9','#FFF9F4','#FFF6EF','#FFF3EA'][round-1] }">
             <div
-              class="flex items-center justify-between px-5 py-4 cursor-pointer hover:bg-[#FAFAFA] transition-colors"
+              class="flex items-center justify-between px-5 py-4 cursor-pointer transition-colors"
+              :class="'hover:bg-[#FFF0E5]/40'"
               @click="toggleMeetingAccordion(round)"
             >
               <div class="flex items-center gap-3">
@@ -837,7 +839,7 @@
 
             <Transition name="slide">
               <div v-if="openMeetingRounds.includes(round)" class="px-5 pb-5 border-t border-[#F0F0F0]">
-                <template v-if="getMeetingForRound(round)">
+                <template v-if="getMeetingForRound(round) && meetingFormRound !== round">
                   <div class="grid grid-cols-2 gap-x-6 gap-y-2 mt-4 text-[13px]">
                     <div v-if="getMeetingForRound(round)!.meeting_datetime" class="flex justify-between">
                       <span class="text-[#888]">일시</span>
