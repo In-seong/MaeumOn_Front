@@ -117,6 +117,13 @@ const router = createRouter({
       component: () => import('../views/additional-contracts/AdditionalContractListView.vue'),
       meta: { requiresAuth: true },
     },
+    // 미팅 활동 관리
+    {
+      path: '/meetings',
+      name: 'meetings',
+      component: () => import('../views/meetings/MeetingListView.vue'),
+      meta: { requiresAuth: true },
+    },
     // 실적 현황 (SFR-043)
     {
       path: '/performance',
