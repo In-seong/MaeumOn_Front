@@ -7,7 +7,7 @@
 
     <div class="bg-amber-50 rounded-[14px] p-4 flex items-start gap-3">
       <svg class="w-5 h-5 text-amber-500 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-      <p class="text-[13px] text-amber-700 leading-relaxed">주민등록번호 뒷자리가 보이지 않도록 <strong>앞면만</strong> 촬영해주세요.</p>
+      <p class="text-[13px] text-amber-700 leading-relaxed">주민등록번호 <strong>뒷자리까지 모두 보이도록</strong> 촬영해주세요.</p>
     </div>
 
     <!-- 업로드 영역 -->

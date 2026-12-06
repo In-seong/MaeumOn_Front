@@ -863,8 +863,8 @@ async function handleExportMeetings() {
     const res = await exportMeetings({ customer_id: route.params.id as string })
     const rows = res.data.data
     if (!rows.length) { alert('다운로드할 데이터가 없습니다.'); return }
-    const headers = ['고객명','연락처','통신사','주소','고객유입경로','월납보험료','설계사명','미팅차수','일시','장소','동반자','보험조회동의','기존보험료','고객니즈','보장분석요청','예상계약금액','보장분석완료','제안보험사','제안보험료','고객반응','거절사유','최종제안보험료','가입의사','심사착수','계약금액','미계약사유','최종계약금액','증권전달','가족추가계약','소개확보','후속일정','최종결과','다음미팅','메모']
-    const keys = ['customer_name','phone','telecom','address','acquisition_channel','monthly_premium','agent_name','meeting_round','meeting_datetime','meeting_place','companion','insurance_check_agreed','existing_premium','customer_needs','analysis_requested','expected_amount','analysis_completed','proposed_company','proposed_premium','customer_reaction','rejection_reason','final_proposed_premium','intent_to_join','underwriting_started','contract_amount','non_contract_reason','final_contract_amount','policy_delivered','family_additional','referral_secured','followup_schedule','final_result','next_meeting_date','notes']
+    const headers = ['고객명','주민번호','연락처','통신사','주소','고객유입경로','월납보험료','설계사명','미팅차수','일시','장소','동반자','보험조회동의','기존보험료','고객니즈','예상계약금액','제안보험사','거절사유','계약금액','미계약사유','가족추가계약','소개확보','다음미팅','메모']
+    const keys = ['customer_name','resident_number','phone','telecom','address','acquisition_channel','monthly_premium','agent_name','meeting_round','meeting_datetime','meeting_place','companion','insurance_check_agreed','existing_premium','customer_needs','expected_amount','proposed_company','rejection_reason','contract_amount','non_contract_reason','family_additional','referral_secured','next_meeting_date','notes']
     const BOM = '﻿'
     const csvRows = [headers.join(',')]
     for (const row of rows) {
