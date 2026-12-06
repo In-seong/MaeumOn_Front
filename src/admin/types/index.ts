@@ -660,3 +660,38 @@ export interface AdminUnclaimedStatistics {
   total_unclaimed_amount: number
   completed_sessions: number
 }
+
+export interface CustomerMeeting {
+  meeting_id: number
+  customer_id: string
+  agent_id: string
+  meeting_round: number
+  meeting_datetime?: string
+  meeting_place?: string
+  companion?: string
+  insurance_check_agreed?: boolean
+  existing_premium?: number
+  customer_needs?: string
+  analysis_requested?: boolean
+  expected_amount?: number
+  analysis_completed?: boolean
+  proposed_company?: string
+  proposed_premium?: number
+  customer_reaction?: string
+  rejection_reason?: string
+  final_proposed_premium?: number
+  intent_to_join?: boolean
+  underwriting_started?: boolean
+  contract_amount?: number
+  non_contract_reason?: string
+  final_contract_amount?: number
+  policy_delivered?: boolean
+  family_additional?: string
+  referral_secured?: string
+  followup_schedule?: string
+  final_result?: string
+  next_meeting_date?: string
+  notes?: string
+  created_at: string
+  updated_at: string
+}

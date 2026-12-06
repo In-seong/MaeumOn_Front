@@ -16,6 +16,7 @@ import type {
   InquiryItem,
   AdminPartner, AdminPartnerBanner, AdminBannerSubmission,
   AdminUnclaimedSession, AdminUnclaimedResult, AdminUnclaimedStatistics,
+  CustomerMeeting,
 } from '../types'
 
 const BASE = '/admin'
@@ -687,3 +688,13 @@ export const deleteUnclaimedSession = (sessionId: number) =>
 
 export const fetchUnclaimedStatistics = () =>
   api.get<ApiResponse<AdminUnclaimedStatistics>>(`${BASE}/unclaimed/statistics`)
+
+// ===== Meetings =====
+export const fetchMeetings = (customerId: string) =>
+  api.get<ApiResponse<CustomerMeeting[]>>(`${BASE}/customers/${customerId}/meetings`)
+
+export const updateMeeting = (customerId: string, meetingId: number, data: Record<string, unknown>) =>
+  api.put<ApiResponse<CustomerMeeting>>(`${BASE}/customers/${customerId}/meetings/${meetingId}`, data)
+
+export const exportMeetings = (params?: Record<string, unknown>) =>
+  api.get<ApiResponse<Record<string, unknown>[]>>(`${BASE}/meetings/export`, { params })
