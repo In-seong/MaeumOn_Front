@@ -85,7 +85,7 @@
                 :style="{ backgroundColor: roundColors[Number(row.meeting_round?.replace('차','')) - 1] || '#999' }"
               >{{ row.meeting_round }}</span>
             </td>
-            <td class="px-4 py-3 whitespace-nowrap text-[13px] text-[#555]">{{ row.meeting_datetime || '-' }}</td>
+            <td class="px-4 py-3 whitespace-nowrap text-[13px] text-[#555]">{{ formatDt(row.meeting_datetime) }}</td>
             <td class="px-4 py-3 whitespace-nowrap text-[13px] text-[#555]">{{ row.meeting_place || '-' }}</td>
             <td class="px-4 py-3 whitespace-nowrap text-[13px] text-[#555] text-right">{{ formatMoney(row.existing_premium) }}</td>
             <td class="px-4 py-3 whitespace-nowrap text-[13px] text-[#555] text-right">{{ formatMoney(row.expected_amount) }}</td>
@@ -95,7 +95,7 @@
               <span v-else-if="row.intent_to_join === 'X'" class="text-red-500">X</span>
               <span v-else class="text-[#999]">-</span>
             </td>
-            <td class="px-4 py-3 whitespace-nowrap text-[13px] text-[#555]">{{ row.next_meeting_date || '-' }}</td>
+            <td class="px-4 py-3 whitespace-nowrap text-[13px] text-[#555]">{{ formatDt(row.next_meeting_date) }}</td>
           </tr>
         </tbody>
       </table>
@@ -122,6 +122,13 @@ const filterAgent = ref('')
 const filterRound = ref('')
 
 const roundColors = ['#FFD4B8', '#FFB380', '#FF8C40', '#FF6B2D']
+
+function formatDt(val: any): string {
+  if (!val) return '-'
+  const d = new Date(val)
+  if (isNaN(d.getTime())) return String(val)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
 
 function formatMoney(val: any): string {
   if (val == null || val === '' || val === '-') return '-'
