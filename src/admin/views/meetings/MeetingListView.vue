@@ -111,6 +111,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { exportMeetings } from '../../services/adminApi'
+import { exportToExcel } from '@shared/utils/exportExcel'
 import api from '@shared/api'
 
 const router = useRouter()
@@ -176,24 +177,33 @@ async function loadData() {
 async function handleExport() {
   const data = rows.value
   if (!data.length) { alert('다운로드할 데이터가 없습니다.'); return }
-  const headers = ['고객명','설계사명','미팅차수','일시','장소','동반자','보험조회동의','기존보험료','고객니즈','보장분석요청','예상계약금액','보장분석완료','제안보험사','제안보험료','고객반응','거절사유','최종제안보험료','가입의사','심사착수','계약금액','미계약사유','최종계약금액','증권전달','가족추가계약','소개확보','후속일정','최종결과','다음미팅','메모']
-  const keys = ['customer_name','agent_name','meeting_round','meeting_datetime','meeting_place','companion','insurance_check_agreed','existing_premium','customer_needs','analysis_requested','expected_amount','analysis_completed','proposed_company','proposed_premium','customer_reaction','rejection_reason','final_proposed_premium','intent_to_join','underwriting_started','contract_amount','non_contract_reason','final_contract_amount','policy_delivered','family_additional','referral_secured','followup_schedule','final_result','next_meeting_date','notes']
-  const BOM = '﻿'
-  const csvRows = [headers.join(',')]
-  for (const row of data) {
-    csvRows.push(keys.map(k => {
-      const v = row[k]
-      const s = v == null ? '' : String(v)
-      return `"${s.replace(/"/g, '""')}"`
-    }).join(','))
-  }
-  const blob = new Blob([BOM + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `미팅활동_전체_${new Date().toISOString().slice(0, 10)}.csv`
-  a.click()
-  URL.revokeObjectURL(url)
+  const excelHeaders = [
+    { key: 'customer_name', label: '고객명' },
+    { key: 'resident_number', label: '주민번호' },
+    { key: 'phone', label: '연락처' },
+    { key: 'telecom', label: '통신사' },
+    { key: 'address', label: '주소' },
+    { key: 'acquisition_channel', label: '고객유입경로' },
+    { key: 'monthly_premium', label: '월납보험료' },
+    { key: 'agent_name', label: '설계사명' },
+    { key: 'meeting_round', label: '미팅차수' },
+    { key: 'meeting_datetime', label: '일시' },
+    { key: 'meeting_place', label: '장소' },
+    { key: 'companion', label: '동반자' },
+    { key: 'insurance_check_agreed', label: '보험조회동의' },
+    { key: 'existing_premium', label: '기존보험료' },
+    { key: 'customer_needs', label: '고객니즈' },
+    { key: 'expected_amount', label: '예상계약금액' },
+    { key: 'proposed_company', label: '제안보험사' },
+    { key: 'rejection_reason', label: '거절사유' },
+    { key: 'contract_amount', label: '계약금액' },
+    { key: 'non_contract_reason', label: '미계약사유' },
+    { key: 'family_additional', label: '가족추가계약' },
+    { key: 'referral_secured', label: '소개확보' },
+    { key: 'next_meeting_date', label: '다음미팅' },
+    { key: 'notes', label: '메모' },
+  ]
+  exportToExcel(data as Record<string, unknown>[], excelHeaders, '미팅활동_전체')
 }
 
 onMounted(() => {

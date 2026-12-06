@@ -715,6 +715,7 @@ import api from '@shared/api'
 import { formatAcquisitionChannel } from '@shared/utils/formatLabel'
 import { useCustomerStore } from '../../stores/customerStore'
 import { unmaskResidentNumber, fetchMeetings, updateMeeting, exportMeetings } from '../../services/adminApi'
+import { exportToExcel } from '@shared/utils/exportExcel'
 import type { Memo, CustomerMeeting } from '../../types'
 
 const route = useRoute()
@@ -863,25 +864,33 @@ async function handleExportMeetings() {
     const res = await exportMeetings({ customer_id: route.params.id as string })
     const rows = res.data.data
     if (!rows.length) { alert('다운로드할 데이터가 없습니다.'); return }
-    const headers = ['고객명','주민번호','연락처','통신사','주소','고객유입경로','월납보험료','설계사명','미팅차수','일시','장소','동반자','보험조회동의','기존보험료','고객니즈','예상계약금액','제안보험사','거절사유','계약금액','미계약사유','가족추가계약','소개확보','다음미팅','메모']
-    const keys = ['customer_name','resident_number','phone','telecom','address','acquisition_channel','monthly_premium','agent_name','meeting_round','meeting_datetime','meeting_place','companion','insurance_check_agreed','existing_premium','customer_needs','expected_amount','proposed_company','rejection_reason','contract_amount','non_contract_reason','family_additional','referral_secured','next_meeting_date','notes']
-    const BOM = '﻿'
-    const csvRows = [headers.join(',')]
-    for (const row of rows) {
-      const r = row as Record<string, unknown>
-      csvRows.push(keys.map(k => {
-        const v = r[k]
-        const s = v == null ? '' : String(v)
-        return `"${s.replace(/"/g, '""')}"`
-      }).join(','))
-    }
-    const blob = new Blob([BOM + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `미팅활동_${route.params.id}_${new Date().toISOString().slice(0, 10)}.csv`
-    a.click()
-    URL.revokeObjectURL(url)
+    const excelHeaders = [
+      { key: 'customer_name', label: '고객명' },
+      { key: 'resident_number', label: '주민번호' },
+      { key: 'phone', label: '연락처' },
+      { key: 'telecom', label: '통신사' },
+      { key: 'address', label: '주소' },
+      { key: 'acquisition_channel', label: '고객유입경로' },
+      { key: 'monthly_premium', label: '월납보험료' },
+      { key: 'agent_name', label: '설계사명' },
+      { key: 'meeting_round', label: '미팅차수' },
+      { key: 'meeting_datetime', label: '일시' },
+      { key: 'meeting_place', label: '장소' },
+      { key: 'companion', label: '동반자' },
+      { key: 'insurance_check_agreed', label: '보험조회동의' },
+      { key: 'existing_premium', label: '기존보험료' },
+      { key: 'customer_needs', label: '고객니즈' },
+      { key: 'expected_amount', label: '예상계약금액' },
+      { key: 'proposed_company', label: '제안보험사' },
+      { key: 'rejection_reason', label: '거절사유' },
+      { key: 'contract_amount', label: '계약금액' },
+      { key: 'non_contract_reason', label: '미계약사유' },
+      { key: 'family_additional', label: '가족추가계약' },
+      { key: 'referral_secured', label: '소개확보' },
+      { key: 'next_meeting_date', label: '다음미팅' },
+      { key: 'notes', label: '메모' },
+    ]
+    exportToExcel(rows as Record<string, unknown>[], excelHeaders, `미팅활동_${route.params.id}`)
   } catch {
     alert('엑셀 다운로드에 실패했습니다.')
   }
