@@ -125,10 +125,7 @@ const filterChips: FilterChip[] = [
   { label: '전체', value: 'all' },
   { label: '임시저장', value: 'draft' },
   { label: '접수대기', value: 'pending' },
-  { label: '처리중', value: 'processing' },
-  { label: '승인', value: 'approved' },
-  { label: '거절', value: 'rejected' },
-  { label: '지급완료', value: 'paid' },
+  { label: '발송완료', value: 'processing' },
 ]
 
 onMounted(() => {

@@ -111,11 +111,11 @@ const ALL_MENU_OPTIONS: FavoriteMenuItem[] = [
   { key: 'new-claim', label: '신규 청구', path: '/claims/new', image: 'fav_new_claim.png' },
   { key: 'existing-claim', label: '기고객 청구', path: '/customers?from=claim', image: 'fav_existing_claim.png' },
   { key: 'customer-add', label: '고객 등록', path: '/customers/add', image: 'fav_customer_add.png' },
-  { key: 'batch-claim', label: '일시 청구', path: '/batch-claims/new', image: 'fav_batch_claim.png' },
-  { key: 'existing-insurance', label: '기존 보험 조회', path: '/codef', image: 'fav_existing_insurance.png' },
+  { key: 'batch-claim', label: '임시저장 청구서', path: '/batch-claims/new', image: 'fav_batch_claim.png' },
+  { key: 'existing-insurance', label: '기고객 보험 조회', path: '/codef', image: 'fav_existing_insurance.png' },
   { key: 'new-insurance', label: '신규 보험 조회', path: '/unclaimed', image: 'fav_new_insurance.png' },
   { key: 'claim-form', label: '청구서 양식', path: '/forms', image: 'fav_claim_form.png' },
-  { key: 'awards', label: '시상연', path: '/statistics', image: 'fav_awards.png' },
+  { key: 'awards', label: '시상안', path: '/statistics', image: 'fav_awards.png' },
   { key: 'statistics', label: '통계', path: '/statistics', image: 'fav_dashboard.png' },
 ]
 

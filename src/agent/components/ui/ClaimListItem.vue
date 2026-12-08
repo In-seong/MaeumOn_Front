@@ -28,7 +28,7 @@
       <span v-if="claim.claim_amount" class="text-[14px] font-bold text-[#333]">
         {{ formatAmount(claim.claim_amount) }}
       </span>
-      <span v-else class="text-[13px] text-[#AAA]">금액 미정</span>
+      <span v-else></span>
       <span class="text-[11px] text-[#AAA]">{{ claim.created_at }}</span>
     </div>
   </button>

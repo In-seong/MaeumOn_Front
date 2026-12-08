@@ -6,13 +6,12 @@
     >
       <!-- 진도 배지 -->
       <div
-        v-if="progressLabel"
         :class="[
           'min-w-[40px] h-[26px] rounded-full flex items-center justify-center flex-shrink-0 px-2',
           progressStyle.bg,
         ]"
       >
-        <span :class="['text-[11px] font-bold leading-tight whitespace-nowrap', progressStyle.text]">
+        <span v-if="progressLabel" :class="['text-[11px] font-bold leading-tight whitespace-nowrap', progressStyle.text]">
           {{ progressLabel }}
         </span>
       </div>
@@ -62,6 +61,7 @@ const progressStyle = computed(() => {
   const p = progressLabel.value
   if (!p) return { bg: 'bg-[#F0F0F0]', text: 'text-[#999]' }
   if (p === '미체결') return { bg: 'bg-white border border-[#CCCCCC]', text: 'text-[#888]' }
+  if (p === '체결') return { bg: 'bg-[#3B82F6]', text: 'text-white' }
   if (p === '반리') return { bg: 'bg-[#E85D3A]', text: 'text-white' }
   return { bg: 'bg-[#FF6B2D]', text: 'text-white' }
 })

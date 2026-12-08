@@ -67,6 +67,7 @@
             <th class="px-6 py-3 text-left text-[12px] font-medium text-[#999] uppercase tracking-wider hidden md:table-cell">만나이</th>
             <th class="px-6 py-3 text-left text-[12px] font-medium text-[#999] uppercase tracking-wider hidden lg:table-cell">성별</th>
             <th class="px-6 py-3 text-left text-[12px] font-medium text-[#999] uppercase tracking-wider hidden lg:table-cell">등록일</th>
+            <th class="px-6 py-3 text-left text-[12px] font-medium text-[#999] uppercase tracking-wider">진도</th>
             <th class="px-6 py-3 text-left text-[12px] font-medium text-[#999] uppercase tracking-wider">상태</th>
           </tr>
         </thead>
@@ -85,6 +86,14 @@
             <td class="px-6 py-4 whitespace-nowrap text-[14px] text-[#999] hidden lg:table-cell">{{ formatDate(customer.created_at) }}</td>
             <td class="px-6 py-4 whitespace-nowrap">
               <span
+                :class="progressBadgeClass(customer.latest_memo?.progress)"
+                class="inline-block min-w-[36px] text-center px-2 py-0.5 text-[11px] font-bold rounded-full"
+              >
+                {{ customer.latest_memo?.progress || '' }}
+              </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span
                 :class="customer.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'"
                 class="px-2.5 py-1 text-[12px] font-medium rounded-full"
               >
@@ -93,7 +102,7 @@
             </td>
           </tr>
           <tr v-if="store.customers.length === 0">
-            <td colspan="7" class="px-6 py-16 text-center text-[14px] text-[#999]">
+            <td colspan="8" class="px-6 py-16 text-center text-[14px] text-[#999]">
               {{ store.searchQuery ? `"${store.searchQuery}" 검색 결과가 없습니다` : '등록된 고객이 없습니다' }}
             </td>
           </tr>
@@ -284,5 +293,13 @@ function formatDate(dateStr?: string): string {
   if (!dateStr) return '-'
   const d = new Date(dateStr)
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`
+}
+
+function progressBadgeClass(progress?: string): string {
+  if (!progress) return 'bg-[#F0F0F0] text-[#999]'
+  if (progress === '미체결') return 'bg-white border border-[#CCCCCC] text-[#888]'
+  if (progress === '체결') return 'bg-[#3B82F6] text-white'
+  if (progress === '반리') return 'bg-[#E85D3A] text-white'
+  return 'bg-[#FF6B2D] text-white'
 }
 </script>

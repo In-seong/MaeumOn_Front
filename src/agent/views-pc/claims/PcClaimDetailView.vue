@@ -497,7 +497,7 @@
           :src="viewerImageUrl"
           alt="청구서 확대"
           class="max-w-none"
-          :style="{ transform: `scale(${viewerScale})`, transformOrigin: 'top center' }"
+          :style="{ transform: `scale(${viewerScale}) rotate(${viewerRotation}deg)`, transformOrigin: 'center center' }"
         />
         <!-- 좌우 화살표 -->
         <button v-if="viewerIndex > 0" @click="viewerGo(-1)"
@@ -509,11 +509,15 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
-      <!-- 하단 줌 컨트롤 -->
+      <!-- 하단 줌/회전 컨트롤 -->
       <div class="flex items-center justify-center gap-3 py-3 bg-black/50">
         <button @click="viewerScale = Math.max(0.25, viewerScale - 0.25)" class="w-9 h-9 rounded-full bg-white/20 text-white text-[18px] flex items-center justify-center hover:bg-white/30 transition-colors">&minus;</button>
         <span class="text-white text-[13px] min-w-[50px] text-center">{{ Math.round(viewerScale * 100) }}%</span>
         <button @click="viewerScale = Math.min(3, viewerScale + 0.25)" class="w-9 h-9 rounded-full bg-white/20 text-white text-[18px] flex items-center justify-center hover:bg-white/30 transition-colors">+</button>
+        <div class="w-px h-5 bg-white/30"></div>
+        <button @click="viewerRotation = (viewerRotation + 90) % 360" class="w-9 h-9 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 transition-colors" title="90도 회전">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M1 4v6h6M23 20v-6h-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
       </div>
     </div>
   </div>
@@ -552,6 +556,7 @@ let pollTimer: ReturnType<typeof setInterval> | null = null
 const viewerOpen = ref(false)
 const viewerImageUrl = ref('')
 const viewerScale = ref(1)
+const viewerRotation = ref(0)
 const viewerIndex = ref(0)
 
 const VIEWER_DEFAULT_SCALE = 0.25
@@ -561,6 +566,7 @@ function openImageViewer(url: string) {
   viewerIndex.value = Math.max(0, idx)
   viewerImageUrl.value = url
   viewerScale.value = VIEWER_DEFAULT_SCALE
+  viewerRotation.value = 0
   viewerOpen.value = true
 }
 
@@ -574,6 +580,7 @@ function viewerGo(delta: number) {
   viewerIndex.value = next
   viewerImageUrl.value = img.url
   viewerScale.value = VIEWER_DEFAULT_SCALE
+  viewerRotation.value = 0
 }
 
 function onViewerWheel(e: WheelEvent) {
@@ -681,7 +688,10 @@ function getFaxStatusLabel(status?: string): string {
 
 function formatDate(dateStr: string): string {
   if (!dateStr) return '-'
-  return new Date(dateStr).toLocaleString('ko-KR')
+  const d = new Date(dateStr)
+  if (isNaN(d.getTime())) return dateStr
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
 function formatFileSize(bytes: number): string {
