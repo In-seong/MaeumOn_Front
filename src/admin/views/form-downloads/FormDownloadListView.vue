@@ -94,10 +94,12 @@ function onFileChange(e: Event, field: 'claim_form' | 'dental_confirm') {
 }
 
 const saving = ref(false)
+const saveError = ref('')
 
 async function save() {
   if (!form.value.company_name || !form.value.category) return
   saving.value = true
+  saveError.value = ''
   try {
     const fd = new FormData()
     fd.append('company_name', form.value.company_name)
@@ -116,6 +118,9 @@ async function save() {
     }
     showModal.value = false
     await loadItems()
+  } catch (e: unknown) {
+    const err = e as { response?: { data?: { message?: string }, status?: number } }
+    saveError.value = err.response?.data?.message || '저장에 실패했습니다. 다시 시도해주세요.'
   } finally {
     saving.value = false
   }
@@ -448,20 +453,23 @@ onMounted(loadItems)
               <input type="file" accept=".pdf,.jpg,.jpeg,.png" @change="onFileChange($event, 'dental_confirm')" class="text-[13px]" />
             </div>
           </div>
-          <div class="px-6 py-4 border-t border-[#E8E8E8] flex justify-end gap-3">
-            <button
-              class="px-4 py-2.5 border border-[#DDD] rounded-lg text-[14px] text-[#555] hover:bg-[#F5F5F5]"
-              @click="showModal = false"
-            >
-              취소
-            </button>
-            <button
-              class="px-4 py-2.5 bg-[#FF7B22] text-white rounded-lg text-[14px] font-medium hover:bg-[#E56A10] disabled:opacity-50"
-              :disabled="saving || !form.company_name || !form.category"
-              @click="save"
-            >
-              {{ saving ? '저장 중...' : (editingItem ? '수정' : '등록') }}
-            </button>
+          <div class="px-6 py-4 border-t border-[#E8E8E8]">
+            <p v-if="saveError" class="text-[13px] text-[#EF4444] mb-3">{{ saveError }}</p>
+            <div class="flex justify-end gap-3">
+              <button
+                class="px-4 py-2.5 border border-[#DDD] rounded-lg text-[14px] text-[#555] hover:bg-[#F5F5F5]"
+                @click="showModal = false"
+              >
+                취소
+              </button>
+              <button
+                class="px-4 py-2.5 bg-[#FF7B22] text-white rounded-lg text-[14px] font-medium hover:bg-[#E56A10] disabled:opacity-50"
+                :disabled="saving || !form.company_name || !form.category"
+                @click="save"
+              >
+                {{ saving ? '저장 중...' : (editingItem ? '수정' : '등록') }}
+              </button>
+            </div>
           </div>
         </div>
       </div>
