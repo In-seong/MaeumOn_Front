@@ -141,6 +141,7 @@
                 type="tel"
                 inputmode="numeric"
                 maxlength="14"
+                :placeholder="customer?.resident_number_masked || '주민등록번호 입력'"
                 class="w-full bg-[#F8F8F8] rounded-[10px] px-4 py-2.5 text-[14px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D] transition-colors text-[#333]"
                 @input="handleEditRrnInput"
               />
@@ -888,7 +889,7 @@
                     </template>
 
                     <div v-if="getMeetingForRound(round)!.next_meeting_date" class="flex justify-between"><span class="text-[#888]">다음 미팅 예약</span><span class="text-[#333]">{{ formatDateTime(getMeetingForRound(round)!.next_meeting_date!) }}</span></div>
-                    <div v-if="getMeetingForRound(round)!.notes" class="col-span-2 flex justify-between"><span class="text-[#888]">메모</span><span class="text-[#333] text-right max-w-[70%]">{{ getMeetingForRound(round)!.notes }}</span></div>
+                    <div v-if="getMeetingForRound(round)!.notes" class="col-span-2 flex justify-between"><span class="text-[#888]">메모</span><span class="text-[#333] text-right max-w-[70%] whitespace-pre-line">{{ getMeetingForRound(round)!.notes }}</span></div>
                   </div>
                   <div class="flex gap-2 mt-4">
                     <button class="px-4 py-2 rounded-[8px] border border-[#E0E0E0] text-[13px] text-[#666] hover:bg-[#F5F5F5]" @click="startMeetingEdit(round)">수정</button>
@@ -1525,7 +1526,7 @@ const genderOptions = [
 ] as const
 
 const telecomOptions = ['SKT', 'KT', 'LGU+', 'SKT 알뜰', 'KT 알뜰', 'LGU+ 알뜰'] as const
-const acquisitionChannelOptions = ['상주', '소개', '가족', '병원', '기존'] as const
+const acquisitionChannelOptions = ['소개', '가족', '병원', '기고객', '개척'] as const
 
 const tabs: Tab[] = [
   { key: 'info', label: '기본정보' },

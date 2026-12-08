@@ -144,6 +144,7 @@
                   type="tel"
                   inputmode="numeric"
                   maxlength="14"
+                  :placeholder="customer?.resident_number_masked || '주민등록번호 입력'"
                   class="w-full bg-[#F8F8F8] rounded-[10px] px-3 py-2.5 text-[14px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D] transition-colors text-[#333]"
                   @input="handleEditRrnInput"
                 />
@@ -923,7 +924,7 @@
                       </div>
                       <div v-if="getMeetingForRound(round)!.notes" class="flex justify-between">
                         <span class="text-[#888]">메모</span>
-                        <span class="text-[#333] text-right max-w-[60%]">{{ getMeetingForRound(round)!.notes }}</span>
+                        <span class="text-[#333] text-right max-w-[60%] whitespace-pre-line">{{ getMeetingForRound(round)!.notes }}</span>
                       </div>
                     </div>
                     <div class="flex gap-2 mt-3">
@@ -1620,7 +1621,7 @@ const genderOptions = [
 ] as const
 
 const telecomOptions = ['SKT', 'KT', 'LGU+', 'SKT 알뜰', 'KT 알뜰', 'LGU+ 알뜰'] as const
-const acquisitionChannelOptions = ['상주', '소개', '가족', '병원', '기존'] as const
+const acquisitionChannelOptions = ['소개', '가족', '병원', '기고객', '개척'] as const
 
 const tabs: Tab[] = [
   { key: 'info', label: '기본정보' },
