@@ -15,7 +15,8 @@ export const useAgentAuthStore = defineStore('agentAuth', () => {
   const agentPhone = computed(() => agent.value?.phone ?? '')
   const agencyName = computed(() => agent.value?.office_location ?? '')
   const hasAppLock = computed(() => agent.value?.has_app_lock === true)
-  const needsAppUnlock = computed(() => isLoggedIn.value && hasAppLock.value && !appUnlocked.value)
+  const needsPinSetup = computed(() => isLoggedIn.value && agent.value !== null && !hasAppLock.value)
+  const needsAppUnlock = computed(() => isLoggedIn.value && agent.value !== null && !appUnlocked.value)
 
   // Restore agent data on page refresh when token exists but agent data is lost
   if (isLoggedIn.value && !agent.value) {
@@ -47,12 +48,9 @@ export const useAgentAuthStore = defineStore('agentAuth', () => {
     try {
       const res = await api.get('/agent/profile')
       agent.value = res.data.data || res.data
-      if (agent.value?.has_app_lock && !sessionStorage.getItem('appUnlocked')) {
+      if (!sessionStorage.getItem('appUnlocked')) {
         appUnlocked.value = false
         sessionStorage.setItem('appLockRequired', '1')
-      } else if (!agent.value?.has_app_lock) {
-        appUnlocked.value = true
-        sessionStorage.removeItem('appLockRequired')
       }
     } catch {
       // Profile fetch failure - non-critical on initial load
@@ -107,6 +105,7 @@ export const useAgentAuthStore = defineStore('agentAuth', () => {
     agentPhone,
     agencyName,
     hasAppLock,
+    needsPinSetup,
     needsAppUnlock,
     appUnlocked,
     login,

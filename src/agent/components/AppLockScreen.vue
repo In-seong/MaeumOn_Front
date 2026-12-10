@@ -8,14 +8,20 @@
         </svg>
       </div>
 
-      <h2 class="lock-title">앱 잠금</h2>
-      <p class="lock-desc">PIN 4자리를 입력해주세요</p>
+      <template v-if="mode === 'setup'">
+        <h2 class="lock-title">PIN 설정</h2>
+        <p class="lock-desc">{{ setupStep === 'confirm' ? '한번 더 입력해주세요' : '새 PIN 4자리를 입력해주세요' }}</p>
+      </template>
+      <template v-else>
+        <h2 class="lock-title">앱 잠금</h2>
+        <p class="lock-desc">PIN 4자리를 입력해주세요</p>
+      </template>
 
       <div class="pin-dots">
         <span v-for="i in 4" :key="i" :class="['dot', { filled: pin.length >= i, error: showError }]" />
       </div>
 
-      <p v-if="showError" class="error-msg">PIN이 일치하지 않습니다</p>
+      <p v-if="showError" class="error-msg">{{ errorMessage }}</p>
 
       <div class="numpad">
         <button v-for="n in [1,2,3,4,5,6,7,8,9]" :key="n" class="num-btn" @click="pressKey(n)">
@@ -36,36 +42,80 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useAgentAuthStore } from '../stores/agentAuthStore'
+import { setupAppLock } from '../services/agentApi'
 
 const authStore = useAgentAuthStore()
+
+const mode = computed(() => authStore.hasAppLock ? 'verify' : 'setup')
+
 const pin = ref('')
+const setupFirstPin = ref('')
+const setupStep = ref<'enter' | 'confirm'>('enter')
 const showError = ref(false)
-const verifying = ref(false)
+const errorMessage = ref('')
+const processing = ref(false)
 
 function pressKey(n: number) {
-  if (pin.value.length >= 4 || verifying.value) return
+  if (pin.value.length >= 4 || processing.value) return
   showError.value = false
   pin.value += String(n)
 }
 
 function deleteKey() {
-  if (verifying.value) return
+  if (processing.value) return
   pin.value = pin.value.slice(0, -1)
   showError.value = false
 }
 
 watch(pin, async (val) => {
-  if (val.length === 4) {
-    verifying.value = true
+  if (val.length !== 4) return
+
+  if (mode.value === 'verify') {
+    processing.value = true
     try {
       await authStore.unlockApp(val)
     } catch {
       showError.value = true
+      errorMessage.value = 'PIN이 일치하지 않습니다'
       pin.value = ''
     } finally {
-      verifying.value = false
+      processing.value = false
+    }
+    return
+  }
+
+  if (setupStep.value === 'enter') {
+    setupFirstPin.value = val
+    setupStep.value = 'confirm'
+    pin.value = ''
+    return
+  }
+
+  if (setupStep.value === 'confirm') {
+    if (val !== setupFirstPin.value) {
+      showError.value = true
+      errorMessage.value = 'PIN이 일치하지 않습니다'
+      pin.value = ''
+      setupStep.value = 'enter'
+      setupFirstPin.value = ''
+      return
+    }
+
+    processing.value = true
+    try {
+      await setupAppLock(val)
+      await authStore.fetchProfile()
+      await authStore.unlockApp(val)
+    } catch {
+      showError.value = true
+      errorMessage.value = 'PIN 설정에 실패했습니다'
+      pin.value = ''
+      setupStep.value = 'enter'
+      setupFirstPin.value = ''
+    } finally {
+      processing.value = false
     }
   }
 })

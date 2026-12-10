@@ -317,7 +317,7 @@
             <div class="relative w-full max-w-[354px] bg-white rounded-[20px] p-6 z-10">
               <div class="flex items-center justify-between mb-5">
                 <h3 class="text-[17px] font-bold text-[#333]">
-                  {{ pinStep === 'remove' ? '앱 잠금 해제' : pinStep === 'confirm' ? 'PIN 확인' : '앱 잠금 설정' }}
+                  {{ pinStep === 'verify' ? '현재 PIN 확인' : pinStep === 'confirm' ? '새 PIN 확인' : '새 PIN 입력' }}
                 </h3>
                 <button
                   class="w-8 h-8 flex items-center justify-center rounded-full active:bg-[#F5F5F5]"
@@ -328,7 +328,7 @@
               </div>
 
               <p class="text-[14px] text-[#666] mb-5">
-                {{ pinStep === 'remove' ? '현재 PIN 4자리를 입력해주세요' : pinStep === 'confirm' ? 'PIN을 한번 더 입력해주세요' : '새 PIN 4자리를 입력해주세요' }}
+                {{ pinStep === 'verify' ? '현재 PIN 4자리를 입력해주세요' : pinStep === 'confirm' ? 'PIN을 한번 더 입력해주세요' : '새 PIN 4자리를 입력해주세요' }}
               </p>
 
               <div class="flex justify-center gap-4 mb-3">
@@ -336,7 +336,7 @@
                   v-for="i in 4"
                   :key="i"
                   class="w-4 h-4 rounded-full border-2 transition-all"
-                  :class="(pinStep === 'confirm' ? pinConfirm.length : pinInput.length) >= i ? 'bg-[#FF6B2D] border-[#FF6B2D]' : 'border-[#DDD]'"
+                  :class="currentPinValue().length >= i ? 'bg-[#FF6B2D] border-[#FF6B2D]' : 'border-[#DDD]'"
                 />
               </div>
 
@@ -359,11 +359,11 @@
               </div>
 
               <button
-                :disabled="pinSaving || (pinStep === 'confirm' ? pinConfirm.length !== 4 : pinInput.length !== 4)"
+                :disabled="pinSaving || currentPinValue().length !== 4"
                 class="w-full mt-4 py-3 rounded-[12px] bg-[#FF6B2D] text-white text-[14px] font-semibold active:bg-[#E56A1A] disabled:opacity-40"
                 @click="handlePinSubmit"
               >
-                {{ pinSaving ? '처리 중...' : pinStep === 'remove' ? '잠금 해제' : pinStep === 'confirm' ? '설정 완료' : '다음' }}
+                {{ pinSaving ? '처리 중...' : pinStep === 'confirm' ? '변경 완료' : '다음' }}
               </button>
             </div>
           </div>
@@ -390,7 +390,7 @@ import { useRouter } from 'vue-router'
 import { useKeyboardSafe } from '../../composables/useKeyboardSafe'
 import { useAgentAuthStore } from '../../stores/agentAuthStore'
 import { useToast } from '../../composables/useToast'
-import { changePassword as apiChangePassword, deleteAccount as apiDeleteAccount, setupAppLock as setupAppLockApi, removeAppLock as removeAppLockApi } from '../../services/agentApi'
+import { changePassword as apiChangePassword, deleteAccount as apiDeleteAccount, setupAppLock as setupAppLockApi, verifyAppLock as verifyAppLockApi } from '../../services/agentApi'
 import CardSection from '@user/components/ui/CardSection.vue'
 import InfoRow from '@user/components/ui/InfoRow.vue'
 import ActionButton from '@user/components/ui/ActionButton.vue'
@@ -537,20 +537,18 @@ onMounted(() => {
 
 // ===== 앱 잠금 (2차인증 PIN) =====
 const showPinModal = ref(false)
-const pinStep = ref<'enter' | 'confirm' | 'remove'>('enter')
+const pinStep = ref<'verify' | 'enter' | 'confirm'>('verify')
 const pinInput = ref('')
 const pinConfirm = ref('')
+const pinVerify = ref('')
 const pinError = ref('')
 const pinSaving = ref(false)
 
 function openPinModal(): void {
-  if (authStore.hasAppLock) {
-    pinStep.value = 'remove'
-  } else {
-    pinStep.value = 'enter'
-  }
+  pinStep.value = 'verify'
   pinInput.value = ''
   pinConfirm.value = ''
+  pinVerify.value = ''
   pinError.value = ''
   showPinModal.value = true
 }
@@ -559,10 +557,18 @@ function closePinModal(): void {
   showPinModal.value = false
 }
 
+function currentPinValue(): string {
+  if (pinStep.value === 'verify') return pinVerify.value
+  if (pinStep.value === 'confirm') return pinConfirm.value
+  return pinInput.value
+}
+
 function onPinKey(n: number): void {
   if (pinSaving.value) return
   pinError.value = ''
-  if (pinStep.value === 'confirm') {
+  if (pinStep.value === 'verify') {
+    if (pinVerify.value.length < 4) pinVerify.value += String(n)
+  } else if (pinStep.value === 'confirm') {
     if (pinConfirm.value.length < 4) pinConfirm.value += String(n)
   } else {
     if (pinInput.value.length < 4) pinInput.value += String(n)
@@ -571,7 +577,9 @@ function onPinKey(n: number): void {
 
 function onPinDelete(): void {
   if (pinSaving.value) return
-  if (pinStep.value === 'confirm') {
+  if (pinStep.value === 'verify') {
+    pinVerify.value = pinVerify.value.slice(0, -1)
+  } else if (pinStep.value === 'confirm') {
     pinConfirm.value = pinConfirm.value.slice(0, -1)
   } else {
     pinInput.value = pinInput.value.slice(0, -1)
@@ -583,7 +591,12 @@ async function handlePinSubmit(): Promise<void> {
   pinSaving.value = true
   pinError.value = ''
   try {
-    if (pinStep.value === 'enter') {
+    if (pinStep.value === 'verify') {
+      if (pinVerify.value.length !== 4) { pinError.value = '4자리를 입력해주세요'; return }
+      await verifyAppLockApi(pinVerify.value)
+      pinStep.value = 'enter'
+      pinInput.value = ''
+    } else if (pinStep.value === 'enter') {
       if (pinInput.value.length !== 4) { pinError.value = '4자리를 입력해주세요'; return }
       pinStep.value = 'confirm'
       pinConfirm.value = ''
@@ -596,31 +609,23 @@ async function handlePinSubmit(): Promise<void> {
       await setupAppLockApi(pinInput.value)
       await authStore.fetchProfile()
       closePinModal()
-      toast.showToast('앱 잠금이 설정되었습니다.')
-    } else if (pinStep.value === 'remove') {
-      if (pinInput.value.length !== 4) { pinError.value = '4자리를 입력해주세요'; return }
-      await removeAppLockApi(pinInput.value)
-      await authStore.fetchProfile()
-      closePinModal()
-      toast.showToast('앱 잠금이 해제되었습니다.')
+      toast.showToast('PIN이 변경되었습니다.')
     }
   } catch (e: unknown) {
     const msg = (e as { response?: { data?: { message?: string } } })?.response?.data?.message
     pinError.value = msg || '처리에 실패했습니다.'
-    if (pinStep.value === 'remove') pinInput.value = ''
+    if (pinStep.value === 'verify') pinVerify.value = ''
     if (pinStep.value === 'confirm') pinConfirm.value = ''
   } finally {
     pinSaving.value = false
   }
 }
 
-const appLockLabel = computed(() => authStore.hasAppLock ? '앱 잠금 해제' : '앱 잠금 설정')
-
 // ===== 메뉴 =====
 const menuItems = computed(() => [
   { label: '문의하기', action: () => router.push('/inquiry') },
   { label: '비밀번호 변경', action: () => openPwModal() },
-  { label: appLockLabel.value, action: () => openPinModal() },
+  { label: 'PIN 변경', action: () => openPinModal() },
   { label: '앱 정보', action: () => { showAppInfoModal.value = true } },
   { label: '회원 탈퇴', action: () => { showDeleteModal.value = true }, danger: true },
 ])
