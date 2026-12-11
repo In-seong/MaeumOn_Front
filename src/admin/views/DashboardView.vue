@@ -185,7 +185,7 @@ onMounted(async () => {
             <!-- 신규 DB 유입 -->
             <div class="bg-white p-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/assignments')">
               <div class="flex items-center gap-1.5 mb-1">
-                <span class="material-symbols-outlined text-[16px] text-[#999]">database</span>
+                <span class="material-symbols-outlined text-[16px] text-[#999]">description</span>
                 <p class="text-[12px] text-[#999]">신규 DB 유입</p>
               </div>
               <p class="text-[22px] font-bold text-[#333]">
@@ -222,7 +222,7 @@ onMounted(async () => {
             <!-- 제휴 병원 -->
             <div class="bg-white p-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/hospitals')">
               <div class="flex items-center gap-1.5 mb-1">
-                <span class="material-symbols-outlined text-[16px] text-[#999]">local_hospital</span>
+                <span class="material-symbols-outlined text-[16px] text-[#999]">verified_user</span>
                 <p class="text-[12px] text-[#999]">제휴 병원</p>
               </div>
               <div class="flex items-baseline gap-2">
@@ -236,7 +236,7 @@ onMounted(async () => {
             <!-- API 사용 -->
             <div class="bg-white p-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/codef-logs')">
               <div class="flex items-center gap-1.5 mb-1">
-                <span class="material-symbols-outlined text-[16px] text-[#999]">api</span>
+                <span class="material-symbols-outlined text-[16px] text-[#999]">leaderboard</span>
                 <p class="text-[12px] text-[#999]">API 사용</p>
               </div>
               <p class="text-[22px] font-bold text-[#333]">
@@ -374,7 +374,7 @@ onMounted(async () => {
                   <span
                     class="material-symbols-outlined text-[20px] flex-shrink-0"
                     :style="{ color: item.color }"
-                  >{{ item.key === 'unassigned_db' ? 'inventory_2' : item.key === 'no_contact_db' ? 'phone_missed' : item.key === 'pending_reservations' ? 'event_available' : item.key === 'unanswered_qna' ? 'chat_bubble' : 'contact_support' }}</span>
+                  >{{ item.key === 'unassigned_db' ? 'storage' : item.key === 'no_contact_db' ? 'call' : item.key === 'pending_reservations' ? 'apartment' : item.key === 'unanswered_qna' ? 'sms' : 'contact_support' }}</span>
                   <div class="min-w-0">
                     <p class="text-[14px] font-semibold text-[#333] truncate">{{ item.label }}</p>
                     <p class="text-[12px] text-[#999] truncate">{{ item.sub }}</p>
