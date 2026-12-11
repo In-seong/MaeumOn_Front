@@ -356,7 +356,6 @@ async function downloadExcel() {
         branch_name: branchName,
         hospital: c.hospital ?? '',
         created_at: c.created_at ? c.created_at.slice(0, 16).replace('T', ' ') : '',
-        category: latestMemo?.category ?? '',
         progress: latestMemo?.progress ?? '',
         memo: memoText,
       }
@@ -372,7 +371,6 @@ async function downloadExcel() {
       { key: 'branch_name', label: '지사' },
       { key: 'hospital', label: '병원' },
       { key: 'created_at', label: '등록일시' },
-      { key: 'category', label: '분류' },
       { key: 'progress', label: '진도' },
       { key: 'memo', label: '메모' },
     ], '고객관리')

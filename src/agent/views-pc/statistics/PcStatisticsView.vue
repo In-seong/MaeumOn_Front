@@ -77,35 +77,6 @@
       </div>
     </div>
 
-    <!-- 공지 · 교육 -->
-    <div v-if="dashboard" class="mb-5">
-      <div class="bg-white rounded-2xl shadow-[0_1px_8px_rgba(0,0,0,0.06)] p-5">
-        <div class="flex items-center gap-2 mb-4">
-          <h3 class="text-[15px] font-bold text-[#222]">공지 · 교육</h3>
-          <span v-if="dashboard.notices.length > 0" class="min-w-[20px] h-[20px] flex items-center justify-center rounded-full bg-[#FF6B2D] text-white text-[11px] font-bold px-1.5">{{ dashboard.notices.length }}</span>
-        </div>
-        <template v-if="dashboard.notices.length > 0">
-          <div class="grid grid-cols-2 gap-3">
-            <div
-              v-for="notice in dashboard.notices"
-              :key="notice.notice_id"
-              class="p-3 rounded-xl bg-[#FAFAFA] hover:bg-[#F5F5F5] transition-colors"
-            >
-              <div class="flex items-center gap-1.5 mb-1">
-                <span v-if="notice.is_pinned" class="text-[10px] px-1.5 py-px bg-[#FF6B2D] text-white rounded font-medium">고정</span>
-                <span v-if="notice.notice_type" class="text-[10px] px-1.5 py-px bg-[#F0F0F0] text-[#888] rounded">{{ notice.notice_type }}</span>
-                <span class="text-[10px] text-[#CCC] ml-auto">{{ formatDate(notice.created_at) }}</span>
-              </div>
-              <p class="text-[13px] font-medium text-[#333] truncate">{{ notice.title }}</p>
-            </div>
-          </div>
-        </template>
-        <div v-else class="py-4 text-center">
-          <p class="text-[13px] text-[#AAAAAA]">등록된 공지가 없습니다</p>
-        </div>
-      </div>
-    </div>
-
     <!-- 하단: 일정(3col) + DB배분(5col) + 알림(4col) -->
     <div class="grid grid-cols-12 gap-5">
       <!-- 오늘의 일정 -->
@@ -207,6 +178,35 @@
         </div>
         <div v-else class="bg-white rounded-2xl shadow-[0_1px_8px_rgba(0,0,0,0.06)] p-5 h-full text-center flex items-center justify-center">
           <p class="text-[13px] text-[#BBB]">고객 알림이 없습니다</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 공지 · 교육 -->
+    <div v-if="dashboard" class="mt-5">
+      <div class="bg-white rounded-2xl shadow-[0_1px_8px_rgba(0,0,0,0.06)] p-5">
+        <div class="flex items-center gap-2 mb-4">
+          <h3 class="text-[15px] font-bold text-[#222]">공지 · 교육</h3>
+          <span v-if="dashboard.notices.length > 0" class="min-w-[20px] h-[20px] flex items-center justify-center rounded-full bg-[#FF6B2D] text-white text-[11px] font-bold px-1.5">{{ dashboard.notices.length }}</span>
+        </div>
+        <template v-if="dashboard.notices.length > 0">
+          <div class="grid grid-cols-2 gap-3">
+            <div
+              v-for="notice in dashboard.notices"
+              :key="notice.notice_id"
+              class="p-3 rounded-xl bg-[#FAFAFA] hover:bg-[#F5F5F5] transition-colors"
+            >
+              <div class="flex items-center gap-1.5 mb-1">
+                <span v-if="notice.is_pinned" class="text-[10px] px-1.5 py-px bg-[#FF6B2D] text-white rounded font-medium">고정</span>
+                <span v-if="notice.notice_type" class="text-[10px] px-1.5 py-px bg-[#F0F0F0] text-[#888] rounded">{{ notice.notice_type }}</span>
+                <span class="text-[10px] text-[#CCC] ml-auto">{{ formatDate(notice.created_at) }}</span>
+              </div>
+              <p class="text-[13px] font-medium text-[#333] truncate">{{ notice.title }}</p>
+            </div>
+          </div>
+        </template>
+        <div v-else class="py-4 text-center">
+          <p class="text-[13px] text-[#AAAAAA]">등록된 공지가 없습니다</p>
         </div>
       </div>
     </div>

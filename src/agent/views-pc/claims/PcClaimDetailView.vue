@@ -150,15 +150,14 @@
                   <p class="text-[13px] text-[#333] truncate">{{ doc.document_file_name }}</p>
                   <p v-if="doc.document_file_size" class="text-[11px] text-[#999]">{{ formatFileSize(doc.document_file_size) }}</p>
                 </div>
-                <a
+                <button
                   v-if="doc.document_url"
-                  :href="doc.document_url"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  type="button"
                   class="text-[12px] text-[#FF6B2D] font-semibold flex-shrink-0 hover:underline"
+                  @click="openDocViewer(doc)"
                 >
                   보기
-                </a>
+                </button>
                 <a
                   v-if="doc.document_url"
                   :href="doc.document_url"
@@ -482,7 +481,7 @@
       <!-- 상단 바 -->
       <div class="flex items-center justify-between px-6 py-3 bg-black/50">
         <span class="text-white text-[14px] font-medium">
-          {{ claimImageUrls && claimImageUrls.length > 1 ? `${viewerIndex + 1} / ${claimImageUrls.length}` : '청구서 미리보기' }}
+          {{ viewerIndex < 0 ? '첨부파일 보기' : (claimImageUrls && claimImageUrls.length > 1 ? `${viewerIndex + 1} / ${claimImageUrls.length}` : '청구서 미리보기') }}
         </span>
         <button @click="viewerOpen = false" class="px-4 py-1.5 bg-white/20 rounded-full text-white text-[13px] font-medium hover:bg-white/30 transition-colors">
           닫기
@@ -500,11 +499,11 @@
           :style="{ transform: `scale(${viewerScale}) rotate(${viewerRotation}deg)`, transformOrigin: 'center center' }"
         />
         <!-- 좌우 화살표 -->
-        <button v-if="viewerIndex > 0" @click="viewerGo(-1)"
+        <button v-if="viewerIndex >= 0 && viewerIndex > 0" @click="viewerGo(-1)"
           class="fixed left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 text-white text-[20px] flex items-center justify-center hover:bg-black/60 transition-colors z-10">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M15 19l-7-7 7-7" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <button v-if="claimImageUrls && viewerIndex < claimImageUrls.length - 1" @click="viewerGo(1)"
+        <button v-if="viewerIndex >= 0 && claimImageUrls && viewerIndex < claimImageUrls.length - 1" @click="viewerGo(1)"
           class="fixed right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 text-white text-[20px] flex items-center justify-center hover:bg-black/60 transition-colors z-10">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
@@ -560,6 +559,20 @@ const viewerRotation = ref(0)
 const viewerIndex = ref(0)
 
 const VIEWER_DEFAULT_SCALE = 0.25
+
+function openDocViewer(doc: { document_url?: string; document_file_name?: string }) {
+  if (!doc.document_url) return
+  const name = (doc.document_file_name ?? '').toLowerCase()
+  if (name.endsWith('.pdf')) {
+    window.open(doc.document_url, '_blank')
+    return
+  }
+  viewerImageUrl.value = doc.document_url
+  viewerScale.value = 1
+  viewerRotation.value = 0
+  viewerIndex.value = -1
+  viewerOpen.value = true
+}
 
 function openImageViewer(url: string) {
   const idx = claimImageUrls.value?.findIndex(img => img.url === url) ?? 0

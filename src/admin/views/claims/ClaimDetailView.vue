@@ -67,14 +67,15 @@
         <div class="bg-white rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] p-6">
           <h2 class="text-[16px] font-bold text-[#333] mb-4">첨부파일</h2>
           <div v-if="documents.length > 0" class="flex flex-col gap-2">
-            <a v-for="doc in documents" :key="doc.claim_document_id" :href="doc.document_url" target="_blank" class="flex items-center gap-3 p-3 bg-[#F8F8F8] rounded-[10px] hover:bg-[#FFF3ED] transition-colors">
+            <div v-for="doc in documents" :key="doc.claim_document_id" class="flex items-center gap-3 p-3 bg-[#F8F8F8] rounded-[10px] hover:bg-[#FFF3ED] transition-colors">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
               <div class="flex-1 min-w-0">
                 <p class="text-[13px] text-[#333] truncate">{{ doc.document_file_name }}</p>
                 <p v-if="doc.document_file_size" class="text-[11px] text-[#999]">{{ formatFileSize(doc.document_file_size) }}</p>
               </div>
-              <span class="text-[12px] text-[#FF7B22] font-medium flex-shrink-0">보기</span>
-            </a>
+              <button type="button" class="text-[12px] text-[#FF7B22] font-medium flex-shrink-0 hover:underline" @click="openDocViewer(doc)">보기</button>
+              <a v-if="doc.document_url" :href="doc.document_url" target="_blank" rel="noopener noreferrer" class="text-[12px] text-[#4A90D9] font-medium flex-shrink-0 hover:underline" download>저장</a>
+            </div>
           </div>
           <p v-else class="text-[13px] text-[#999] text-center py-4">첨부파일이 없습니다.</p>
           <div v-if="claim.generated_pdf_url" class="mt-4 pt-4 border-t border-[#F0F0F0]">
@@ -133,6 +134,31 @@
     <div v-else class="text-center py-20">
       <p class="text-[15px] text-[#999]">청구 정보를 찾을 수 없습니다.</p>
     </div>
+
+    <!-- 첨부파일 이미지 뷰어 모달 -->
+    <div v-if="docViewerOpen" class="fixed inset-0 z-[60] bg-black/90 flex flex-col">
+      <div class="flex items-center justify-between px-6 py-3 bg-black/50">
+        <span class="text-white text-[14px] font-medium">첨부파일 보기</span>
+        <button @click="docViewerOpen = false" class="px-4 py-1.5 bg-white/20 rounded-full text-white text-[13px] font-medium hover:bg-white/30 transition-colors">닫기</button>
+      </div>
+      <div class="flex-1 relative overflow-auto flex items-start justify-center" @wheel="onDocViewerWheel">
+        <img
+          :src="docViewerUrl"
+          alt="첨부파일"
+          class="max-w-none"
+          :style="{ transform: `scale(${docViewerScale}) rotate(${docViewerRotation}deg)`, transformOrigin: 'center center' }"
+        />
+      </div>
+      <div class="flex items-center justify-center gap-3 py-3 bg-black/50">
+        <button @click="docViewerScale = Math.max(0.25, docViewerScale - 0.25)" class="w-9 h-9 rounded-full bg-white/20 text-white text-[18px] flex items-center justify-center hover:bg-white/30 transition-colors">&minus;</button>
+        <span class="text-white text-[13px] min-w-[50px] text-center">{{ Math.round(docViewerScale * 100) }}%</span>
+        <button @click="docViewerScale = Math.min(3, docViewerScale + 0.25)" class="w-9 h-9 rounded-full bg-white/20 text-white text-[18px] flex items-center justify-center hover:bg-white/30 transition-colors">+</button>
+        <div class="w-px h-5 bg-white/30"></div>
+        <button @click="docViewerRotation = (docViewerRotation + 90) % 360" class="w-9 h-9 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 transition-colors" title="90도 회전">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M1 4v6h6M23 20v-6h-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -159,6 +185,31 @@ const amountInput = ref('')
 const statusOptions = CLAIM_STATUS_OPTIONS
 const documents = computed(() => claim.value?.documents ?? [])
 const imageUrls = computed(() => claim.value?.generated_image_urls ?? [])
+
+const docViewerOpen = ref(false)
+const docViewerUrl = ref('')
+const docViewerScale = ref(1)
+const docViewerRotation = ref(0)
+
+function openDocViewer(doc: { document_url?: string; document_file_name?: string }) {
+  if (!doc.document_url) return
+  const name = (doc.document_file_name ?? '').toLowerCase()
+  if (name.endsWith('.pdf')) {
+    window.open(doc.document_url, '_blank')
+    return
+  }
+  docViewerUrl.value = doc.document_url
+  docViewerScale.value = 1
+  docViewerRotation.value = 0
+  docViewerOpen.value = true
+}
+
+function onDocViewerWheel(e: WheelEvent) {
+  if (!e.ctrlKey && !e.metaKey) return
+  e.preventDefault()
+  const delta = e.deltaY > 0 ? -0.1 : 0.1
+  docViewerScale.value = Math.min(3, Math.max(0.25, docViewerScale.value + delta))
+}
 
 onMounted(async () => {
   loading.value = true
