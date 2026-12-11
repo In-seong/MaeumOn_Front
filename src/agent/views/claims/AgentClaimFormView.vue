@@ -417,7 +417,7 @@
                 @change="handleFileSelect"
                 class="hidden"
               />
-              <p class="text-[11px] text-[#B0B0B0] mt-1">JPG, PNG, PDF / 최대 20장, 파일당 20MB / 이미지 자동 압축</p>
+              <p class="text-[11px] text-[#B0B0B0] mt-1">JPG, PNG, PDF / 파일당 50MB / 이미지 자동 압축</p>
             </CardSection>
 
             <!-- 에러 메시지 -->
