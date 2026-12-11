@@ -28,6 +28,7 @@ interface NavItem {
 
 interface NavGroup {
   title: string
+  icon?: string
   collapsible: boolean
   superOnly?: boolean
   partnerVisible?: boolean
@@ -39,11 +40,12 @@ const navGroups: NavGroup[] = [
     title: '',
     collapsible: false,
     items: [
-      { label: '대시보드', icon: 'dashboard', to: '/', match: ['/'] },
+      { label: '대시보드', icon: 'home', to: '/', match: ['/'] },
     ],
   },
   {
     title: '고객/설계사',
+    icon: 'people',
     collapsible: true,
     items: [
       { label: '고객 관리', icon: 'people', to: '/customers', match: ['/customers'] },
@@ -54,6 +56,7 @@ const navGroups: NavGroup[] = [
   },
   {
     title: '설계사 앱',
+    icon: 'phone_iphone',
     collapsible: true,
     partnerVisible: true,
     items: [
@@ -66,6 +69,7 @@ const navGroups: NavGroup[] = [
   },
   {
     title: '사용자 앱',
+    icon: 'person',
     collapsible: true,
     items: [
       { label: '병원 관리', icon: 'local_hospital', to: '/hospitals', match: ['/hospitals'], superOnly: true },
@@ -77,6 +81,7 @@ const navGroups: NavGroup[] = [
   },
   {
     title: '영업',
+    icon: 'work',
     collapsible: true,
     items: [
       { label: '숨은 보험금', icon: 'search', to: '/unclaimed', match: ['/unclaimed'] },
@@ -88,6 +93,7 @@ const navGroups: NavGroup[] = [
   },
   {
     title: '협력업체',
+    icon: 'handshake',
     collapsible: true,
     partnerVisible: true,
     items: [
@@ -98,6 +104,7 @@ const navGroups: NavGroup[] = [
   },
   {
     title: '운영',
+    icon: 'check_circle',
     collapsible: true,
     items: [
       { label: '공지사항', icon: 'campaign', to: '/notices', match: ['/notices'], superOnly: true },
@@ -110,6 +117,7 @@ const navGroups: NavGroup[] = [
   },
   {
     title: '시스템 관리',
+    icon: 'settings',
     collapsible: true,
     superOnly: true,
     items: [
@@ -229,12 +237,21 @@ function toggleGroup(gi: number) {
             class="w-full flex items-center justify-between px-3 py-2 rounded-[8px] hover:bg-[#F8F8F8] transition-colors"
             @click="toggleGroup(gi)"
           >
-            <span
-              :class="[
-                'text-[11px] font-semibold uppercase tracking-wider',
-                groupHasActive(group) ? 'text-[#FF7B22]' : 'text-[#AAAAAA]',
-              ]"
-            >{{ group.title }}</span>
+            <div class="flex items-center gap-2">
+              <span
+                v-if="group.icon"
+                :class="[
+                  'material-symbols-outlined text-[18px]',
+                  groupHasActive(group) ? 'text-[#FF7B22]' : 'text-[#AAAAAA]',
+                ]"
+              >{{ group.icon }}</span>
+              <span
+                :class="[
+                  'text-[13px] font-medium',
+                  groupHasActive(group) ? 'text-[#FF7B22]' : 'text-[#555]',
+                ]"
+              >{{ group.title }}</span>
+            </div>
             <span
               :class="[
                 'material-symbols-outlined text-[16px] transition-transform duration-200',

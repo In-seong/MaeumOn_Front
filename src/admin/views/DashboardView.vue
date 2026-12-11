@@ -55,14 +55,6 @@ async function loadDashboard() {
 }
 
 function formatAmount(amount: number): string {
-  if (amount >= 100000000) {
-    const eok = Math.floor(amount / 100000000)
-    const man = Math.floor((amount % 100000000) / 10000)
-    return man > 0 ? `${eok}억 ${man.toLocaleString()}만` : `${eok}억`
-  }
-  if (amount >= 10000) {
-    return `${Math.floor(amount / 10000).toLocaleString()}만`
-  }
   return amount.toLocaleString()
 }
 
@@ -97,9 +89,9 @@ const actionItems = computed(() => {
 })
 
 const activityLabelStyle: Record<string, { bg: string; text: string }> = {
-  paid: { bg: '#FFF3ED', text: '#FF7B22' },
-  claim: { bg: '#E8F5E9', text: '#388E3C' },
-  distribution: { bg: '#E3F2FD', text: '#1976D2' },
+  paid: { bg: '#E8F5E9', text: '#388E3C' },
+  claim: { bg: '#FFF3ED', text: '#FF7B22' },
+  distribution: { bg: '#F3F3F3', text: '#555' },
   contract: { bg: '#F3F3F3', text: '#555' },
 }
 
@@ -214,9 +206,12 @@ onMounted(async () => {
                 <span class="material-symbols-outlined text-[16px] text-[#999]">person</span>
                 <p class="text-[12px] text-[#999]">등록 고객</p>
               </div>
-              <p class="text-[22px] font-bold text-[#333]">
-                {{ dashboard.kpi.total_customers.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">명</span>
-              </p>
+              <div class="flex items-baseline gap-2">
+                <p class="text-[22px] font-bold text-[#333]">
+                  {{ dashboard.kpi.total_customers.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">명</span>
+                </p>
+                <span v-if="dashboard.kpi.new_customers > 0" class="text-[11px] text-[#FF7B22] font-medium">신규 {{ dashboard.kpi.new_customers }}명 &#9650;</span>
+              </div>
             </div>
 
             <!-- 제휴 병원 -->
