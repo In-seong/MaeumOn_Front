@@ -330,9 +330,9 @@ onMounted(async () => {
       const data = res.data?.data
       if (data) {
         statusCounts.value = {
-          assigned: data.checklist.unregistered_db,
-          distributed: data.checklist.unconfirmed_assignments,
-          rejected: data.checklist.incomplete_claims,
+          assigned: data.checklist.resident_db ?? 0,
+          distributed: data.checklist.distribution_db ?? 0,
+          rejected: data.checklist.rejected_count ?? 0,
         }
         dbDistributions.value = data.db_distributions
       }
