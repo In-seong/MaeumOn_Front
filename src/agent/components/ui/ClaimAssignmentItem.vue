@@ -162,6 +162,11 @@
       </div>
     </div>
 
+    <!-- Error message -->
+    <div v-if="errorMessage" class="mt-3 px-3 py-2 bg-[#FFF0F0] border border-[#FFD0D0] rounded-[10px]">
+      <p class="text-[12px] text-[#D32F2F]">{{ errorMessage }}</p>
+    </div>
+
     <!-- Action buttons -->
     <div class="mt-3 flex flex-col gap-2">
       <!-- Register as Customer -->
@@ -240,6 +245,7 @@ const registered = ref(props.assignment.is_registered ?? false)
 const registeredCustomerId = ref(props.assignment.registered_customer_id ?? '')
 const registering = ref(false)
 const claimNavigating = ref(false)
+const errorMessage = ref('')
 
 // Touch swipe
 const touchStartX = ref(0)
@@ -387,6 +393,7 @@ async function buildMemoFormData(): Promise<FormData> {
 
 async function registerCustomer() {
   registering.value = true
+  errorMessage.value = ''
   try {
     const res = await createCustomer({
       name: props.assignment.name,
@@ -401,8 +408,15 @@ async function registerCustomer() {
     registered.value = true
     registeredCustomerId.value = customerId
     emit('customerRegistered', props.assignment.request_id)
-  } catch {
-    // 에러 시 등록 버튼 다시 활성화
+  } catch (err: unknown) {
+    const axiosErr = err as { response?: { status?: number; data?: { message?: string; existing_customer_id?: string } } }
+    if (axiosErr.response?.status === 422 && axiosErr.response.data?.existing_customer_id) {
+      registered.value = true
+      registeredCustomerId.value = axiosErr.response.data.existing_customer_id
+      errorMessage.value = ''
+    } else {
+      errorMessage.value = axiosErr.response?.data?.message ?? '고객 등록에 실패했습니다.'
+    }
   } finally {
     registering.value = false
   }
@@ -411,6 +425,7 @@ async function registerCustomer() {
 async function goToClaim() {
   if (claimNavigating.value) return
   claimNavigating.value = true
+  errorMessage.value = ''
   try {
     let customerId = registeredCustomerId.value
     if (!customerId) {
@@ -429,8 +444,17 @@ async function goToClaim() {
       emit('customerRegistered', props.assignment.request_id)
     }
     router.push({ name: 'agent-claim-select', query: { customerId, requestId: String(props.assignment.request_id) } })
-  } catch {
-    // 에러 처리
+  } catch (err: unknown) {
+    const axiosErr = err as { response?: { status?: number; data?: { message?: string; existing_customer_id?: string } } }
+    if (axiosErr.response?.status === 422 && axiosErr.response.data?.existing_customer_id) {
+      const existingId = axiosErr.response.data.existing_customer_id
+      registered.value = true
+      registeredCustomerId.value = existingId
+      errorMessage.value = ''
+      router.push({ name: 'agent-claim-select', query: { customerId: existingId, requestId: String(props.assignment.request_id) } })
+    } else {
+      errorMessage.value = axiosErr.response?.data?.message ?? '처리에 실패했습니다.'
+    }
   } finally {
     claimNavigating.value = false
   }
