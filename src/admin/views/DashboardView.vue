@@ -110,6 +110,10 @@ const activityRouteMap: Record<string, string> = {
   contract: '/customers',
 }
 
+function padCount(n: number): string {
+  return String(n).padStart(2, '0')
+}
+
 watch(() => branchStore.selectedBranchId, () => loadDashboard())
 
 onMounted(async () => {
@@ -123,7 +127,7 @@ onMounted(async () => {
     <!-- 헤더 -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
       <div>
-        <h2 class="text-[20px] lg:text-[22px] font-bold text-[#333]">한눈에 보기</h2>
+        <h2 class="text-[20px] lg:text-[22px] font-bold text-[#333]">대시보드</h2>
         <p class="text-[13px] text-[#999] mt-0.5">{{ dateLabel }}</p>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
@@ -153,186 +157,146 @@ onMounted(async () => {
     </div>
 
     <template v-else-if="dashboard">
-      <!-- KPI 카드 — 1열: 3개 큰 카드 -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-        <!-- 신규 계약 · DB 전환률 (강조) -->
-        <div class="bg-[#3D3024] text-white p-5 rounded-[16px] cursor-pointer hover:opacity-90 transition" @click="router.push('/performance')">
-          <p class="text-[13px] text-[#CCBFB0] mb-1">신규 계약 · DB 전환률</p>
-          <p class="text-[28px] font-bold leading-tight">
-            {{ formatAmount(dashboard.kpi.contract_amount) }}<span class="text-[16px] font-normal">원</span>
-          </p>
-          <div class="mt-3 h-[6px] bg-[#5A4D3F] rounded-full overflow-hidden">
-            <div
-              class="h-full bg-[#E8A838] rounded-full transition-all"
-              :style="{ width: Math.min(dashboard.kpi.conversion_rate, 100) + '%' }"
-            ></div>
-          </div>
-          <div class="flex justify-between mt-2 text-[12px] text-[#CCBFB0]">
-            <span>DB {{ dashboard.kpi.db_count }}건 중 계약 {{ dashboard.kpi.contract_count }}건</span>
-            <span class="text-[#E8A838] font-bold">체결률 {{ dashboard.kpi.conversion_rate }}%</span>
-          </div>
-        </div>
-
-        <!-- 신규 DB 유입 -->
-        <div class="bg-white p-5 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/assignments')">
-          <p class="text-[13px] text-[#999] mb-1">신규 DB 유입</p>
-          <p class="text-[28px] font-bold text-[#333] leading-tight">
-            {{ dashboard.kpi.new_db_count.toLocaleString() }}<span class="text-[14px] font-normal text-[#999]">건</span>
-          </p>
-          <p class="text-[12px] text-[#999] mt-2">배분완료 {{ dashboard.kpi.assign_complete_rate }}%</p>
-        </div>
-
-        <!-- 활동 FC -->
-        <div class="bg-white p-5 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/agents')">
-          <p class="text-[13px] text-[#999] mb-1">활동 FC</p>
-          <p class="text-[28px] font-bold text-[#333] leading-tight">
-            {{ dashboard.kpi.active_agents.toLocaleString() }}<span class="text-[14px] font-normal text-[#999]">명</span>
-          </p>
-          <p v-if="dashboard.kpi.new_agents > 0" class="text-[12px] text-[#FF7B22] mt-2 font-medium">
-            &#9650; 신규 {{ dashboard.kpi.new_agents }}명
-          </p>
-        </div>
-      </div>
-
-      <!-- KPI 카드 — 2열: 4개 작은 카드 -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <!-- 등록 고객 -->
-        <div class="bg-white p-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/customers')">
-          <p class="text-[12px] text-[#999] mb-1">등록 고객</p>
-          <p class="text-[22px] font-bold text-[#333]">
-            {{ dashboard.kpi.total_customers.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">명</span>
-          </p>
-        </div>
-
-        <!-- 제휴 병원 -->
-        <div class="bg-white p-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/hospitals')">
-          <p class="text-[12px] text-[#999] mb-1">제휴 병원</p>
-          <p class="text-[22px] font-bold text-[#333]">
-            {{ dashboard.kpi.hospitals.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">개</span>
-          </p>
-          <p v-if="dashboard.kpi.new_hospitals > 0" class="text-[11px] text-[#FF7B22] mt-1 font-medium">
-            &#9650; 신규 {{ dashboard.kpi.new_hospitals }}개
-          </p>
-        </div>
-
-        <!-- API 사용 -->
-        <div class="bg-white p-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/codef-logs')">
-          <p class="text-[12px] text-[#999] mb-1">API 사용</p>
-          <p class="text-[22px] font-bold text-[#333]">
-            {{ dashboard.kpi.api_usage.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">건</span>
-          </p>
-        </div>
-
-        <!-- 청구 접수 -->
-        <div class="bg-white p-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/claims')">
-          <p class="text-[12px] text-[#999] mb-1">청구 접수</p>
-          <p class="text-[22px] font-bold text-[#333]">
-            {{ dashboard.kpi.claim_count.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">건</span>
-          </p>
-        </div>
-      </div>
-
-      <!-- 지금 처리할 일 -->
-      <div class="bg-white p-5 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] mb-6">
-        <h3 class="text-[16px] font-bold text-[#333] mb-4">지금 처리할 일</h3>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div
-            v-for="item in actionItems"
-            :key="item.key"
-            class="flex items-center gap-3 p-3 rounded-[12px] hover:bg-[#FAFAFA] cursor-pointer transition"
-            @click="router.push(item.to)"
-          >
-            <div
-              class="w-[40px] h-[40px] rounded-full flex items-center justify-center text-white text-[15px] font-bold flex-shrink-0"
-              :style="{ backgroundColor: item.color }"
-            >
-              {{ item.count }}
-            </div>
-            <div class="min-w-0">
-              <p class="text-[14px] font-semibold text-[#333] truncate">{{ item.label }}</p>
-              <p class="text-[12px] text-[#999] truncate">{{ item.sub }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 설계사 성과 -->
-      <div class="bg-white p-5 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] mb-6">
-        <div class="flex items-center justify-between mb-4">
-          <div class="flex items-center gap-2">
-            <h3 class="text-[16px] font-bold text-[#333]">설계사 성과</h3>
-            <span class="text-[12px] text-[#999]">이번 달</span>
-          </div>
-          <span
-            class="text-[13px] text-[#FF7B22] font-medium cursor-pointer hover:underline"
-            @click="showAllAgents = !showAllAgents"
-          >
-            {{ showAllAgents ? '5명만 보기 ←' : `전체 ${dashboard.agent_ranking.total_agents}명 →` }}
-          </span>
-        </div>
-
-        <!-- 범례 -->
-        <div class="flex items-center gap-1 mb-3 text-[12px] text-[#999]">
-          <span class="ml-[80px]">설계사</span>
-          <span class="ml-1 inline-block w-[10px] h-[10px] rounded-sm bg-[#E86A33]"></span>
-          <span>계약</span>
-          <span class="ml-1 inline-block w-[10px] h-[10px] rounded-sm bg-[#E8A838]"></span>
-          <span>DB</span>
-          <span class="flex-1"></span>
-          <span class="w-[70px] text-right">계약/DB</span>
-          <span class="w-[55px] text-right">체결률</span>
-          <span class="w-[55px] text-right">API 사용</span>
-          <span class="w-[55px] text-right">청구처리</span>
-        </div>
-
-        <!-- 설계사 랭킹 -->
-        <div v-if="dashboard.agent_ranking.top.length > 0" class="space-y-2 max-h-[400px] overflow-y-auto">
-          <div
-            v-for="(agent, idx) in displayedAgents"
-            :key="agent.agent_id"
-            class="flex items-center gap-1 text-[13px] cursor-pointer hover:bg-[#FAFAFA] rounded-[8px] px-1 -mx-1 transition"
-            @click="router.push(`/agents/${agent.agent_id}`)"
-          >
-            <span class="w-[80px] flex-shrink-0 font-medium text-[#333] truncate">
-              <span class="text-[#999] mr-1">{{ idx + 1 }}</span>
-              {{ agent.name }}
-            </span>
-            <div class="flex-1 h-[20px] flex items-center gap-0 min-w-0">
+      <!-- 2컬럼 레이아웃: 좌측 메인 + 우측 사이드 -->
+      <div class="flex flex-col lg:flex-row gap-5">
+        <!-- ===== 좌측 메인 컬럼 ===== -->
+        <div class="flex-1 min-w-0">
+          <!-- KPI 메인 카드: 신규 계약 · DB 전환률 -->
+          <div class="bg-[#3D3024] text-white p-5 rounded-[16px] cursor-pointer hover:opacity-90 transition mb-4" @click="router.push('/performance')">
+            <p class="text-[13px] text-[#CCBFB0] mb-1">신규 계약 · DB 전환률</p>
+            <p class="text-[28px] font-bold leading-tight">
+              {{ formatAmount(dashboard.kpi.contract_amount) }}<span class="text-[16px] font-normal">원</span>
+            </p>
+            <div class="mt-3 h-[6px] bg-[#5A4D3F] rounded-full overflow-hidden">
               <div
-                class="h-full bg-[#E86A33] rounded-l-[4px]"
-                :style="{ width: getBarWidth(agent.contract_count, maxRankingScore) }"
-              ></div>
-              <div
-                class="h-full bg-[#E8A838] rounded-r-[4px]"
-                :style="{ width: getBarWidth(agent.db_count, maxRankingScore) }"
+                class="h-full rounded-full transition-all"
+                style="background: linear-gradient(90deg, #E8A838, #C47A20)"
+                :style="{ width: Math.min(dashboard.kpi.conversion_rate, 100) + '%' }"
               ></div>
             </div>
-            <span class="w-[70px] text-right text-[#333] flex-shrink-0">
-              <b>{{ agent.contract_count }}</b> / {{ agent.db_count }}건
-            </span>
-            <span class="w-[55px] text-right font-bold flex-shrink-0"
-              :class="agent.conversion_rate >= 50 ? 'text-[#333]' : 'text-[#E86A33]'"
-            >
-              {{ agent.conversion_rate }}%
-            </span>
-            <span class="w-[55px] text-right text-[#333] flex-shrink-0">{{ agent.api_count }}</span>
-            <span class="w-[55px] text-right text-[#333] flex-shrink-0">{{ agent.claim_count }}</span>
+            <div class="flex justify-between mt-2 text-[12px] text-[#CCBFB0]">
+              <span>DB {{ dashboard.kpi.db_count }}건 중 계약 {{ dashboard.kpi.contract_count }}건</span>
+              <span class="text-[#E8A838] font-bold">체결률 {{ dashboard.kpi.conversion_rate }}%</span>
+            </div>
           </div>
-        </div>
-        <p v-else class="text-[13px] text-[#999] py-3">이번 달 활동 데이터가 없습니다.</p>
 
-        <!-- 관리 필요 -->
-        <template v-if="dashboard.agent_ranking.needs_care.length > 0">
-          <div class="mt-4 pt-3 border-t border-[#F0F0F0]">
-            <p class="text-[13px] text-[#E86A33] font-bold mb-2">관리 필요</p>
-            <div class="space-y-2">
+          <!-- KPI 카드 6개: 2행 x 3열 -->
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-5">
+            <!-- 신규 DB 유입 -->
+            <div class="bg-white p-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/assignments')">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="material-symbols-outlined text-[16px] text-[#999]">database</span>
+                <p class="text-[12px] text-[#999]">신규 DB 유입</p>
+              </div>
+              <p class="text-[22px] font-bold text-[#333]">
+                {{ dashboard.kpi.new_db_count.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">건</span>
+              </p>
+              <p class="text-[11px] text-[#999] mt-1">배분완료 {{ dashboard.kpi.assign_complete_rate }}%</p>
+            </div>
+
+            <!-- 활동 FC -->
+            <div class="bg-white p-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/agents')">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="material-symbols-outlined text-[16px] text-[#999]">groups</span>
+                <p class="text-[12px] text-[#999]">활동 FC</p>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <p class="text-[22px] font-bold text-[#333]">
+                  {{ dashboard.kpi.active_agents.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">명</span>
+                </p>
+                <span v-if="dashboard.kpi.new_agents > 0" class="text-[11px] text-[#FF7B22] font-medium">신규 {{ dashboard.kpi.new_agents }}명 &#9650;</span>
+              </div>
+            </div>
+
+            <!-- 등록 고객 -->
+            <div class="bg-white p-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/customers')">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="material-symbols-outlined text-[16px] text-[#999]">person</span>
+                <p class="text-[12px] text-[#999]">등록 고객</p>
+              </div>
+              <p class="text-[22px] font-bold text-[#333]">
+                {{ dashboard.kpi.total_customers.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">명</span>
+              </p>
+            </div>
+
+            <!-- 제휴 병원 -->
+            <div class="bg-white p-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/hospitals')">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="material-symbols-outlined text-[16px] text-[#999]">local_hospital</span>
+                <p class="text-[12px] text-[#999]">제휴 병원</p>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <p class="text-[22px] font-bold text-[#333]">
+                  {{ dashboard.kpi.hospitals.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">개</span>
+                </p>
+                <span v-if="dashboard.kpi.new_hospitals > 0" class="text-[11px] text-[#FF7B22] font-medium">신규 {{ dashboard.kpi.new_hospitals }}개 &#9650;</span>
+              </div>
+            </div>
+
+            <!-- API 사용 -->
+            <div class="bg-white p-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/codef-logs')">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="material-symbols-outlined text-[16px] text-[#999]">api</span>
+                <p class="text-[12px] text-[#999]">API 사용</p>
+              </div>
+              <p class="text-[22px] font-bold text-[#333]">
+                {{ dashboard.kpi.api_usage.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">건</span>
+              </p>
+            </div>
+
+            <!-- 청구 접수 -->
+            <div class="bg-white p-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/claims')">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="material-symbols-outlined text-[16px] text-[#999]">receipt_long</span>
+                <p class="text-[12px] text-[#999]">청구 접수</p>
+              </div>
+              <p class="text-[22px] font-bold text-[#333]">
+                {{ dashboard.kpi.claim_count.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">건</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- 설계사 성과 -->
+          <div class="bg-white p-5 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)]">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <h3 class="text-[16px] font-bold text-[#333]">{{ endDate.slice(5, 7).replace(/^0/, '') }}월 설계사 성과</h3>
+                <span class="text-[12px] text-[#FF7B22] font-medium">전체 {{ dashboard.agent_ranking.total_agents }}명</span>
+              </div>
+              <span
+                class="text-[13px] text-[#FF7B22] font-medium cursor-pointer hover:underline"
+                @click="showAllAgents = !showAllAgents"
+              >
+                {{ showAllAgents ? '접기' : '더보기' }}
+              </span>
+            </div>
+
+            <!-- 범례 -->
+            <div class="flex items-center gap-1 mb-3 text-[12px] text-[#999]">
+              <span class="ml-[80px]">설계사</span>
+              <span class="ml-1 inline-block w-[10px] h-[10px] rounded-sm bg-[#E86A33]"></span>
+              <span>계약</span>
+              <span class="ml-1 inline-block w-[10px] h-[10px] rounded-sm bg-[#E8A838]"></span>
+              <span>DB</span>
+              <span class="flex-1"></span>
+              <span class="w-[70px] text-right">계약/DB</span>
+              <span class="w-[55px] text-right">체결률</span>
+              <span class="w-[55px] text-right">API 사용</span>
+              <span class="w-[55px] text-right">청구처리</span>
+            </div>
+
+            <!-- 설계사 랭킹 -->
+            <div v-if="dashboard.agent_ranking.top.length > 0" class="space-y-2 max-h-[400px] overflow-y-auto">
               <div
-                v-for="agent in dashboard.agent_ranking.needs_care"
+                v-for="(agent, idx) in displayedAgents"
                 :key="agent.agent_id"
                 class="flex items-center gap-1 text-[13px] cursor-pointer hover:bg-[#FAFAFA] rounded-[8px] px-1 -mx-1 transition"
                 @click="router.push(`/agents/${agent.agent_id}`)"
               >
-                <span class="w-[80px] flex-shrink-0 text-[#333] truncate">{{ agent.name }}</span>
+                <span class="w-[80px] flex-shrink-0 font-medium text-[#333] truncate">
+                  <span class="text-[#999] mr-1">{{ idx + 1 }}</span>
+                  {{ agent.name }}
+                </span>
                 <div class="flex-1 h-[20px] flex items-center gap-0 min-w-0">
                   <div
                     class="h-full bg-[#E86A33] rounded-l-[4px]"
@@ -346,41 +310,112 @@ onMounted(async () => {
                 <span class="w-[70px] text-right text-[#333] flex-shrink-0">
                   <b>{{ agent.contract_count }}</b> / {{ agent.db_count }}건
                 </span>
-                <span class="w-[55px] text-right text-[#E86A33] font-bold flex-shrink-0">
+                <span class="w-[55px] text-right font-bold flex-shrink-0"
+                  :class="agent.conversion_rate >= 50 ? 'text-[#333]' : 'text-[#E86A33]'"
+                >
                   {{ agent.conversion_rate }}%
                 </span>
                 <span class="w-[55px] text-right text-[#333] flex-shrink-0">{{ agent.api_count }}</span>
                 <span class="w-[55px] text-right text-[#333] flex-shrink-0">{{ agent.claim_count }}</span>
               </div>
             </div>
-          </div>
-        </template>
-      </div>
+            <p v-else class="text-[13px] text-[#999] py-3">이번 달 활동 데이터가 없습니다.</p>
 
-      <!-- 최근 활동 -->
-      <div class="bg-white p-5 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)]">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-[16px] font-bold text-[#333]">최근 활동</h3>
-        </div>
-        <div v-if="dashboard.recent_activities.length > 0" class="space-y-0">
-          <div
-            v-for="(activity, idx) in dashboard.recent_activities"
-            :key="idx"
-            class="flex items-start gap-3 py-3 border-b border-[#F5F5F5] last:border-0 cursor-pointer hover:bg-[#FAFAFA] rounded-[8px] px-2 -mx-2 transition"
-            @click="router.push(activityRouteMap[activity.type] ?? '/')"
-          >
-            <span class="text-[13px] text-[#999] w-[42px] flex-shrink-0 pt-0.5">{{ activity.time }}</span>
-            <span
-              class="px-2 py-0.5 rounded-[6px] text-[12px] font-medium flex-shrink-0"
-              :style="{
-                backgroundColor: activityLabelStyle[activity.type]?.bg ?? '#F3F3F3',
-                color: activityLabelStyle[activity.type]?.text ?? '#555',
-              }"
-            >{{ activity.label }}</span>
-            <span class="text-[13px] text-[#333]">{{ activity.description }}</span>
+            <!-- 관리 필요 -->
+            <template v-if="dashboard.agent_ranking.needs_care.length > 0">
+              <div class="mt-4 pt-3 border-t border-[#F0F0F0]">
+                <p class="text-[13px] text-[#E86A33] font-bold mb-2">관리 필요</p>
+                <div class="space-y-1">
+                  <div
+                    v-for="agent in dashboard.agent_ranking.needs_care"
+                    :key="agent.agent_id"
+                    class="flex items-center gap-1 text-[13px] cursor-pointer bg-[#FFF5F5] hover:bg-[#FFECEC] rounded-[8px] px-2 py-1.5 transition"
+                    @click="router.push(`/agents/${agent.agent_id}`)"
+                  >
+                    <span class="w-[80px] flex-shrink-0 text-[#333] truncate font-medium">{{ agent.name }}</span>
+                    <div class="flex-1 h-[20px] flex items-center gap-0 min-w-0">
+                      <div
+                        class="h-full bg-[#E86A33] rounded-l-[4px]"
+                        :style="{ width: getBarWidth(agent.contract_count, maxRankingScore) }"
+                      ></div>
+                      <div
+                        class="h-full bg-[#E8A838] rounded-r-[4px]"
+                        :style="{ width: getBarWidth(agent.db_count, maxRankingScore) }"
+                      ></div>
+                    </div>
+                    <span class="w-[70px] text-right text-[#333] flex-shrink-0">
+                      <b>{{ agent.contract_count }}</b> / {{ agent.db_count }}건
+                    </span>
+                    <span class="w-[55px] text-right text-[#E86A33] font-bold flex-shrink-0">
+                      {{ agent.conversion_rate }}%
+                    </span>
+                    <span class="w-[55px] text-right text-[#333] flex-shrink-0">{{ agent.api_count }}</span>
+                    <span class="w-[55px] text-right text-[#333] flex-shrink-0">{{ agent.claim_count }}</span>
+                  </div>
+                </div>
+              </div>
+            </template>
           </div>
         </div>
-        <p v-else class="text-[13px] text-[#999] py-3">최근 활동이 없습니다.</p>
+
+        <!-- ===== 우측 사이드 컬럼 ===== -->
+        <div class="w-full lg:w-[320px] lg:flex-shrink-0 flex flex-col gap-5">
+          <!-- 지금 처리할 일 -->
+          <div class="bg-white p-5 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)]">
+            <h3 class="text-[16px] font-bold text-[#333] mb-4">지금 처리할 일</h3>
+            <div class="divide-y divide-[#F0F0F0]">
+              <div
+                v-for="item in actionItems"
+                :key="item.key"
+                class="flex items-center justify-between py-3 cursor-pointer hover:bg-[#FAFAFA] rounded-[8px] px-2 -mx-2 transition"
+                @click="router.push(item.to)"
+              >
+                <div class="flex items-center gap-3 min-w-0">
+                  <span
+                    class="material-symbols-outlined text-[20px] flex-shrink-0"
+                    :style="{ color: item.color }"
+                  >{{ item.key === 'unassigned_db' ? 'inventory_2' : item.key === 'no_contact_db' ? 'phone_missed' : item.key === 'pending_reservations' ? 'event_available' : item.key === 'unanswered_qna' ? 'chat_bubble' : 'contact_support' }}</span>
+                  <div class="min-w-0">
+                    <p class="text-[14px] font-semibold text-[#333] truncate">{{ item.label }}</p>
+                    <p class="text-[12px] text-[#999] truncate">{{ item.sub }}</p>
+                  </div>
+                </div>
+                <span class="text-[24px] font-bold text-[#FF7B22] flex-shrink-0 ml-3 tabular-nums">{{ padCount(item.count) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 최근 활동 -->
+          <div class="bg-white p-5 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)]">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-[16px] font-bold text-[#333]">최근 활동</h3>
+              <span class="text-[12px] text-[#999] cursor-pointer hover:text-[#555]" @click="router.push('/codef-logs')">전체 로그</span>
+            </div>
+            <div v-if="dashboard.recent_activities.length > 0" class="space-y-0">
+              <div
+                v-for="(activity, idx) in dashboard.recent_activities"
+                :key="idx"
+                class="flex items-start gap-2 py-2.5 border-b border-[#F5F5F5] last:border-0 cursor-pointer hover:bg-[#FAFAFA] rounded-[8px] px-2 -mx-2 transition"
+                @click="router.push(activityRouteMap[activity.type] ?? '/')"
+              >
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 mb-0.5">
+                    <span
+                      class="px-2 py-0.5 rounded-[6px] text-[11px] font-medium flex-shrink-0"
+                      :style="{
+                        backgroundColor: activityLabelStyle[activity.type]?.bg ?? '#F3F3F3',
+                        color: activityLabelStyle[activity.type]?.text ?? '#555',
+                      }"
+                    >{{ activity.label }}</span>
+                    <span class="text-[11px] text-[#999] flex-shrink-0">{{ activity.time }}</span>
+                  </div>
+                  <p class="text-[13px] text-[#333] truncate">{{ activity.description }}</p>
+                </div>
+              </div>
+            </div>
+            <p v-else class="text-[13px] text-[#999] py-3">최근 활동이 없습니다.</p>
+          </div>
+        </div>
       </div>
     </template>
 
