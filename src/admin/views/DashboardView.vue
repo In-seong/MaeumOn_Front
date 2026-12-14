@@ -381,7 +381,13 @@ onMounted(async () => {
                 @click="router.push(item.to)"
               >
                 <div class="flex items-center gap-3 min-w-0">
+                  <span
+                    v-if="item.key === 'pending_inquiries'"
+                    class="material-symbols-outlined text-[20px] flex-shrink-0"
+                    :style="{ color: item.color }"
+                  >contact_support</span>
                   <img
+                    v-else
                     :src="getTaskIcon(item.key)"
                     :alt="item.label"
                     class="w-[20px] h-[20px] flex-shrink-0"
