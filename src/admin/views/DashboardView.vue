@@ -175,19 +175,19 @@ onMounted(async () => {
         <!-- ===== 좌측 메인 컬럼 ===== -->
         <div class="flex-1 min-w-0">
           <!-- KPI 메인 카드: 신규 계약 · DB 전환률 -->
-          <div class="bg-[#3D3024] text-white p-5 rounded-[16px] cursor-pointer hover:opacity-90 transition mb-4" @click="router.push('/performance')">
-            <p class="text-[13px] text-[#CCBFB0] mb-1">신규 계약 · DB 전환률</p>
-            <p class="text-[28px] font-bold leading-tight">
+          <div class="p-5 mb-4 cursor-pointer hover:opacity-90 transition" @click="router.push('/performance')">
+            <p class="text-[13px] text-[#999] mb-1">신규 계약 · DB 전환률</p>
+            <p class="text-[28px] font-bold leading-tight text-[#333]">
               {{ formatAmount(dashboard.kpi.contract_amount) }}<span class="text-[16px] font-normal">원</span>
             </p>
-            <div class="mt-3 h-[6px] bg-[#5A4D3F] rounded-full overflow-hidden">
+            <div class="mt-3 h-[6px] bg-[#E8E8E8] rounded-full overflow-hidden">
               <div
                 class="h-full rounded-full transition-all"
                 style="background: linear-gradient(90deg, #E8A838, #C47A20)"
                 :style="{ width: Math.min(dashboard.kpi.conversion_rate, 100) + '%' }"
               ></div>
             </div>
-            <div class="flex justify-between mt-2 text-[12px] text-[#CCBFB0]">
+            <div class="flex justify-between mt-2 text-[12px] text-[#999]">
               <span>DB {{ dashboard.kpi.db_count }}건 중 계약 {{ dashboard.kpi.contract_count }}건</span>
               <span class="text-[#E8A838] font-bold">체결률 {{ dashboard.kpi.conversion_rate }}%</span>
             </div>
