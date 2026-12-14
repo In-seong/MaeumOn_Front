@@ -196,7 +196,7 @@ onMounted(async () => {
           <!-- KPI 카드 6개: 하나의 카드 안에 2행 x 3열 -->
           <div class="bg-white rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] mb-5 overflow-hidden grid grid-cols-3">
             <!-- 신규 DB 유입 -->
-            <div class="p-4 border-r border-b border-[#F0F0F0] cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/assignments')">
+            <div class="px-4 py-6 border-r border-b border-[#F0F0F0] cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/assignments')">
               <div class="flex items-center gap-1.5 mb-1">
                 <img :src="iconFile" alt="신규 DB 유입" class="w-[16px] h-[16px]" />
                 <p class="text-[12px] text-[#999]">신규 DB 유입</p>
@@ -208,7 +208,7 @@ onMounted(async () => {
             </div>
 
             <!-- 활동 FC -->
-            <div class="p-4 border-r border-b border-[#F0F0F0] cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/agents')">
+            <div class="px-4 py-6 border-r border-b border-[#F0F0F0] cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/agents')">
               <div class="flex items-center gap-1.5 mb-1">
                 <img :src="iconPeople" alt="활동 FC" class="w-[16px] h-[16px]" />
                 <p class="text-[12px] text-[#999]">활동 FC</p>
@@ -222,7 +222,7 @@ onMounted(async () => {
             </div>
 
             <!-- 등록 고객 -->
-            <div class="p-4 border-b border-[#F0F0F0] cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/customers')">
+            <div class="px-4 py-6 border-b border-[#F0F0F0] cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/customers')">
               <div class="flex items-center gap-1.5 mb-1">
                 <img :src="iconPerson" alt="등록 고객" class="w-[16px] h-[16px]" />
                 <p class="text-[12px] text-[#999]">등록 고객</p>
@@ -236,7 +236,7 @@ onMounted(async () => {
             </div>
 
             <!-- 제휴 병원 -->
-            <div class="p-4 border-r border-[#F0F0F0] cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/hospitals')">
+            <div class="px-4 py-6 border-r border-[#F0F0F0] cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/hospitals')">
               <div class="flex items-center gap-1.5 mb-1">
                 <img :src="iconShieldCheck" alt="제휴 병원" class="w-[16px] h-[16px]" />
                 <p class="text-[12px] text-[#999]">제휴 병원</p>
@@ -250,7 +250,7 @@ onMounted(async () => {
             </div>
 
             <!-- API 사용 -->
-            <div class="p-4 border-r border-[#F0F0F0] cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/codef-logs')">
+            <div class="px-4 py-6 border-r border-[#F0F0F0] cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/codef-logs')">
               <div class="flex items-center gap-1.5 mb-1">
                 <img :src="iconChart" alt="API 사용" class="w-[16px] h-[16px]" />
                 <p class="text-[12px] text-[#999]">API 사용</p>
@@ -261,7 +261,7 @@ onMounted(async () => {
             </div>
 
             <!-- 청구 접수 -->
-            <div class="p-4 cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/claims')">
+            <div class="px-4 py-6 cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/claims')">
               <div class="flex items-center gap-1.5 mb-1">
                 <img :src="iconReceipt" alt="청구 접수" class="w-[16px] h-[16px]" />
                 <p class="text-[12px] text-[#999]">청구 접수</p>
