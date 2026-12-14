@@ -377,8 +377,8 @@ onMounted(async () => {
         <!-- ===== 우측 사이드 컬럼 ===== -->
         <div class="w-full lg:w-[320px] lg:flex-shrink-0 flex flex-col gap-5">
           <!-- 지금 처리할 일 -->
-          <div class="bg-white p-5 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)]">
-            <h3 class="text-[16px] font-bold text-[#333] mb-4">지금 처리할 일</h3>
+          <div class="bg-white px-5 py-[18px] rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)]">
+            <h3 class="text-[16px] font-bold text-[#333] mb-3">지금 처리할 일</h3>
             <div class="divide-y divide-[#F0F0F0]">
               <div
                 v-for="item in actionItems"
