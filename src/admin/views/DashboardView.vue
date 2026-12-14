@@ -290,7 +290,7 @@ onMounted(async () => {
             <!-- 범례 -->
             <div class="flex items-center gap-1 mb-3 text-[12px] text-[#999]">
               <span class="ml-[80px]">설계사</span>
-              <span class="ml-1 inline-block w-[10px] h-[10px] rounded-sm bg-[#E86A33]"></span>
+              <span class="ml-1 inline-block w-[10px] h-[10px] rounded-sm bg-[#B9531A]"></span>
               <span>계약</span>
               <span class="ml-1 inline-block w-[10px] h-[10px] rounded-sm bg-[#E8A838]"></span>
               <span>DB</span>
@@ -313,13 +313,13 @@ onMounted(async () => {
                   <span class="text-[#999] mr-1">{{ idx + 1 }}</span>
                   {{ agent.name }}
                 </span>
-                <div class="flex-1 h-[20px] flex items-center gap-0 min-w-0">
+                <div class="flex-1 h-[9px] flex items-center gap-0 min-w-0 bg-[#EFEFEF] rounded-full overflow-hidden">
                   <div
-                    class="h-full bg-[#E86A33] rounded-l-[4px]"
+                    class="h-full bg-[#B9531A] rounded-l-full"
                     :style="{ width: getBarWidth(agent.contract_count, maxRankingScore) }"
                   ></div>
                   <div
-                    class="h-full bg-[#E8A838] rounded-r-[4px]"
+                    class="h-full bg-[#E8A838] rounded-r-full"
                     :style="{ width: getBarWidth(agent.db_count, maxRankingScore) }"
                   ></div>
                 </div>
@@ -327,7 +327,7 @@ onMounted(async () => {
                   <b>{{ agent.contract_count }}</b> / {{ agent.db_count }}건
                 </span>
                 <span class="w-[55px] text-right font-bold flex-shrink-0"
-                  :class="agent.conversion_rate >= 50 ? 'text-[#333]' : 'text-[#E86A33]'"
+                  :class="agent.conversion_rate >= 50 ? 'text-[#333]' : 'text-[#B9531A]'"
                 >
                   {{ agent.conversion_rate }}%
                 </span>
@@ -340,7 +340,7 @@ onMounted(async () => {
             <!-- 관리 필요 -->
             <template v-if="dashboard.agent_ranking.needs_care.length > 0">
               <div class="mt-4 pt-3 border-t border-[#F0F0F0]">
-                <p class="text-[13px] text-[#E86A33] font-bold mb-2">관리 필요</p>
+                <p class="text-[13px] text-[#B9531A] font-bold mb-2">관리 필요</p>
                 <div class="space-y-1">
                   <div
                     v-for="agent in dashboard.agent_ranking.needs_care"
@@ -349,20 +349,20 @@ onMounted(async () => {
                     @click="router.push(`/agents/${agent.agent_id}`)"
                   >
                     <span class="w-[80px] flex-shrink-0 text-[#333] truncate font-medium">{{ agent.name }}</span>
-                    <div class="flex-1 h-[20px] flex items-center gap-0 min-w-0">
+                    <div class="flex-1 h-[9px] flex items-center gap-0 min-w-0 bg-[#EFEFEF] rounded-full overflow-hidden">
                       <div
-                        class="h-full bg-[#E86A33] rounded-l-[4px]"
+                        class="h-full bg-[#B9531A] rounded-l-full"
                         :style="{ width: getBarWidth(agent.contract_count, maxRankingScore) }"
                       ></div>
                       <div
-                        class="h-full bg-[#E8A838] rounded-r-[4px]"
+                        class="h-full bg-[#E8A838] rounded-r-full"
                         :style="{ width: getBarWidth(agent.db_count, maxRankingScore) }"
                       ></div>
                     </div>
                     <span class="w-[70px] text-right text-[#333] flex-shrink-0">
                       <b>{{ agent.contract_count }}</b> / {{ agent.db_count }}건
                     </span>
-                    <span class="w-[55px] text-right text-[#E86A33] font-bold flex-shrink-0">
+                    <span class="w-[55px] text-right text-[#B9531A] font-bold flex-shrink-0">
                       {{ agent.conversion_rate }}%
                     </span>
                     <span class="w-[55px] text-right text-[#333] flex-shrink-0">{{ agent.api_count }}건</span>
