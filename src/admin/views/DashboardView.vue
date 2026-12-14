@@ -2,6 +2,9 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import iconDatabase from '../assets/icons/icon-database.png'
+import iconCall from '../assets/icons/icon-call.png'
+import iconApartment from '../assets/icons/icon-apartment.png'
+import iconTooltip from '../assets/icons/icon-tooltip.png'
 import { useAuthStore } from '../stores/authStore'
 import { useBranchStore } from '../stores/branchStore'
 import { fetchDashboardSummary } from '../services/adminApi'
@@ -105,6 +108,17 @@ const activityRouteMap: Record<string, string> = {
 
 function padCount(n: number): string {
   return String(n).padStart(2, '0')
+}
+
+const taskIconMap: Record<string, string> = {
+  unassigned_db: iconDatabase,
+  no_contact_db: iconCall,
+  pending_reservations: iconApartment,
+  unanswered_qna: iconTooltip,
+}
+
+function getTaskIcon(key: string): string {
+  return taskIconMap[key] ?? iconDatabase
 }
 
 watch(() => branchStore.selectedBranchId, () => loadDashboard())
@@ -368,16 +382,10 @@ onMounted(async () => {
               >
                 <div class="flex items-center gap-3 min-w-0">
                   <img
-                    v-if="item.key === 'unassigned_db'"
-                    :src="iconDatabase"
-                    alt="미배분 DB"
+                    :src="getTaskIcon(item.key)"
+                    :alt="item.label"
                     class="w-[20px] h-[20px] flex-shrink-0"
                   />
-                  <span
-                    v-else
-                    class="material-symbols-outlined text-[20px] flex-shrink-0"
-                    :style="{ color: item.color }"
-                  >{{ item.key === 'no_contact_db' ? 'call' : item.key === 'pending_reservations' ? 'local_hospital' : item.key === 'unanswered_qna' ? 'chat' : 'contact_support' }}</span>
                   <div class="min-w-0">
                     <p class="text-[14px] font-semibold text-[#333] truncate">{{ item.label }}</p>
                     <p class="text-[12px] text-[#999] truncate">{{ item.sub }}</p>
