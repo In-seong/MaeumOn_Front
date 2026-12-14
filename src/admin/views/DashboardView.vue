@@ -194,90 +194,81 @@ onMounted(async () => {
           </div>
 
           <!-- KPI 카드 6개: 하나의 카드 안에 2행 x 3열 -->
-          <div class="bg-white rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] mb-5 overflow-hidden">
-            <!-- 상단 행 -->
-            <div class="grid grid-cols-2 md:grid-cols-3 divide-x divide-[#F0F0F0]">
-              <!-- 신규 DB 유입 -->
-              <div class="p-4 cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/assignments')">
-                <div class="flex items-center gap-1.5 mb-1">
-                  <img :src="iconFile" alt="신규 DB 유입" class="w-[16px] h-[16px]" />
-                  <p class="text-[12px] text-[#999]">신규 DB 유입</p>
-                </div>
+          <div class="bg-white rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] mb-5 overflow-hidden grid grid-cols-3">
+            <!-- 신규 DB 유입 -->
+            <div class="p-4 border-r border-b border-[#F0F0F0] cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/assignments')">
+              <div class="flex items-center gap-1.5 mb-1">
+                <img :src="iconFile" alt="신규 DB 유입" class="w-[16px] h-[16px]" />
+                <p class="text-[12px] text-[#999]">신규 DB 유입</p>
+              </div>
+              <p class="text-[22px] font-bold text-[#333]">
+                {{ dashboard.kpi.new_db_count.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">건</span>
+              </p>
+              <p class="text-[11px] text-[#999] mt-1">배분완료 {{ dashboard.kpi.assign_complete_rate }}%</p>
+            </div>
+
+            <!-- 활동 FC -->
+            <div class="p-4 border-r border-b border-[#F0F0F0] cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/agents')">
+              <div class="flex items-center gap-1.5 mb-1">
+                <img :src="iconPeople" alt="활동 FC" class="w-[16px] h-[16px]" />
+                <p class="text-[12px] text-[#999]">활동 FC</p>
+              </div>
+              <div class="flex items-baseline gap-2">
                 <p class="text-[22px] font-bold text-[#333]">
-                  {{ dashboard.kpi.new_db_count.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">건</span>
+                  {{ dashboard.kpi.active_agents.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">명</span>
                 </p>
-                <p class="text-[11px] text-[#999] mt-1">배분완료 {{ dashboard.kpi.assign_complete_rate }}%</p>
-              </div>
-
-              <!-- 활동 FC -->
-              <div class="p-4 cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/agents')">
-                <div class="flex items-center gap-1.5 mb-1">
-                  <img :src="iconPeople" alt="활동 FC" class="w-[16px] h-[16px]" />
-                  <p class="text-[12px] text-[#999]">활동 FC</p>
-                </div>
-                <div class="flex items-baseline gap-2">
-                  <p class="text-[22px] font-bold text-[#333]">
-                    {{ dashboard.kpi.active_agents.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">명</span>
-                  </p>
-                  <span v-if="dashboard.kpi.new_agents > 0" class="text-[11px] text-[#FF7B22] font-medium">신규 {{ dashboard.kpi.new_agents }}명 &#9650;</span>
-                </div>
-              </div>
-
-              <!-- 등록 고객 -->
-              <div class="p-4 cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/customers')">
-                <div class="flex items-center gap-1.5 mb-1">
-                  <img :src="iconPerson" alt="등록 고객" class="w-[16px] h-[16px]" />
-                  <p class="text-[12px] text-[#999]">등록 고객</p>
-                </div>
-                <div class="flex items-baseline gap-2">
-                  <p class="text-[22px] font-bold text-[#333]">
-                    {{ dashboard.kpi.total_customers.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">명</span>
-                  </p>
-                  <span v-if="dashboard.kpi.new_customers > 0" class="text-[11px] text-[#FF7B22] font-medium">신규 {{ dashboard.kpi.new_customers }}명 &#9650;</span>
-                </div>
+                <span v-if="dashboard.kpi.new_agents > 0" class="text-[11px] text-[#FF7B22] font-medium">신규 {{ dashboard.kpi.new_agents }}명 &#9650;</span>
               </div>
             </div>
 
-            <!-- 구분선 -->
-            <div class="border-t border-[#F0F0F0]"></div>
-
-            <!-- 하단 행 -->
-            <div class="grid grid-cols-2 md:grid-cols-3 divide-x divide-[#F0F0F0]">
-              <!-- 제휴 병원 -->
-              <div class="p-4 cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/hospitals')">
-                <div class="flex items-center gap-1.5 mb-1">
-                  <img :src="iconShieldCheck" alt="제휴 병원" class="w-[16px] h-[16px]" />
-                  <p class="text-[12px] text-[#999]">제휴 병원</p>
-                </div>
-                <div class="flex items-baseline gap-2">
-                  <p class="text-[22px] font-bold text-[#333]">
-                    {{ dashboard.kpi.hospitals.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">개</span>
-                  </p>
-                  <span v-if="dashboard.kpi.new_hospitals > 0" class="text-[11px] text-[#FF7B22] font-medium">신규 {{ dashboard.kpi.new_hospitals }}개 &#9650;</span>
-                </div>
+            <!-- 등록 고객 -->
+            <div class="p-4 border-b border-[#F0F0F0] cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/customers')">
+              <div class="flex items-center gap-1.5 mb-1">
+                <img :src="iconPerson" alt="등록 고객" class="w-[16px] h-[16px]" />
+                <p class="text-[12px] text-[#999]">등록 고객</p>
               </div>
-
-              <!-- API 사용 -->
-              <div class="p-4 cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/codef-logs')">
-                <div class="flex items-center gap-1.5 mb-1">
-                  <img :src="iconChart" alt="API 사용" class="w-[16px] h-[16px]" />
-                  <p class="text-[12px] text-[#999]">API 사용</p>
-                </div>
+              <div class="flex items-baseline gap-2">
                 <p class="text-[22px] font-bold text-[#333]">
-                  {{ dashboard.kpi.api_usage.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">건</span>
+                  {{ dashboard.kpi.total_customers.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">명</span>
                 </p>
+                <span v-if="dashboard.kpi.new_customers > 0" class="text-[11px] text-[#FF7B22] font-medium">신규 {{ dashboard.kpi.new_customers }}명 &#9650;</span>
               </div>
+            </div>
 
-              <!-- 청구 접수 -->
-              <div class="p-4 cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/claims')">
-                <div class="flex items-center gap-1.5 mb-1">
-                  <img :src="iconReceipt" alt="청구 접수" class="w-[16px] h-[16px]" />
-                  <p class="text-[12px] text-[#999]">청구 접수</p>
-                </div>
-                <p class="text-[22px] font-bold text-[#333]">
-                  {{ dashboard.kpi.claim_count.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">건</span>
-                </p>
+            <!-- 제휴 병원 -->
+            <div class="p-4 border-r border-[#F0F0F0] cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/hospitals')">
+              <div class="flex items-center gap-1.5 mb-1">
+                <img :src="iconShieldCheck" alt="제휴 병원" class="w-[16px] h-[16px]" />
+                <p class="text-[12px] text-[#999]">제휴 병원</p>
               </div>
+              <div class="flex items-baseline gap-2">
+                <p class="text-[22px] font-bold text-[#333]">
+                  {{ dashboard.kpi.hospitals.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">개</span>
+                </p>
+                <span v-if="dashboard.kpi.new_hospitals > 0" class="text-[11px] text-[#FF7B22] font-medium">신규 {{ dashboard.kpi.new_hospitals }}개 &#9650;</span>
+              </div>
+            </div>
+
+            <!-- API 사용 -->
+            <div class="p-4 border-r border-[#F0F0F0] cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/codef-logs')">
+              <div class="flex items-center gap-1.5 mb-1">
+                <img :src="iconChart" alt="API 사용" class="w-[16px] h-[16px]" />
+                <p class="text-[12px] text-[#999]">API 사용</p>
+              </div>
+              <p class="text-[22px] font-bold text-[#333]">
+                {{ dashboard.kpi.api_usage.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">건</span>
+              </p>
+            </div>
+
+            <!-- 청구 접수 -->
+            <div class="p-4 cursor-pointer hover:bg-[#FAFAFA] transition" @click="router.push('/claims')">
+              <div class="flex items-center gap-1.5 mb-1">
+                <img :src="iconReceipt" alt="청구 접수" class="w-[16px] h-[16px]" />
+                <p class="text-[12px] text-[#999]">청구 접수</p>
+              </div>
+              <p class="text-[22px] font-bold text-[#333]">
+                {{ dashboard.kpi.claim_count.toLocaleString() }}<span class="text-[13px] font-normal text-[#999]">건</span>
+              </p>
             </div>
           </div>
 
