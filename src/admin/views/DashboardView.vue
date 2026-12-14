@@ -5,6 +5,12 @@ import iconDatabase from '../assets/icons/icon-database.png'
 import iconCall from '../assets/icons/icon-call.png'
 import iconApartment from '../assets/icons/icon-apartment.png'
 import iconTooltip from '../assets/icons/icon-tooltip.png'
+import iconFile from '../assets/icons/icon-file.png'
+import iconPeople from '../assets/icons/icon-people.png'
+import iconPerson from '../assets/icons/icon-person.png'
+import iconShieldCheck from '../assets/icons/icon-shield-check.png'
+import iconChart from '../assets/icons/icon-chart.png'
+import iconReceipt from '../assets/icons/icon-receipt.png'
 import { useAuthStore } from '../stores/authStore'
 import { useBranchStore } from '../stores/branchStore'
 import { fetchDashboardSummary } from '../services/adminApi'
@@ -192,7 +198,7 @@ onMounted(async () => {
             <!-- 신규 DB 유입 -->
             <div class="bg-white p-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/assignments')">
               <div class="flex items-center gap-1.5 mb-1">
-                <span class="material-symbols-outlined text-[16px] text-[#999]">description</span>
+                <img :src="iconFile" alt="신규 DB 유입" class="w-[16px] h-[16px]" />
                 <p class="text-[12px] text-[#999]">신규 DB 유입</p>
               </div>
               <p class="text-[22px] font-bold text-[#333]">
@@ -204,7 +210,7 @@ onMounted(async () => {
             <!-- 활동 FC -->
             <div class="bg-white p-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/agents')">
               <div class="flex items-center gap-1.5 mb-1">
-                <span class="material-symbols-outlined text-[16px] text-[#999]">groups</span>
+                <img :src="iconPeople" alt="활동 FC" class="w-[16px] h-[16px]" />
                 <p class="text-[12px] text-[#999]">활동 FC</p>
               </div>
               <div class="flex items-baseline gap-2">
@@ -218,7 +224,7 @@ onMounted(async () => {
             <!-- 등록 고객 -->
             <div class="bg-white p-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/customers')">
               <div class="flex items-center gap-1.5 mb-1">
-                <span class="material-symbols-outlined text-[16px] text-[#999]">person</span>
+                <img :src="iconPerson" alt="등록 고객" class="w-[16px] h-[16px]" />
                 <p class="text-[12px] text-[#999]">등록 고객</p>
               </div>
               <div class="flex items-baseline gap-2">
@@ -232,7 +238,7 @@ onMounted(async () => {
             <!-- 제휴 병원 -->
             <div class="bg-white p-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/hospitals')">
               <div class="flex items-center gap-1.5 mb-1">
-                <span class="material-symbols-outlined text-[16px] text-[#999]">verified_user</span>
+                <img :src="iconShieldCheck" alt="제휴 병원" class="w-[16px] h-[16px]" />
                 <p class="text-[12px] text-[#999]">제휴 병원</p>
               </div>
               <div class="flex items-baseline gap-2">
@@ -246,7 +252,7 @@ onMounted(async () => {
             <!-- API 사용 -->
             <div class="bg-white p-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/codef-logs')">
               <div class="flex items-center gap-1.5 mb-1">
-                <span class="material-symbols-outlined text-[16px] text-[#999]">leaderboard</span>
+                <img :src="iconChart" alt="API 사용" class="w-[16px] h-[16px]" />
                 <p class="text-[12px] text-[#999]">API 사용</p>
               </div>
               <p class="text-[22px] font-bold text-[#333]">
@@ -257,7 +263,7 @@ onMounted(async () => {
             <!-- 청구 접수 -->
             <div class="bg-white p-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:shadow-[0_0_16px_rgba(0,0,0,0.1)] transition" @click="router.push('/claims')">
               <div class="flex items-center gap-1.5 mb-1">
-                <span class="material-symbols-outlined text-[16px] text-[#999]">receipt_long</span>
+                <img :src="iconReceipt" alt="청구 접수" class="w-[16px] h-[16px]" />
                 <p class="text-[12px] text-[#999]">청구 접수</p>
               </div>
               <p class="text-[22px] font-bold text-[#333]">
