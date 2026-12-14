@@ -369,7 +369,7 @@ onMounted(async () => {
                   <span
                     class="material-symbols-outlined text-[20px] flex-shrink-0"
                     :style="{ color: item.color }"
-                  >{{ item.key === 'unassigned_db' ? 'database' : item.key === 'no_contact_db' ? 'call' : item.key === 'pending_reservations' ? 'domain' : item.key === 'unanswered_qna' ? 'mode_comment' : 'contact_support' }}</span>
+                  >{{ item.key === 'unassigned_db' ? 'reorder' : item.key === 'no_contact_db' ? 'call' : item.key === 'pending_reservations' ? 'local_hospital' : item.key === 'unanswered_qna' ? 'chat' : 'contact_support' }}</span>
                   <div class="min-w-0">
                     <p class="text-[14px] font-semibold text-[#333] truncate">{{ item.label }}</p>
                     <p class="text-[12px] text-[#999] truncate">{{ item.sub }}</p>
