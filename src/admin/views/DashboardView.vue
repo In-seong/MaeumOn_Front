@@ -298,7 +298,7 @@ onMounted(async () => {
               <span class="w-[70px] text-right">계약/DB</span>
               <span class="w-[55px] text-right">체결률</span>
               <span class="w-[55px] text-right">API 사용</span>
-              <span class="w-[55px] text-right">청구처리</span>
+              <span class="w-[55px] text-right">청구 처리</span>
             </div>
 
             <!-- 설계사 랭킹 -->
@@ -331,8 +331,8 @@ onMounted(async () => {
                 >
                   {{ agent.conversion_rate }}%
                 </span>
-                <span class="w-[55px] text-right text-[#333] flex-shrink-0">{{ agent.api_count }}</span>
-                <span class="w-[55px] text-right text-[#333] flex-shrink-0">{{ agent.claim_count }}</span>
+                <span class="w-[55px] text-right text-[#333] flex-shrink-0">{{ agent.api_count }}건</span>
+                <span class="w-[55px] text-right text-[#333] flex-shrink-0">{{ agent.claim_count }}건</span>
               </div>
             </div>
             <p v-else class="text-[13px] text-[#999] py-3">이번 달 활동 데이터가 없습니다.</p>
@@ -365,8 +365,8 @@ onMounted(async () => {
                     <span class="w-[55px] text-right text-[#E86A33] font-bold flex-shrink-0">
                       {{ agent.conversion_rate }}%
                     </span>
-                    <span class="w-[55px] text-right text-[#333] flex-shrink-0">{{ agent.api_count }}</span>
-                    <span class="w-[55px] text-right text-[#333] flex-shrink-0">{{ agent.claim_count }}</span>
+                    <span class="w-[55px] text-right text-[#333] flex-shrink-0">{{ agent.api_count }}건</span>
+                    <span class="w-[55px] text-right text-[#333] flex-shrink-0">{{ agent.claim_count }}건</span>
                   </div>
                 </div>
               </div>
