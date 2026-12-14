@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import iconDatabase from '../assets/icons/icon-database.png'
 import { useAuthStore } from '../stores/authStore'
 import { useBranchStore } from '../stores/branchStore'
 import { fetchDashboardSummary } from '../services/adminApi'
@@ -366,10 +367,17 @@ onMounted(async () => {
                 @click="router.push(item.to)"
               >
                 <div class="flex items-center gap-3 min-w-0">
+                  <img
+                    v-if="item.key === 'unassigned_db'"
+                    :src="iconDatabase"
+                    alt="미배분 DB"
+                    class="w-[20px] h-[20px] flex-shrink-0"
+                  />
                   <span
+                    v-else
                     class="material-symbols-outlined text-[20px] flex-shrink-0"
                     :style="{ color: item.color }"
-                  >{{ item.key === 'unassigned_db' ? 'reorder' : item.key === 'no_contact_db' ? 'call' : item.key === 'pending_reservations' ? 'local_hospital' : item.key === 'unanswered_qna' ? 'chat' : 'contact_support' }}</span>
+                  >{{ item.key === 'no_contact_db' ? 'call' : item.key === 'pending_reservations' ? 'local_hospital' : item.key === 'unanswered_qna' ? 'chat' : 'contact_support' }}</span>
                   <div class="min-w-0">
                     <p class="text-[14px] font-semibold text-[#333] truncate">{{ item.label }}</p>
                     <p class="text-[12px] text-[#999] truncate">{{ item.sub }}</p>
