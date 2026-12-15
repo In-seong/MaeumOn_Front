@@ -308,20 +308,16 @@ async function fetchAsFile(file: ClaimRequestFile): Promise<File> {
   return new File([blob], file.file_name, { type: blob.type })
 }
 
-async function shareFiles(files: File[]) {
-  if (navigator.canShare && navigator.canShare({ files })) {
-    await navigator.share({ files })
-  } else {
-    for (const f of files) {
-      const url = URL.createObjectURL(f)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = f.name
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
-      URL.revokeObjectURL(url)
-    }
+function triggerDownload(files: File[]) {
+  for (const f of files) {
+    const url = URL.createObjectURL(f)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = f.name
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
   }
 }
 
@@ -329,7 +325,7 @@ async function downloadFile(file: ClaimRequestFile | undefined) {
   if (!file) return
   try {
     const f = await fetchAsFile(file)
-    await shareFiles([f])
+    triggerDownload([f])
   } catch {
     if (file.file_download_url) {
       window.open(file.file_download_url, '_blank')
@@ -343,7 +339,7 @@ async function downloadAll() {
   downloading.value = true
   try {
     const fetched = await Promise.all(files.map(f => fetchAsFile(f)))
-    await shareFiles(fetched)
+    triggerDownload(fetched)
   } catch {
     // 개별 폴백
   } finally {

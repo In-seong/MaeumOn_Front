@@ -47,6 +47,8 @@
                 <th class="px-6 py-3 text-left text-[12px] font-medium text-[#999] uppercase tracking-wider">상태</th>
                 <th class="px-6 py-3 text-left text-[12px] font-medium text-[#999] uppercase tracking-wider hidden lg:table-cell">메모</th>
                 <th class="px-6 py-3 text-left text-[12px] font-medium text-[#999] uppercase tracking-wider">배정일</th>
+                <th class="px-6 py-3 text-left text-[12px] font-medium text-[#999] uppercase tracking-wider">첨부</th>
+                <th class="px-6 py-3 text-right text-[12px] font-medium text-[#999] uppercase tracking-wider">관리</th>
               </tr>
             </thead>
             <tbody class="bg-white divide-y divide-[#F0F0F0]">
@@ -88,6 +90,44 @@
                 </td>
                 <td class="px-6 py-4 text-[14px] text-[#666] max-w-[200px] truncate hidden lg:table-cell">{{ item.memo || '-' }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-[14px] text-[#999]">{{ formatDate(item.created_at) }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <button
+                    v-if="item.files && item.files.length > 0"
+                    class="text-[13px] text-[#FF6B2D] font-medium hover:text-[#E56D1E] transition-colors flex items-center gap-1"
+                    @click="downloadClaimFiles(item)"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48" />
+                    </svg>
+                    {{ item.files.length }}개
+                  </button>
+                  <span v-else class="text-[14px] text-[#999]">-</span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right">
+                  <div class="flex gap-2 justify-end">
+                    <button
+                      v-if="!item.is_registered && !item.registered_customer_id"
+                      class="text-[13px] text-[#4CAF50] font-medium hover:text-[#388E3C] transition-colors"
+                      :disabled="claimRegistering[item.request_id]"
+                      @click="registerClaimCustomer(item)"
+                    >
+                      {{ claimRegistering[item.request_id] ? '등록중...' : '고객등록' }}
+                    </button>
+                    <button
+                      v-else
+                      class="text-[13px] text-[#999] font-medium"
+                      @click="router.push({ name: 'customer-detail', params: { id: item.registered_customer_id } })"
+                    >
+                      수정하기
+                    </button>
+                    <button
+                      class="text-[13px] text-[#FF6B2D] font-medium hover:text-[#E56D1E] transition-colors"
+                      @click="goToClaimFrom(item)"
+                    >
+                      보험청구
+                    </button>
+                  </div>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -359,6 +399,9 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDbDistributionStore } from '../../stores/dbDistributionStore'
 import { useCorporateInquiryStore } from '../../stores/corporateInquiryStore'
+import api from '@shared/api'
+import type { ClaimAssignment } from '../../types'
+import { createCustomer, createMemo } from '../../services/agentApi'
 
 const router = useRouter()
 const dbStore = useDbDistributionStore()
@@ -495,6 +538,99 @@ const corpVisiblePages = computed(() => {
   for (let i = start; i <= end; i++) pages.push(i)
   return pages
 })
+
+// 청구배정 첨부파일 다운로드
+async function downloadClaimFiles(item: ClaimAssignment) {
+  const files = item.files
+  if (!files || files.length === 0) return
+  for (const file of files) {
+    try {
+      const res = await api.get(`/agent/claim-request-files/${file.file_id}/download`, { responseType: 'blob' })
+      const blob = new Blob([res.data as BlobPart])
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = file.file_name
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+    } catch {
+      if (file.file_download_url) window.open(file.file_download_url, '_blank')
+    }
+  }
+}
+
+// 청구배정 고객 등록
+const claimRegistering = ref<Record<number, boolean>>({})
+
+function buildMemoContent(a: ClaimAssignment): string {
+  const date = a.created_at.split('T')[0] ?? a.created_at.slice(0, 10)
+  const parts: string[] = [`[청구 배정 DB배분]`, `- 배정일: ${date}`]
+  if (a.hospital?.hospital_name) parts.push(`- 병원: ${a.hospital.hospital_name}`)
+  if (a.memo) parts.push(`- 고객 메모: ${a.memo}`)
+  if (a.files && a.files.length > 0) parts.push(`- 첨부파일: ${a.files.length}장`)
+  return parts.join('\n')
+}
+
+async function registerClaimCustomer(item: ClaimAssignment) {
+  claimRegistering.value[item.request_id] = true
+  try {
+    const res = await createCustomer({
+      name: item.name,
+      phone: item.phone,
+      acquisition_channel: '청구배정',
+    })
+    const customerId = res.data.data.customer_id
+    const fd = new FormData()
+    fd.append('title', '청구 배정 DB배분 내역')
+    fd.append('content', buildMemoContent(item))
+    fd.append('memo_date', new Date().toISOString().split('T')[0] ?? '')
+    await createMemo(customerId, fd)
+    item.is_registered = true
+    item.registered_customer_id = customerId
+  } catch (err: unknown) {
+    const axiosErr = err as { response?: { status?: number; data?: { existing_customer_id?: string } } }
+    if (axiosErr.response?.status === 422 && axiosErr.response.data?.existing_customer_id) {
+      item.is_registered = true
+      item.registered_customer_id = axiosErr.response.data.existing_customer_id
+    }
+  } finally {
+    claimRegistering.value[item.request_id] = false
+  }
+}
+
+// 보험 청구 이동
+async function goToClaimFrom(item: ClaimAssignment) {
+  let customerId = item.registered_customer_id
+  if (!customerId) {
+    try {
+      const res = await createCustomer({
+        name: item.name,
+        phone: item.phone,
+        acquisition_channel: '청구배정',
+      })
+      customerId = res.data.data.customer_id
+      const fd = new FormData()
+      fd.append('title', '청구 배정 DB배분 내역')
+      fd.append('content', buildMemoContent(item))
+      fd.append('memo_date', new Date().toISOString().split('T')[0] ?? '')
+      await createMemo(customerId, fd)
+      item.is_registered = true
+      item.registered_customer_id = customerId
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { status?: number; data?: { existing_customer_id?: string } } }
+      if (axiosErr.response?.status === 422 && axiosErr.response.data?.existing_customer_id) {
+        customerId = axiosErr.response.data.existing_customer_id
+        item.is_registered = true
+        item.registered_customer_id = customerId
+      } else {
+        return
+      }
+    }
+  }
+  router.push({ name: 'agent-claim-select', query: { customerId, requestId: String(item.request_id) } })
+}
 
 function claimAssignStatusLabel(status?: string): string {
   const map: Record<string, string> = {
