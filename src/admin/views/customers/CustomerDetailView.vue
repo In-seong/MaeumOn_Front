@@ -1097,6 +1097,10 @@ watch(activeTab, (tab) => {
 })
 
 onMounted(() => {
+  const tabParam = route.query.tab as string | undefined
+  if (tabParam && ['info', 'contracts', 'medical', 'meetings'].includes(tabParam)) {
+    activeTab.value = tabParam
+  }
   loadData()
 })
 </script>

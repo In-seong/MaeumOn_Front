@@ -142,7 +142,7 @@ function goToCustomer(customerId: string) {
   if (!customerId) return
   const row = rows.value.find(r => r.customer_id === customerId)
   if (row) {
-    router.push(`/customers/${customerId}`)
+    router.push(`/customers/${customerId}?tab=meetings`)
   }
 }
 

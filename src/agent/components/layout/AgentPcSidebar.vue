@@ -27,7 +27,7 @@ interface NavGroup {
 }
 
 const isReviewAccount = computed(() => authStore.agent?.employee_number === 'TEST001')
-const canSeeStatistics = computed(() => authStore.agent?.employee_number === 'jiwon7345')
+
 
 const navGroups = computed<NavGroup[]>(() => {
   const groups: NavGroup[] = [
@@ -71,10 +71,9 @@ const navGroups = computed<NavGroup[]>(() => {
   }
   groups.push({ title: '업무 관리', collapsible: true, items: taskItems })
 
-  const etcItems: NavItem[] = []
-  if (canSeeStatistics.value) {
-    etcItems.push({ label: '통계', icon: 'bar_chart', to: '/statistics' })
-  }
+  const etcItems: NavItem[] = [
+    { label: '통계', icon: 'bar_chart', to: '/statistics' },
+  ]
   etcItems.push(
     { label: '양식 다운로드', icon: 'description', to: '/forms' },
     { label: '문의하기', icon: 'chat', to: '/inquiry' },
