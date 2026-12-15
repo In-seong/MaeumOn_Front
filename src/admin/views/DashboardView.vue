@@ -315,7 +315,7 @@ onMounted(async () => {
                   <span class="text-[#999] mr-1">{{ idx + 1 }}</span>
                   {{ agent.name }}
                 </span>
-                <div class="flex-1 h-[9px] flex items-center gap-0 min-w-0 max-w-[50%] bg-[#EFEFEF] rounded-full overflow-hidden">
+                <div class="flex-1 h-[9px] flex items-center gap-0 min-w-0 bg-[#EFEFEF] rounded-full overflow-hidden">
                   <div
                     class="h-full bg-[#B9531A] rounded-l-full"
                     :style="{ width: getBarWidth(agent.contract_count, maxRankingScore) }"
@@ -351,7 +351,7 @@ onMounted(async () => {
                     @click="router.push(`/agents/${agent.agent_id}`)"
                   >
                     <span class="w-[80px] flex-shrink-0 text-[#333] truncate font-medium">{{ agent.name }}</span>
-                    <div class="flex-1 h-[9px] flex items-center gap-0 min-w-0 max-w-[50%] bg-[#EFEFEF] rounded-full overflow-hidden">
+                    <div class="flex-1 h-[9px] flex items-center gap-0 min-w-0 bg-[#EFEFEF] rounded-full overflow-hidden">
                       <div
                         class="h-full bg-[#B9531A] rounded-l-full"
                         :style="{ width: getBarWidth(agent.contract_count, maxRankingScore) }"
