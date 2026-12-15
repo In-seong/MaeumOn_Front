@@ -304,7 +304,7 @@ onMounted(async () => {
             </div>
 
             <!-- 설계사 랭킹 -->
-            <div v-if="dashboard.agent_ranking.top.length > 0" class="space-y-2 max-h-[400px] overflow-y-auto">
+            <div v-if="dashboard.agent_ranking.top.length > 0" class="space-y-2 max-h-[400px] overflow-y-auto overflow-x-hidden">
               <div
                 v-for="(agent, idx) in displayedAgents"
                 :key="agent.agent_id"
