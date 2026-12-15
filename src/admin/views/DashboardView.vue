@@ -275,7 +275,7 @@ onMounted(async () => {
           </div>
 
           <!-- 설계사 성과 -->
-          <div class="bg-white p-5 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)]">
+          <div class="bg-white p-5 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] overflow-hidden">
             <div class="flex items-center justify-between mb-4">
               <div class="flex items-center gap-2">
                 <h3 class="text-[16px] font-bold text-[#333]">{{ endDate.slice(5, 7).replace(/^0/, '') }}월 설계사 성과</h3>
