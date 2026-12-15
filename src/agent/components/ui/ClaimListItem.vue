@@ -29,7 +29,7 @@
         {{ formatAmount(claim.claim_amount) }}
       </span>
       <span v-else></span>
-      <span class="text-[11px] text-[#AAA]">{{ claim.created_at }}</span>
+      <span class="text-[11px] text-[#AAA]">{{ formatDate(claim.created_at) }}</span>
     </div>
   </button>
 </template>
@@ -80,5 +80,13 @@ function formatAmount(amount: string): string {
   const num = Number(amount)
   if (isNaN(num)) return amount + '원'
   return num.toLocaleString('ko-KR') + '원'
+}
+
+function formatDate(dateStr?: string): string {
+  if (!dateStr) return '-'
+  const d = new Date(dateStr)
+  if (isNaN(d.getTime())) return dateStr
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 </script>
