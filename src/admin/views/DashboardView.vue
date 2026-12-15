@@ -177,14 +177,16 @@ onMounted(async () => {
           <!-- KPI 메인 카드: 신규 계약 · DB 전환률 -->
           <div class="bg-white p-5 mb-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:opacity-90 transition" @click="router.push('/performance')">
             <p class="text-[13px] text-[#999] mb-1">신규 계약 · DB 전환률</p>
-            <p class="text-[28px] font-bold leading-tight text-[#333]">
+            <p class="text-[28px] font-bold leading-tight text-[#C47A20]">
               {{ formatAmount(dashboard.kpi.contract_amount) }}<span class="text-[16px] font-normal">원</span>
             </p>
-            <div class="mt-3 h-[6px] bg-[#E8E8E8] rounded-full overflow-hidden">
+            <div class="mt-3 h-[12px] rounded-full overflow-hidden flex">
               <div
-                class="h-full rounded-full transition-all"
-                style="background: linear-gradient(90deg, #E8A838, #C47A20)"
+                class="h-full bg-[#E8A838] transition-all"
                 :style="{ width: Math.min(dashboard.kpi.conversion_rate, 100) + '%' }"
+              ></div>
+              <div
+                class="h-full bg-[#8B5A2B] flex-1"
               ></div>
             </div>
             <div class="flex justify-between mt-2 text-[12px] text-[#999]">
