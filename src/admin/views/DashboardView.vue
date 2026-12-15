@@ -173,7 +173,7 @@ onMounted(async () => {
       <!-- 2컬럼 레이아웃: 좌측 메인 + 우측 사이드 -->
       <div class="flex flex-col lg:flex-row gap-5">
         <!-- ===== 좌측 메인 컬럼 ===== -->
-        <div class="flex-1 min-w-0">
+        <div class="flex-1 min-w-0 overflow-hidden">
           <!-- KPI 메인 카드: 신규 계약 · DB 전환률 -->
           <div class="bg-white p-5 mb-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:opacity-90 transition" @click="router.push('/performance')">
             <p class="text-[13px] text-[#999] mb-1">신규 계약 · DB 전환률</p>
@@ -297,10 +297,10 @@ onMounted(async () => {
               <span class="ml-1 inline-block w-[10px] h-[10px] rounded-sm bg-[#E8A838]"></span>
               <span>DB</span>
               <span class="flex-1"></span>
-              <span class="w-[60px] text-right">계약/DB</span>
-              <span class="w-[45px] text-right">체결률</span>
-              <span class="w-[45px] text-right">API</span>
-              <span class="w-[45px] text-right">청구</span>
+              <span class="w-[55px] text-right">계약/DB</span>
+              <span class="w-[40px] text-right">체결률</span>
+              <span class="w-[35px] text-right">API</span>
+              <span class="w-[35px] text-right">청구</span>
             </div>
 
             <!-- 설계사 랭킹 -->
@@ -315,7 +315,7 @@ onMounted(async () => {
                   <span class="text-[#999] mr-1">{{ idx + 1 }}</span>
                   {{ agent.name }}
                 </span>
-                <div class="flex-1 h-[9px] flex items-center gap-0 min-w-0 bg-[#EFEFEF] rounded-full overflow-hidden">
+                <div class="flex-1 h-[9px] flex items-center gap-0 min-w-0 max-w-[50%] bg-[#EFEFEF] rounded-full overflow-hidden">
                   <div
                     class="h-full bg-[#B9531A] rounded-l-full"
                     :style="{ width: getBarWidth(agent.contract_count, maxRankingScore) }"
@@ -325,16 +325,16 @@ onMounted(async () => {
                     :style="{ width: getBarWidth(agent.db_count, maxRankingScore) }"
                   ></div>
                 </div>
-                <span class="w-[60px] text-right text-[#333] flex-shrink-0">
-                  <b>{{ agent.contract_count }}</b> / {{ agent.db_count }}건
+                <span class="w-[55px] text-right text-[#333] flex-shrink-0 text-[12px]">
+                  <b>{{ agent.contract_count }}</b>/{{ agent.db_count }}건
                 </span>
-                <span class="w-[45px] text-right font-bold flex-shrink-0"
+                <span class="w-[40px] text-right font-bold flex-shrink-0 text-[12px]"
                   :class="agent.conversion_rate >= 50 ? 'text-[#333]' : 'text-[#B9531A]'"
                 >
                   {{ agent.conversion_rate }}%
                 </span>
-                <span class="w-[45px] text-right text-[#333] flex-shrink-0">{{ agent.api_count }}건</span>
-                <span class="w-[45px] text-right text-[#333] flex-shrink-0">{{ agent.claim_count }}건</span>
+                <span class="w-[35px] text-right text-[#333] flex-shrink-0 text-[12px]">{{ agent.api_count }}건</span>
+                <span class="w-[35px] text-right text-[#333] flex-shrink-0 text-[12px]">{{ agent.claim_count }}건</span>
               </div>
             </div>
             <p v-else class="text-[13px] text-[#999] py-3">이번 달 활동 데이터가 없습니다.</p>
@@ -351,7 +351,7 @@ onMounted(async () => {
                     @click="router.push(`/agents/${agent.agent_id}`)"
                   >
                     <span class="w-[80px] flex-shrink-0 text-[#333] truncate font-medium">{{ agent.name }}</span>
-                    <div class="flex-1 h-[9px] flex items-center gap-0 min-w-0 bg-[#EFEFEF] rounded-full overflow-hidden">
+                    <div class="flex-1 h-[9px] flex items-center gap-0 min-w-0 max-w-[50%] bg-[#EFEFEF] rounded-full overflow-hidden">
                       <div
                         class="h-full bg-[#B9531A] rounded-l-full"
                         :style="{ width: getBarWidth(agent.contract_count, maxRankingScore) }"
@@ -361,14 +361,14 @@ onMounted(async () => {
                         :style="{ width: getBarWidth(agent.db_count, maxRankingScore) }"
                       ></div>
                     </div>
-                    <span class="w-[60px] text-right text-[#333] flex-shrink-0">
-                      <b>{{ agent.contract_count }}</b> / {{ agent.db_count }}건
+                    <span class="w-[55px] text-right text-[#333] flex-shrink-0 text-[12px]">
+                      <b>{{ agent.contract_count }}</b>/{{ agent.db_count }}건
                     </span>
-                    <span class="w-[45px] text-right text-[#B9531A] font-bold flex-shrink-0">
+                    <span class="w-[40px] text-right text-[#B9531A] font-bold flex-shrink-0 text-[12px]">
                       {{ agent.conversion_rate }}%
                     </span>
-                    <span class="w-[45px] text-right text-[#333] flex-shrink-0">{{ agent.api_count }}건</span>
-                    <span class="w-[45px] text-right text-[#333] flex-shrink-0">{{ agent.claim_count }}건</span>
+                    <span class="w-[35px] text-right text-[#333] flex-shrink-0 text-[12px]">{{ agent.api_count }}건</span>
+                    <span class="w-[35px] text-right text-[#333] flex-shrink-0 text-[12px]">{{ agent.claim_count }}건</span>
                   </div>
                 </div>
               </div>
