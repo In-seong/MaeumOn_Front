@@ -496,10 +496,6 @@
                         <span class="text-[#888]">심사 착수</span>
                         <span class="text-[#333]">{{ getMeetingForRound(round)!.underwriting_started ? 'O' : 'X' }}</span>
                       </div>
-                      <div v-if="getMeetingForRound(round)!.contract_amount" class="flex justify-between">
-                        <span class="text-[#888]">계약 금액</span>
-                        <span class="text-[#333]">{{ Number(getMeetingForRound(round)!.contract_amount).toLocaleString() }}원</span>
-                      </div>
                       <div v-if="getMeetingForRound(round)!.non_contract_reason" class="flex justify-between col-span-2">
                         <span class="text-[#888]">미계약 사유</span>
                         <span class="text-[#333] text-right max-w-[60%]">{{ getMeetingForRound(round)!.non_contract_reason }}</span>
@@ -636,11 +632,6 @@
                           <input type="checkbox" v-model="meetingForm.underwriting_started" class="sr-only peer" />
                           <div class="w-9 h-5 bg-gray-200 rounded-full peer peer-checked:bg-[#FF6B2D] after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full"></div>
                         </label>
-                      </div>
-                      <div>
-                        <label class="text-[12px] text-[#888] mb-1 block">계약 금액</label>
-                        <input v-model="meetingForm.contract_amount" type="number" placeholder="금액"
-                          class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
                       </div>
                       <div class="col-span-2">
                         <label class="text-[12px] text-[#888] mb-1 block">미계약 사유</label>
@@ -883,7 +874,7 @@ async function handleExportMeetings() {
       { key: 'expected_amount', label: '예상계약금액' },
       { key: 'proposed_company', label: '제안보험사' },
       { key: 'rejection_reason', label: '거절사유' },
-      { key: 'contract_amount', label: '계약금액' },
+      { key: 'final_contract_amount', label: '계약금액' },
       { key: 'non_contract_reason', label: '미계약사유' },
       { key: 'family_additional', label: '가족추가계약' },
       { key: 'referral_secured', label: '소개확보' },

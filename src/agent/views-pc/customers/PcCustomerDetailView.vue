@@ -875,7 +875,6 @@
                       <div v-if="getMeetingForRound(round)!.final_proposed_premium" class="flex justify-between"><span class="text-[#888]">최종 제안 보험료</span><span class="text-[#333]">{{ formatMoney(getMeetingForRound(round)!.final_proposed_premium!) }}</span></div>
                       <div class="flex justify-between"><span class="text-[#888]">가입 의사</span><span class="text-[#333]">{{ getMeetingForRound(round)!.intent_to_join ? 'O' : 'X' }}</span></div>
                       <div class="flex justify-between"><span class="text-[#888]">심사 진행</span><span class="text-[#333]">{{ getMeetingForRound(round)!.underwriting_started ? 'O' : 'X' }}</span></div>
-                      <div v-if="getMeetingForRound(round)!.contract_amount" class="flex justify-between"><span class="text-[#888]">계약 체결금액</span><span class="text-[#333]">{{ formatMoney(getMeetingForRound(round)!.contract_amount!) }}</span></div>
                       <div v-if="getMeetingForRound(round)!.non_contract_reason" class="col-span-2 flex justify-between"><span class="text-[#888]">미체결 사유</span><span class="text-[#333] text-right max-w-[70%]">{{ getMeetingForRound(round)!.non_contract_reason }}</span></div>
                     </template>
 
@@ -991,11 +990,6 @@
                         <button type="button" class="w-10 h-5 rounded-full transition-colors" :class="meetingForm.underwriting_started ? 'bg-[#FF6B2D]' : 'bg-[#DDD]'" @click="meetingForm.underwriting_started = !meetingForm.underwriting_started">
                           <div class="w-4 h-4 rounded-full bg-white shadow transition-transform" :class="meetingForm.underwriting_started ? 'translate-x-5' : 'translate-x-0.5'"></div>
                         </button>
-                      </div>
-                      <div>
-                        <label class="text-[12px] text-[#888] mb-1 block">계약 체결금액</label>
-                        <input v-model="meetingForm.contract_amount" type="number" inputmode="numeric" placeholder="금액"
-                          class="w-full bg-[#F8F8F8] rounded-[8px] px-3 py-2.5 text-[13px] border border-[#E8E8E8] outline-none focus:border-[#FF6B2D]" />
                       </div>
                       <div class="col-span-2">
                         <label class="text-[12px] text-[#888] mb-1 block">미체결 사유</label>

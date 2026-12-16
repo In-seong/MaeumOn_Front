@@ -89,7 +89,7 @@
             <td class="px-4 py-3 whitespace-nowrap text-[13px] text-[#555]">{{ row.meeting_place || '-' }}</td>
             <td class="px-4 py-3 whitespace-nowrap text-[13px] text-[#555] text-right">{{ formatMoney(row.existing_premium) }}</td>
             <td class="px-4 py-3 whitespace-nowrap text-[13px] text-[#555] text-right">{{ formatMoney(row.expected_amount) }}</td>
-            <td class="px-4 py-3 whitespace-nowrap text-[13px] text-[#555] text-right">{{ formatMoney(row.contract_amount || row.final_contract_amount) }}</td>
+            <td class="px-4 py-3 whitespace-nowrap text-[13px] text-[#555] text-right">{{ formatMoney(row.final_contract_amount) }}</td>
             <td class="px-4 py-3 whitespace-nowrap text-center text-[13px]">
               <span v-if="row.intent_to_join === 'O'" class="text-green-600 font-medium">O</span>
               <span v-else-if="row.intent_to_join === 'X'" class="text-red-500">X</span>
@@ -196,7 +196,7 @@ async function handleExport() {
     { key: 'expected_amount', label: '예상계약금액' },
     { key: 'proposed_company', label: '제안보험사' },
     { key: 'rejection_reason', label: '거절사유' },
-    { key: 'contract_amount', label: '계약금액' },
+    { key: 'final_contract_amount', label: '계약금액' },
     { key: 'non_contract_reason', label: '미계약사유' },
     { key: 'family_additional', label: '가족추가계약' },
     { key: 'referral_secured', label: '소개확보' },
