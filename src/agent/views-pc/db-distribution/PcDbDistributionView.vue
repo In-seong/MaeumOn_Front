@@ -55,14 +55,15 @@
               <tr
                 v-for="(item, index) in dbStore.claimAssignments"
                 :key="'claim-' + item.request_id"
-                class="hover:bg-[#FAFAFA] transition-colors"
+                class="hover:bg-[#FAFAFA] transition-colors cursor-pointer"
+                @click="openClaimDetail(item)"
               >
                 <td class="px-6 py-4 whitespace-nowrap text-[14px] text-[#999]">{{ index + 1 }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-[14px] font-medium">
                   <button
                     v-if="item.registered_customer_id"
                     class="text-[#FF6B2D] hover:underline cursor-pointer"
-                    @click="router.push({ name: 'customer-detail', params: { id: item.registered_customer_id } })"
+                    @click.stop="router.push({ name: 'customer-detail', params: { id: item.registered_customer_id } })"
                   >{{ item.name }}</button>
                   <span v-else class="text-[#333]">{{ item.name }}</span>
                 </td>
@@ -94,7 +95,7 @@
                   <button
                     v-if="item.files && item.files.length > 0"
                     class="text-[13px] text-[#FF6B2D] font-medium hover:text-[#E56D1E] transition-colors flex items-center gap-1"
-                    @click="downloadClaimFiles(item)"
+                    @click.stop="downloadClaimFiles(item)"
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48" />
@@ -109,20 +110,20 @@
                       v-if="!item.is_registered && !item.registered_customer_id"
                       class="text-[13px] text-[#4CAF50] font-medium hover:text-[#388E3C] transition-colors"
                       :disabled="claimRegistering[item.request_id]"
-                      @click="registerClaimCustomer(item)"
+                      @click.stop="registerClaimCustomer(item)"
                     >
                       {{ claimRegistering[item.request_id] ? '등록중...' : '고객등록' }}
                     </button>
                     <button
                       v-else
                       class="text-[13px] text-[#999] font-medium"
-                      @click="router.push({ name: 'customer-detail', params: { id: item.registered_customer_id } })"
+                      @click.stop="router.push({ name: 'customer-detail', params: { id: item.registered_customer_id } })"
                     >
                       수정하기
                     </button>
                     <button
                       class="text-[13px] text-[#FF6B2D] font-medium hover:text-[#E56D1E] transition-colors"
-                      @click="goToClaimFrom(item)"
+                      @click.stop="goToClaimFrom(item)"
                     >
                       보험청구
                     </button>
@@ -324,6 +325,136 @@
       </div>
     </template>
 
+    <!-- 청구배정 상세보기 모달 -->
+    <Teleport to="body">
+      <div
+        v-if="claimDetailItem !== null"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4"
+      >
+        <div class="absolute inset-0 bg-black/30" @click="claimDetailItem = null" />
+        <div class="relative bg-white rounded-[16px] w-full max-w-[560px] z-10 shadow-xl max-h-[80vh] overflow-y-auto">
+          <!-- 헤더 -->
+          <div class="flex items-center justify-between p-6 pb-4 border-b border-[#F0F0F0]">
+            <div>
+              <h3 class="text-[18px] font-semibold text-[#333]">{{ claimDetailItem.name }}</h3>
+              <p class="text-[14px] text-[#888] mt-0.5">{{ formatPhone(claimDetailItem.phone) }}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span
+                v-if="claimDetailItem.source_type"
+                :class="claimDetailItem.source_type === 'resident' ? 'bg-[#E8F5E9] text-[#2E7D32]' : 'bg-[#E3F2FD] text-[#1565C0]'"
+                class="text-[12px] px-2.5 py-0.5 rounded-full font-medium"
+              >{{ claimDetailItem.source_type === 'resident' ? '상주' : '배분' }}</span>
+              <span
+                :class="claimAssignStatusClass(claimDetailItem.status)"
+                class="px-2.5 py-0.5 text-[12px] font-medium rounded-full"
+              >{{ claimAssignStatusLabel(claimDetailItem.status) }}</span>
+              <button class="ml-2 p-1 rounded-full hover:bg-[#F0F0F0] transition-colors" @click="claimDetailItem = null">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 정보 -->
+          <div class="p-6 space-y-4">
+            <div class="grid grid-cols-2 gap-4 text-[14px]">
+              <div>
+                <span class="text-[#999]">병원</span>
+                <p class="text-[#333] font-medium mt-0.5">{{ claimDetailItem.hospital?.hospital_name || '-' }}</p>
+              </div>
+              <div>
+                <span class="text-[#999]">배정일</span>
+                <p class="text-[#333] font-medium mt-0.5">{{ formatDate(claimDetailItem.created_at) }}</p>
+              </div>
+            </div>
+
+            <!-- 메모 -->
+            <div v-if="claimDetailItem.memo">
+              <span class="text-[14px] text-[#999]">메모</span>
+              <p class="text-[14px] text-[#333] mt-1 p-3 bg-[#F9F9F9] rounded-[10px] whitespace-pre-wrap">{{ claimDetailItem.memo }}</p>
+            </div>
+
+            <!-- 첨부파일 -->
+            <div v-if="claimDetailItem.files && claimDetailItem.files.length > 0">
+              <span class="text-[14px] text-[#999] mb-2 block">첨부파일 ({{ claimDetailItem.files.length }}개)</span>
+              <!-- 이미지 -->
+              <div v-if="detailImageFiles.length > 0" class="grid grid-cols-2 gap-2 mb-3">
+                <div
+                  v-for="img in detailImageFiles"
+                  :key="img.file_id"
+                  class="relative rounded-[10px] overflow-hidden bg-[#F5F5F5] aspect-[4/3] group"
+                >
+                  <img :src="img.file_download_url ?? ''" :alt="img.file_name" class="w-full h-full object-contain" />
+                  <button
+                    class="absolute bottom-2 right-2 p-1.5 rounded-full bg-[#FF6B2D] opacity-0 group-hover:opacity-100 transition-opacity"
+                    @click="downloadSingleFile(img)"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <!-- 비이미지 파일 -->
+              <div v-if="detailNonImageFiles.length > 0" class="flex flex-col gap-2">
+                <div
+                  v-for="file in detailNonImageFiles"
+                  :key="file.file_id"
+                  class="flex items-center gap-3 px-3 py-2.5 bg-[#F9F9F9] rounded-[10px]"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><polyline points="14 2 14 8 20 8" />
+                  </svg>
+                  <span class="text-[13px] text-[#555] truncate flex-1">{{ file.file_name }}</span>
+                  <span class="text-[12px] text-[#BBB] flex-shrink-0">{{ formatFileSize(file.file_size) }}</span>
+                  <button class="p-1 rounded-full hover:bg-[#EEE] transition-colors" @click="downloadSingleFile(file)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FF6B2D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <!-- 전체 다운로드 -->
+              <button
+                v-if="claimDetailItem.files.length > 1"
+                class="w-full mt-3 py-2.5 bg-[#FFF3ED] text-[#FF6B2D] text-[13px] font-medium rounded-[10px] hover:bg-[#FFE8D9] transition-colors"
+                @click="downloadClaimFiles(claimDetailItem)"
+              >
+                전체 다운로드 ({{ claimDetailItem.files.length }}개)
+              </button>
+            </div>
+
+            <!-- 액션 버튼 -->
+            <div class="flex gap-3 pt-2">
+              <button
+                v-if="!claimDetailItem.is_registered && !claimDetailItem.registered_customer_id"
+                class="flex-1 py-2.5 bg-[#4CAF50] text-white text-[14px] font-medium rounded-[12px] hover:bg-[#388E3C] transition-colors disabled:opacity-50"
+                :disabled="claimRegistering[claimDetailItem.request_id]"
+                @click="registerClaimCustomer(claimDetailItem)"
+              >
+                {{ claimRegistering[claimDetailItem.request_id] ? '등록 중...' : '고객 등록하기' }}
+              </button>
+              <button
+                v-else
+                class="flex-1 py-2.5 bg-[#F0F7F0] text-[#2E7D32] text-[14px] font-medium rounded-[12px] hover:bg-[#E0EFE0] transition-colors"
+                @click="router.push({ name: 'customer-detail', params: { id: claimDetailItem.registered_customer_id } })"
+              >
+                고객 정보 보기
+              </button>
+              <button
+                class="flex-1 py-2.5 border-2 border-[#FF6B2D] text-[#FF6B2D] text-[14px] font-medium rounded-[12px] bg-white hover:bg-[#FFF3ED] transition-colors"
+                @click="goToClaimFrom(claimDetailItem)"
+              >
+                보험 청구하기
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Teleport>
+
     <!-- 메모 수정 모달 (DB배분) -->
     <Teleport to="body">
       <div
@@ -430,6 +561,49 @@ async function handleConfirm(id: number) {
     await dbStore.confirm(id)
   } catch {
     // Error handled in store
+  }
+}
+
+// 청구배정 상세보기
+const claimDetailItem = ref<ClaimAssignment | null>(null)
+
+const IMAGE_EXTS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg']
+function isImageFile(name: string): boolean {
+  const ext = name.split('.').pop()?.toLowerCase() ?? ''
+  return IMAGE_EXTS.includes(ext)
+}
+
+const detailImageFiles = computed(() =>
+  claimDetailItem.value?.files?.filter(f => isImageFile(f.file_name)) ?? []
+)
+const detailNonImageFiles = computed(() =>
+  claimDetailItem.value?.files?.filter(f => !isImageFile(f.file_name)) ?? []
+)
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return bytes + ' B'
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB'
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB'
+}
+
+function openClaimDetail(item: ClaimAssignment) {
+  claimDetailItem.value = item
+}
+
+async function downloadSingleFile(file: { file_id: number; file_name: string; file_download_url: string | null }) {
+  try {
+    const res = await api.get(`/agent/claim-request-files/${file.file_id}/download`, { responseType: 'blob' })
+    const blob = new Blob([res.data as BlobPart])
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = file.file_name
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  } catch {
+    if (file.file_download_url) window.open(file.file_download_url, '_blank')
   }
 }
 

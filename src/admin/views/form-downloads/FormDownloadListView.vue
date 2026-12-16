@@ -27,10 +27,14 @@ const categoryLabels: Record<string, string> = {
 
 const categoryOrder = ['non-life', 'life', 'cooperative'] as const
 
+const searchQuery = ref('')
+
 const groupedItems = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase()
   const groups: Record<string, FormDownloadItem[]> = {}
   for (const cat of categoryOrder) {
-    groups[cat] = items.value.filter(i => i.category === cat)
+    const catItems = items.value.filter(i => i.category === cat)
+    groups[cat] = q ? catItems.filter(i => i.company_name.toLowerCase().includes(q)) : catItems
   }
   return groups
 })
@@ -308,12 +312,25 @@ onMounted(loadItems)
   <div class="p-6">
     <div class="flex items-center justify-between mb-6">
       <h1 class="text-[20px] font-bold text-[#333]">다운로드 파일관리</h1>
-      <button
-        class="px-4 py-2 bg-[#FF7B22] text-white rounded-lg text-[14px] font-medium hover:bg-[#E56A10] transition-colors"
-        @click="openCreateModal"
-      >
-        + 보험사 추가
-      </button>
+      <div class="flex items-center gap-3">
+        <div class="relative">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input
+            v-model="searchQuery"
+            type="text"
+            placeholder="보험사 검색"
+            class="pl-9 pr-3 py-2 border border-[#E8E8E8] rounded-lg text-[14px] text-[#333] placeholder-[#999] outline-none focus:border-[#FF7B22] transition-colors w-[200px]"
+          />
+        </div>
+        <button
+          class="px-4 py-2 bg-[#FF7B22] text-white rounded-lg text-[14px] font-medium hover:bg-[#E56A10] transition-colors"
+          @click="openCreateModal"
+        >
+          + 보험사 추가
+        </button>
+      </div>
     </div>
 
     <div v-if="loading" class="text-center py-20 text-[#999]">불러오는 중...</div>

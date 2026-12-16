@@ -414,6 +414,9 @@ export const fetchBannerSubmissions = (params?: Record<string, unknown>) =>
 export const fetchBannerSubmission = (id: number) =>
   api.get<ApiResponse<AdminBannerSubmission>>(`${BASE}/banner-submissions/${id}`)
 
+export const deleteBannerSubmission = (id: number) =>
+  api.delete(`${BASE}/banner-submissions/${id}`)
+
 // ===== Branches (지사 관리) =====
 export const fetchBranches = (params?: Record<string, unknown>) =>
   api.get<ApiResponse<BranchData[]>>(`${BASE}/branches`, { params })

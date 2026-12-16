@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { fetchPartners, fetchBannerSubmissions } from '../../services/adminApi'
+import { fetchPartners, fetchBannerSubmissions, deleteBannerSubmission } from '../../services/adminApi'
 import type { AdminPartner, AdminBannerSubmission } from '../../types'
 import { useAuthStore } from '../../stores/authStore'
 
@@ -105,6 +105,21 @@ function formatFormValue(key: string, val: unknown): string {
   return String(val)
 }
 
+const deleting = ref(false)
+
+async function handleDelete(id: number) {
+  if (deleting.value) return
+  deleting.value = true
+  try {
+    await deleteBannerSubmission(id)
+    submissions.value = submissions.value.filter(s => s.submission_id !== id)
+    totalCount.value--
+    if (selectedSubmission.value?.submission_id === id) selectedSubmission.value = null
+  } catch { /* silent */ } finally {
+    deleting.value = false
+  }
+}
+
 const pages = computed(() => {
   const arr: number[] = []
   const start = Math.max(1, currentPage.value - 2)
@@ -169,6 +184,7 @@ const pages = computed(() => {
             <th class="text-left px-4 py-3 font-medium text-[#777]">설계사명</th>
             <th class="text-left px-4 py-3 font-medium text-[#777]">연락처</th>
             <th class="text-center px-4 py-3 font-medium text-[#777]">상세</th>
+            <th class="text-center px-4 py-3 font-medium text-[#777] w-20">삭제</th>
           </tr>
         </thead>
         <tbody>
@@ -192,6 +208,15 @@ const pages = computed(() => {
             <td class="px-4 py-3 text-center">
               <button class="p-1.5 hover:bg-[#F0F0F0] rounded-lg text-[#777] hover:text-[#333]" @click="openDetail(s)">
                 <span class="material-symbols-outlined text-[18px]">visibility</span>
+              </button>
+            </td>
+            <td class="px-4 py-3 text-center">
+              <button
+                class="p-1.5 hover:bg-red-50 rounded-lg text-[#CCC] hover:text-red-500 transition-colors disabled:opacity-30"
+                :disabled="deleting"
+                @click="handleDelete(s.submission_id)"
+              >
+                <span class="material-symbols-outlined text-[18px]">delete</span>
               </button>
             </td>
           </tr>
