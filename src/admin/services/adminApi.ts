@@ -357,6 +357,7 @@ export interface PopupNoticeItem {
   end_date: string
   sort_order: number
   is_active: boolean
+  branch_ids: number[] | null
   created_at: string
   updated_at: string
 }

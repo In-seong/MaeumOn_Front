@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { fetchPopupNotices, createPopupNotice, updatePopupNotice, deletePopupNotice } from '../../services/adminApi'
-import type { PopupNoticeItem } from '../../services/adminApi'
+import { fetchPopupNotices, createPopupNotice, updatePopupNotice, deletePopupNotice, fetchBranches } from '../../services/adminApi'
+import type { PopupNoticeItem, BranchData } from '../../services/adminApi'
 
 const notices = ref<PopupNoticeItem[]>([])
+const branches = ref<BranchData[]>([])
 const loading = ref(false)
 const showForm = ref(false)
 const editingId = ref<number | null>(null)
@@ -15,13 +16,20 @@ const form = ref({
   end_date: '',
   sort_order: 0,
   is_active: true,
+  branch_ids: [] as number[],
 })
 const imageFile = ref<File | null>(null)
 const imagePreview = ref<string | null>(null)
 const existingPreview = ref<string | null>(null)
 const saving = ref(false)
 
-onMounted(() => loadNotices())
+onMounted(async () => {
+  try {
+    const res = await fetchBranches()
+    branches.value = res.data.data
+  } catch { /* ignore */ }
+  loadNotices()
+})
 
 async function loadNotices() {
   loading.value = true
@@ -37,7 +45,7 @@ async function loadNotices() {
 
 function openAdd() {
   editingId.value = null
-  form.value = { title: '', link_url: '', start_date: '', end_date: '', sort_order: 0, is_active: true }
+  form.value = { title: '', link_url: '', start_date: '', end_date: '', sort_order: 0, is_active: true, branch_ids: [] }
   imageFile.value = null
   imagePreview.value = null
   existingPreview.value = null
@@ -53,11 +61,20 @@ function openEdit(n: PopupNoticeItem) {
     end_date: n.end_date,
     sort_order: n.sort_order,
     is_active: n.is_active,
+    branch_ids: n.branch_ids ?? [],
   }
   imageFile.value = null
   imagePreview.value = null
   existingPreview.value = n.image_url
   showForm.value = true
+}
+
+function getBranchNames(ids: number[] | null): string {
+  if (!ids || ids.length === 0) return '전체'
+  return ids.map(id => {
+    const b = branches.value.find(br => br.branch_id === id)
+    return b ? b.branch_name : String(id)
+  }).join(', ')
 }
 
 function onFileChange(e: Event) {
@@ -94,6 +111,7 @@ async function save() {
     fd.append('is_active', form.value.is_active ? '1' : '0')
     if (form.value.link_url) fd.append('link_url', form.value.link_url)
     if (imageFile.value) fd.append('image', imageFile.value)
+    fd.append('branch_ids', form.value.branch_ids.length > 0 ? JSON.stringify(form.value.branch_ids) : '')
 
     if (editingId.value) {
       await updatePopupNotice(editingId.value, fd)
@@ -147,6 +165,7 @@ async function remove(id: number) {
           <th class="py-3 px-3 w-24">미리보기</th>
           <th class="py-3 px-3 w-28">시작일</th>
           <th class="py-3 px-3 w-28">종료일</th>
+          <th class="py-3 px-3 w-28">노출 지사</th>
           <th class="py-3 px-3 w-20 text-center">상태</th>
           <th class="py-3 px-3 w-28 text-center">관리</th>
         </tr>
@@ -161,6 +180,7 @@ async function remove(id: number) {
           </td>
           <td class="py-3 px-3 text-gray-500">{{ formatDate(n.start_date) }}</td>
           <td class="py-3 px-3 text-gray-500">{{ formatDate(n.end_date) }}</td>
+          <td class="py-3 px-3 text-gray-500 text-xs">{{ getBranchNames(n.branch_ids) }}</td>
           <td class="py-3 px-3 text-center">
             <span
               class="text-[11px] px-2 py-0.5 rounded-full"
@@ -214,6 +234,27 @@ async function remove(id: number) {
               <label class="block text-sm font-medium text-gray-600 mb-1">종료일</label>
               <input v-model="form.end_date" type="date" class="w-full border rounded-lg px-3 py-2 text-sm" />
             </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-600 mb-1">노출 지사</label>
+            <div class="flex flex-wrap gap-2">
+              <label
+                v-for="b in branches" :key="b.branch_id"
+                class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-sm cursor-pointer"
+                :class="form.branch_ids.includes(b.branch_id) ? 'bg-blue-50 border-blue-400 text-blue-700' : 'border-gray-200 text-gray-500'"
+              >
+                <input
+                  type="checkbox"
+                  :value="b.branch_id"
+                  :checked="form.branch_ids.includes(b.branch_id)"
+                  class="sr-only"
+                  @change="form.branch_ids.includes(b.branch_id) ? form.branch_ids = form.branch_ids.filter(id => id !== b.branch_id) : form.branch_ids.push(b.branch_id)"
+                />
+                {{ b.branch_name }}
+              </label>
+            </div>
+            <p class="text-xs text-gray-400 mt-1">선택하지 않으면 전체 지사에 노출됩니다</p>
           </div>
 
           <div class="flex gap-4">
