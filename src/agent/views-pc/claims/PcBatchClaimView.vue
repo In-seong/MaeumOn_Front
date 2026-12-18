@@ -295,7 +295,7 @@
           <div v-else-if="currentStep === 7" class="space-y-4">
             <div class="bg-white rounded-xl border border-[#E8E8E8] p-6">
               <p class="text-[18px] font-bold text-[#1A1A1A] mb-1">공통 서류</p>
-              <p class="text-[13px] text-[#6B7280] mb-4">전체 보험사에 동일하게 첨부됩니다 (최대 20장, 파일당 20MB)</p>
+              <p class="text-[13px] text-[#6B7280] mb-4">전체 보험사에 동일하게 첨부됩니다</p>
 
               <label class="flex items-center justify-center gap-2 h-[52px] border-2 border-dashed border-[#E5E5E5] rounded-[12px] cursor-pointer hover:border-[#FF6B2D] transition-colors mb-4">
                 <span class="material-symbols-outlined text-[20px] text-[#6B7280]">add_photo_alternate</span>
