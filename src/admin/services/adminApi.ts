@@ -293,6 +293,12 @@ export const fetchAdminReservations = (params?: Record<string, unknown>) =>
 export const updateAdminReservationStatus = (id: number, status: string) =>
   api.put<ApiResponse<AdminReservation>>(`${BASE}/reservations/${id}/status`, { status })
 
+export const exportAdminReservations = (params?: Record<string, string>) => {
+  const query = new URLSearchParams(params).toString()
+  const baseUrl = api.defaults.baseURL ?? ''
+  window.location.href = `${baseUrl}${BASE}/reservations/export${query ? '?' + query : ''}`
+}
+
 // ===== Hospital Portal (병원 포털 API) =====
 export const hospitalPortalLogin = (username: string, password: string) =>
   api.post<ApiResponse<{ token: string; account_name: string; hospital_id?: number; center_id?: number }>>('/hospital-portal/login', { username, password })

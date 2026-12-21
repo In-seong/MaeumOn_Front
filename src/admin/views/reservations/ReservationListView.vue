@@ -2,6 +2,13 @@
   <div>
     <div class="flex items-center justify-between mb-6">
       <h1 class="text-[22px] font-bold text-[#222]">예약 관리</h1>
+      <button
+        class="flex items-center gap-1.5 px-4 py-2 bg-[#2E7D32] text-white rounded-lg text-[14px] font-medium hover:bg-[#1B5E20] transition-colors"
+        @click="downloadExcel"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        엑셀 다운로드
+      </button>
     </div>
 
     <!-- 필터 -->
@@ -107,7 +114,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { fetchAdminReservations, updateAdminReservationStatus } from '@admin/services/adminApi'
+import { fetchAdminReservations, updateAdminReservationStatus, exportAdminReservations } from '@admin/services/adminApi'
 import { useSortable } from '../../composables/useSortable'
 import type { AdminReservation } from '@admin/types'
 
@@ -188,6 +195,15 @@ async function changeStatus(id: number, status: string) {
 function statusLabel(status: string): string {
   const map: Record<string, string> = { pending: '대기', confirmed: '확정', completed: '완료', cancelled: '취소' }
   return map[status] ?? status
+}
+
+function downloadExcel() {
+  const params: Record<string, string> = {}
+  if (filters.status) params.status = filters.status
+  if (filters.reservation_type) params.reservation_type = filters.reservation_type
+  if (filters.date) params.date = filters.date
+  if (filters.search) params.search = filters.search
+  exportAdminReservations(params)
 }
 
 function statusClass(status: string): string {
