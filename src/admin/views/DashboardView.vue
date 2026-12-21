@@ -177,7 +177,7 @@ onMounted(async () => {
           <!-- KPI 메인 카드: 신규 계약 · DB 전환률 -->
           <div class="bg-white p-5 mb-4 rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.06)] cursor-pointer hover:opacity-90 transition" @click="router.push('/performance')">
             <p class="text-[13px] text-[#999] mb-1">신규 계약 · DB 전환률</p>
-            <p class="text-[28px] font-bold leading-tight text-[#C47A20]">
+            <p class="text-[28px] font-bold leading-tight text-[#333]">
               {{ formatAmount(dashboard.kpi.contract_amount) }}<span class="text-[16px] font-normal">원</span>
             </p>
             <div class="mt-3 h-[12px] rounded-full overflow-hidden flex">
@@ -191,7 +191,7 @@ onMounted(async () => {
             </div>
             <div class="flex justify-between mt-2 text-[12px] text-[#999]">
               <span>DB {{ dashboard.kpi.db_count }}건 중 계약 {{ dashboard.kpi.contract_count }}건</span>
-              <span class="text-[#E8A838] font-bold">체결률 {{ dashboard.kpi.conversion_rate }}%</span>
+              <span class="text-[#333] font-bold">체결률 {{ dashboard.kpi.conversion_rate }}%</span>
             </div>
           </div>
 
