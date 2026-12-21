@@ -656,3 +656,36 @@ export function submitBannerForm(data: {
 }) {
   return api.post(`${BASE}/banner-submissions`, data)
 }
+
+// ── 병원 예약 ──
+export function fetchHospitals(params?: { search?: string }) {
+  return api.get(`${BASE}/hospitals`, { params })
+}
+
+export function fetchHospitalDetail(id: number) {
+  return api.get(`${BASE}/hospitals/${id}`)
+}
+
+export function fetchAvailableSlots(hospitalId: number, date: string) {
+  return api.get(`${BASE}/hospitals/${hospitalId}/slots`, { params: { date } })
+}
+
+export function createReservation(data: {
+  hospital_id: number
+  customer_id?: number
+  patient_name: string
+  patient_phone: string
+  reservation_date: string
+  reservation_time: string
+  memo?: string
+}) {
+  return api.post(`${BASE}/reservations`, data)
+}
+
+export function fetchMyReservations(params?: { status?: string; per_page?: number; page?: number }) {
+  return api.get(`${BASE}/reservations`, { params })
+}
+
+export function cancelReservation(id: number) {
+  return api.put(`${BASE}/reservations/${id}/cancel`)
+}

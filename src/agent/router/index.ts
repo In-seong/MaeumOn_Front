@@ -295,6 +295,33 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/hospitals',
+      name: 'hospital-list',
+      component: adaptiveView(
+        () => import('../views/hospitals/HospitalListView.vue'),
+        () => import('../views-pc/hospitals/PcHospitalListView.vue')
+      ),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/hospitals/:id',
+      name: 'hospital-detail',
+      component: adaptiveView(
+        () => import('../views/hospitals/HospitalDetailView.vue'),
+        () => import('../views-pc/hospitals/PcHospitalDetailView.vue')
+      ),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/my-reservations',
+      name: 'my-reservations',
+      component: adaptiveView(
+        () => import('../views/hospitals/MyReservationsView.vue'),
+        () => import('../views-pc/hospitals/PcMyReservationsView.vue')
+      ),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/banner-submission/:bannerId',
       name: 'banner-submission',
       component: () => import('../views/banner-submission/BannerSubmissionView.vue'),

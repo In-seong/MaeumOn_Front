@@ -71,6 +71,15 @@ const navGroups = computed<NavGroup[]>(() => {
   }
   groups.push({ title: '업무 관리', collapsible: true, items: taskItems })
 
+  groups.push({
+    title: '병원 예약',
+    collapsible: true,
+    items: [
+      { label: '제휴 병원', icon: 'local_hospital', to: '/hospitals' },
+      { label: '내 예약 관리', icon: 'event_note', to: '/my-reservations' },
+    ],
+  })
+
   const etcItems: NavItem[] = [
     { label: '통계', icon: 'bar_chart', to: '/statistics' },
   ]
