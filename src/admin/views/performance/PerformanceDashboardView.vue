@@ -281,7 +281,7 @@
 import { ref, computed, reactive, onMounted, watch } from 'vue'
 import { usePerformanceStore } from '../../stores/performanceStore'
 import { useBranchStore } from '../../stores/branchStore'
-import { fetchPerformanceDetails } from '../../services/adminApi'
+import { fetchPerformanceDetails, fetchAgentPerformances } from '../../services/adminApi'
 import { exportToExcel } from '@shared/utils/exportExcel'
 import { useDateRange } from '../../composables/useDateRange'
 import type { AgentPerformance } from '../../types'
@@ -405,17 +405,24 @@ function assignmentTypeBadge(type: string): string {
 
 const excelLoading = ref(false)
 
-function downloadExcel() {
+async function downloadExcel() {
   excelLoading.value = true
   try {
-    const rows = sortedAgentPerformances.value.map(a => ({
+    const response = await fetchAgentPerformances({
+      date_from: dateFrom.value,
+      date_to: dateTo.value,
+      per_page: 500,
+      sort_by: sortField.value,
+      sort_dir: sortDirection.value,
+      ...branchStore.getBranchParam(),
+    })
+    const allAgents = response.data.data.data as AgentPerformance[]
+    const rows = allAgents.map(a => ({
       agent_name: a.agent_name,
       db_assigned_count: a.db_assigned_count,
       contract_count: a.contract_count,
       contract_amount: formatAmount(a.contract_amount),
-      processing_rate: a.db_assigned_count > 0
-        ? ((a.consultation_count / a.db_assigned_count) * 100).toFixed(1) + '%'
-        : '0%',
+      consultation_count: a.consultation_count,
       conversion_rate: a.db_assigned_count > 0
         ? ((a.contract_count / a.db_assigned_count) * 100).toFixed(1) + '%'
         : '0%',
@@ -426,7 +433,7 @@ function downloadExcel() {
       { key: 'db_assigned_count', label: 'DB 배분' },
       { key: 'contract_count', label: '계약 건수' },
       { key: 'contract_amount', label: '계약 금액' },
-      { key: 'processing_rate', label: 'DB 처리율' },
+      { key: 'consultation_count', label: '상담 건수' },
       { key: 'conversion_rate', label: '전환율' },
     ], '실적현황')
   } catch {
