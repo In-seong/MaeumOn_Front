@@ -36,6 +36,19 @@
         <option value="3">3차</option>
         <option value="4">4차</option>
       </select>
+      <div class="flex items-center gap-1.5">
+        <input
+          v-model="filterDateFrom"
+          type="date"
+          class="bg-white border border-[#E0E0E0] rounded-[8px] px-3 py-2 text-[13px] text-[#333] outline-none focus:border-[#FF6B2D]"
+        />
+        <span class="text-[13px] text-[#999]">~</span>
+        <input
+          v-model="filterDateTo"
+          type="date"
+          class="bg-white border border-[#E0E0E0] rounded-[8px] px-3 py-2 text-[13px] text-[#333] outline-none focus:border-[#FF6B2D]"
+        />
+      </div>
       <button
         @click="loadData"
         class="px-4 py-2 bg-[#FF6B2D] text-white rounded-[8px] text-[13px] font-medium hover:bg-[#E55D1E] transition-colors"
@@ -121,6 +134,8 @@ const rows = ref<Record<string, any>[]>([])
 const agents = ref<{ agent_id: string; name: string }[]>([])
 const filterAgent = ref('')
 const filterRound = ref('')
+const filterDateFrom = ref('')
+const filterDateTo = ref('')
 
 const roundColors = ['#FFD4B8', '#FFB380', '#FF8C40', '#FF6B2D']
 
@@ -161,6 +176,8 @@ async function loadData() {
   try {
     const params: Record<string, any> = {}
     if (filterAgent.value) params.agent_id = filterAgent.value
+    if (filterDateFrom.value) params.date_from = filterDateFrom.value
+    if (filterDateTo.value) params.date_to = filterDateTo.value
     const res = await exportMeetings(params)
     let data = res.data.data || []
     if (filterRound.value) {
