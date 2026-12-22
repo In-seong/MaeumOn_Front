@@ -512,7 +512,7 @@
       </div>
     </div>
 
-    <!-- 고객 상세보기 모달 -->
+    <!-- 고객 상세보기 모달 (편집 가능) -->
     <div v-if="detailCustomer" class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" @click.self="detailCustomer = null">
       <div class="bg-white rounded-[16px] w-full max-w-[420px] max-h-[80vh] overflow-y-auto">
         <div class="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
@@ -520,43 +520,56 @@
           <button @click="detailCustomer = null" class="text-[#888] hover:text-[#333] text-[22px]">&times;</button>
         </div>
         <div class="px-5 py-4 space-y-3">
-          <div class="flex justify-between text-[13px]">
-            <span class="text-[#999]">이름</span>
-            <span class="text-[#333] font-medium">{{ detailCustomer.name }}</span>
+          <div class="text-[13px]">
+            <label class="text-[#999] block mb-1">이름</label>
+            <input v-model="editCustomerForm.name" type="text" class="w-full border border-[#E8E8E8] rounded-[8px] px-3 py-2 text-[13px] text-[#333] focus:outline-none focus:border-[#FF7B22]" />
           </div>
-          <div class="flex justify-between text-[13px]">
-            <span class="text-[#999]">전화번호</span>
-            <span class="text-[#333]">{{ formatPhone(detailCustomer.phone) }}</span>
+          <div class="text-[13px]">
+            <label class="text-[#999] block mb-1">전화번호</label>
+            <input v-model="editCustomerForm.phone" type="text" class="w-full border border-[#E8E8E8] rounded-[8px] px-3 py-2 text-[13px] text-[#333] focus:outline-none focus:border-[#FF7B22]" />
           </div>
-          <div v-if="detailCustomer.gender" class="flex justify-between text-[13px]">
-            <span class="text-[#999]">성별</span>
-            <span class="text-[#333]">{{ detailCustomer.gender === 'M' ? '남성' : detailCustomer.gender === 'F' ? '여성' : detailCustomer.gender }}</span>
+          <div class="text-[13px]">
+            <label class="text-[#999] block mb-1">성별</label>
+            <select v-model="editCustomerForm.gender" class="w-full border border-[#E8E8E8] rounded-[8px] px-3 py-2 text-[13px] text-[#333] focus:outline-none focus:border-[#FF7B22]">
+              <option value="">미지정</option>
+              <option value="M">남성</option>
+              <option value="F">여성</option>
+            </select>
           </div>
-          <div v-if="detailCustomer.birth_date" class="flex justify-between text-[13px]">
-            <span class="text-[#999]">생년월일</span>
-            <span class="text-[#333]">{{ detailCustomer.birth_date }}</span>
+          <div class="text-[13px]">
+            <label class="text-[#999] block mb-1">생년월일</label>
+            <input v-model="editCustomerForm.birth_date" type="date" class="w-full border border-[#E8E8E8] rounded-[8px] px-3 py-2 text-[13px] text-[#333] focus:outline-none focus:border-[#FF7B22]" />
           </div>
-          <div v-if="detailCustomer.address" class="flex justify-between text-[13px]">
-            <span class="text-[#999]">주소</span>
-            <span class="text-[#333] text-right max-w-[60%]">{{ detailCustomer.address }}{{ detailCustomer.detailed_address ? ' ' + detailCustomer.detailed_address : '' }}</span>
+          <div class="text-[13px]">
+            <label class="text-[#999] block mb-1">주소</label>
+            <input v-model="editCustomerForm.address" type="text" class="w-full border border-[#E8E8E8] rounded-[8px] px-3 py-2 text-[13px] text-[#333] focus:outline-none focus:border-[#FF7B22]" placeholder="주소" />
           </div>
-          <div v-if="detailCustomer.job" class="flex justify-between text-[13px]">
-            <span class="text-[#999]">직업</span>
-            <span class="text-[#333]">{{ detailCustomer.job }}</span>
+          <div class="text-[13px]">
+            <label class="text-[#999] block mb-1">상세주소</label>
+            <input v-model="editCustomerForm.detailed_address" type="text" class="w-full border border-[#E8E8E8] rounded-[8px] px-3 py-2 text-[13px] text-[#333] focus:outline-none focus:border-[#FF7B22]" placeholder="상세주소" />
           </div>
-          <div v-if="detailCustomer.email" class="flex justify-between text-[13px]">
-            <span class="text-[#999]">이메일</span>
-            <span class="text-[#333]">{{ detailCustomer.email }}</span>
+          <div class="text-[13px]">
+            <label class="text-[#999] block mb-1">직업</label>
+            <input v-model="editCustomerForm.job" type="text" class="w-full border border-[#E8E8E8] rounded-[8px] px-3 py-2 text-[13px] text-[#333] focus:outline-none focus:border-[#FF7B22]" />
+          </div>
+          <div class="text-[13px]">
+            <label class="text-[#999] block mb-1">이메일</label>
+            <input v-model="editCustomerForm.email" type="email" class="w-full border border-[#E8E8E8] rounded-[8px] px-3 py-2 text-[13px] text-[#333] focus:outline-none focus:border-[#FF7B22]" />
           </div>
           <div v-if="detailCustomer.created_at" class="flex justify-between text-[13px]">
             <span class="text-[#999]">등록일</span>
             <span class="text-[#333]">{{ detailCustomer.created_at?.slice(0, 10) }}</span>
           </div>
         </div>
+        <div class="px-5 py-4 border-t border-[#E8E8E8]">
+          <button @click="saveCustomerDetail" :disabled="savingCustomer" class="w-full py-2.5 bg-[#FF7B22] text-white rounded-[8px] text-[14px] font-medium hover:bg-[#E56B1A] disabled:opacity-50 transition-colors">
+            {{ savingCustomer ? '저장 중...' : '저장' }}
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- 청구 신청 상세보기 모달 -->
+    <!-- 청구 신청 상세보기 모달 (편집 가능) -->
     <div v-if="detailClaim" class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" @click.self="detailClaim = null">
       <div class="bg-white rounded-[16px] w-full max-w-[420px] max-h-[80vh] overflow-y-auto">
         <div class="flex items-center justify-between px-5 py-4 border-b border-[#E8E8E8]">
@@ -568,13 +581,13 @@
           <p class="mt-2 text-[13px] text-[#999]">로딩 중...</p>
         </div>
         <div v-else class="px-5 py-4 space-y-3">
-          <div class="flex justify-between text-[13px]">
-            <span class="text-[#999]">신청자</span>
-            <span class="text-[#333] font-medium">{{ detailClaim.name }}</span>
+          <div class="text-[13px]">
+            <label class="text-[#999] block mb-1">신청자</label>
+            <input v-model="editClaimForm.name" type="text" class="w-full border border-[#E8E8E8] rounded-[8px] px-3 py-2 text-[13px] text-[#333] focus:outline-none focus:border-[#FF7B22]" />
           </div>
-          <div class="flex justify-between text-[13px]">
-            <span class="text-[#999]">전화번호</span>
-            <span class="text-[#333]">{{ formatPhone(detailClaim.phone) }}</span>
+          <div class="text-[13px]">
+            <label class="text-[#999] block mb-1">전화번호</label>
+            <input v-model="editClaimForm.phone" type="text" class="w-full border border-[#E8E8E8] rounded-[8px] px-3 py-2 text-[13px] text-[#333] focus:outline-none focus:border-[#FF7B22]" />
           </div>
           <div v-if="detailClaim.hospital" class="flex justify-between text-[13px]">
             <span class="text-[#999]">병원</span>
@@ -588,9 +601,9 @@
             <span class="text-[#999]">예상 담당 설계사</span>
             <span class="text-[#333]">{{ detailClaim.matched_agent.name }}</span>
           </div>
-          <div v-if="detailClaim.memo" class="text-[13px]">
-            <p class="text-[#999] mb-1">메모</p>
-            <p class="text-[#333] bg-[#F8F8F8] rounded-[8px] px-3 py-2 whitespace-pre-wrap">{{ detailClaim.memo }}</p>
+          <div class="text-[13px]">
+            <label class="text-[#999] block mb-1">메모</label>
+            <textarea v-model="editClaimForm.memo" rows="3" class="w-full border border-[#E8E8E8] rounded-[8px] px-3 py-2 text-[13px] text-[#333] focus:outline-none focus:border-[#FF7B22] resize-none" placeholder="메모 입력"></textarea>
           </div>
           <div v-if="detailClaim.created_at" class="flex justify-between text-[13px]">
             <span class="text-[#999]">신청일</span>
@@ -616,6 +629,11 @@
             </div>
           </div>
         </div>
+        <div v-if="!detailLoading" class="px-5 py-4 border-t border-[#E8E8E8]">
+          <button @click="saveClaimDetail" :disabled="savingClaim" class="w-full py-2.5 bg-[#FF7B22] text-white rounded-[8px] text-[14px] font-medium hover:bg-[#E56B1A] disabled:opacity-50 transition-colors">
+            {{ savingClaim ? '저장 중...' : '저장' }}
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -626,7 +644,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAssignmentStore } from '../../stores/assignmentStore'
 import { useBranchStore } from '../../stores/branchStore'
-import { createCustomer, fetchAdminClaimRequest, fetchAdminHospitals, deleteCustomer, deleteClaimRequest } from '../../services/adminApi'
+import { createCustomer, fetchAdminClaimRequest, fetchAdminHospitals, deleteCustomer, deleteClaimRequest, updateCustomer, updateClaimRequest } from '../../services/adminApi'
 import type { AdminCustomer, AdminClaimRequest, AdminHospital } from '../../types'
 
 const router = useRouter()
@@ -663,6 +681,10 @@ const hospitalDropdownRef = ref<HTMLElement | null>(null)
 const detailCustomer = ref<AdminCustomer | null>(null)
 const detailClaim = ref<AdminClaimRequest | null>(null)
 const detailLoading = ref(false)
+const savingCustomer = ref(false)
+const savingClaim = ref(false)
+const editCustomerForm = ref({ name: '', phone: '', gender: '', birth_date: '', address: '', detailed_address: '', job: '', email: '' })
+const editClaimForm = ref({ name: '', phone: '', memo: '' })
 
 let searchTimeout: ReturnType<typeof setTimeout>
 
@@ -861,6 +883,16 @@ function formatDate(dateStr?: string): string {
 
 function showCustomerDetail(customer: AdminCustomer) {
   detailCustomer.value = customer
+  editCustomerForm.value = {
+    name: customer.name || '',
+    phone: customer.phone || '',
+    gender: customer.gender || '',
+    birth_date: customer.birth_date || '',
+    address: customer.address || '',
+    detailed_address: customer.detailed_address || '',
+    job: customer.job || '',
+    email: customer.email || '',
+  }
 }
 
 async function showClaimDetail(requestId: number) {
@@ -869,10 +901,53 @@ async function showClaimDetail(requestId: number) {
   try {
     const res = await fetchAdminClaimRequest(requestId)
     detailClaim.value = res.data.data
+    editClaimForm.value = {
+      name: res.data.data.name || '',
+      phone: res.data.data.phone || '',
+      memo: res.data.data.memo || '',
+    }
   } catch {
     detailClaim.value = null
   } finally {
     detailLoading.value = false
+  }
+}
+
+async function saveCustomerDetail() {
+  if (!detailCustomer.value) return
+  savingCustomer.value = true
+  try {
+    await updateCustomer(detailCustomer.value.customer_id, editCustomerForm.value)
+    Object.assign(detailCustomer.value, editCustomerForm.value)
+    const idx = store.unassignedCustomers.findIndex(c => c.customer_id === detailCustomer.value?.customer_id)
+    if (idx !== -1) {
+      const target = store.unassignedCustomers[idx]
+      if (target) Object.assign(target, editCustomerForm.value)
+    }
+    detailCustomer.value = null
+  } catch {
+    alert('저장에 실패했습니다.')
+  } finally {
+    savingCustomer.value = false
+  }
+}
+
+async function saveClaimDetail() {
+  if (!detailClaim.value?.request_id) return
+  savingClaim.value = true
+  try {
+    await updateClaimRequest(detailClaim.value.request_id, editClaimForm.value)
+    Object.assign(detailClaim.value, editClaimForm.value)
+    const idx = store.unassignedClaimRequests.findIndex(c => c.request_id === detailClaim.value?.request_id)
+    if (idx !== -1) {
+      const target = store.unassignedClaimRequests[idx]
+      if (target) Object.assign(target, editClaimForm.value)
+    }
+    detailClaim.value = null
+  } catch {
+    alert('저장에 실패했습니다.')
+  } finally {
+    savingClaim.value = false
   }
 }
 

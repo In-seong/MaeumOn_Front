@@ -275,6 +275,9 @@ export const fetchAdminClaimRequest = (id: number) =>
 export const assignClaimRequest = (id: number, agentId: string) =>
   api.put<ApiResponse<AdminClaimRequest>>(`${BASE}/claim-requests/${id}/assign`, { agent_id: agentId })
 
+export const updateClaimRequest = (id: number, data: Record<string, unknown>) =>
+  api.put<ApiResponse<AdminClaimRequest>>(`${BASE}/claim-requests/${id}/update`, data)
+
 export const updateClaimRequestStatus = (id: number, status: string) =>
   api.put<ApiResponse<AdminClaimRequest>>(`${BASE}/claim-requests/${id}/status`, { status })
 
