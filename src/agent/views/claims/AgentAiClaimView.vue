@@ -3,7 +3,7 @@
     <div class="w-full max-w-[402px] h-screen relative bg-[#F4F5F7]">
       <BackHeader title="AI 간편 청구" :custom-back="true" @back="handleBack" />
 
-      <main class="px-5 py-4 pb-24 overflow-y-auto" :style="{ height: 'calc(100dvh - 56px)' }">
+      <main class="px-5 py-4 pb-40 overflow-y-auto" :style="{ height: 'calc(100dvh - 56px)' }">
 
         <!-- 스텝 인디케이터 -->
         <div class="flex items-center justify-between mb-4 px-2">
@@ -348,8 +348,8 @@
         </div>
       </main>
 
-      <!-- 하단 고정 버튼 -->
-      <div class="absolute bottom-0 left-0 right-0 p-5 bg-gradient-to-t from-[#F4F5F7] via-[#F4F5F7] to-transparent pt-8">
+      <!-- 하단 고정 버튼 (바텀 내비 위로) -->
+      <div class="absolute bottom-[75px] left-0 right-0 p-5 bg-gradient-to-t from-[#F4F5F7] via-[#F4F5F7] to-transparent pt-8">
         <div class="flex gap-3">
           <button
             v-if="step > 0 && step < 4"
