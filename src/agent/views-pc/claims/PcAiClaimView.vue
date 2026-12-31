@@ -501,6 +501,50 @@ function getMergedOcrData(): Record<string, string> {
       if (val && !merged[stdCode]) merged[stdCode] = val
     }
   }
+  // 청구일자 = 오늘
+  const today = new Date()
+  const yyyy = today.getFullYear()
+  const mm = String(today.getMonth() + 1).padStart(2, '0')
+  const dd = String(today.getDate()).padStart(2, '0')
+  if (!merged['CLAIM_DATE']) merged['CLAIM_DATE'] = `${yyyy}-${mm}-${dd}`
+  // 사고경위 자동 생성
+  if (!merged['ACCIDENT_DESCRIPTION']) {
+    const parts: string[] = []
+    if (merged['DIAGNOSIS']) parts.push(`${merged['DIAGNOSIS']}으로 인해`)
+    if (merged['HOSPITAL_NAME']) parts.push(`${merged['HOSPITAL_NAME']}에서`)
+    if (merged['TREATMENT_START_DATE'] && merged['TREATMENT_END_DATE']) {
+      parts.push(`${merged['TREATMENT_START_DATE']} ~ ${merged['TREATMENT_END_DATE']} 기간 동안 치료받음.`)
+    } else if (merged['TREATMENT_START_DATE']) {
+      parts.push(`${merged['TREATMENT_START_DATE']}부터 치료받음.`)
+    } else if (merged['ADMISSION_DATE'] && merged['DISCHARGE_DATE']) {
+      parts.push(`${merged['ADMISSION_DATE']} ~ ${merged['DISCHARGE_DATE']} 기간 동안 입원 치료받음.`)
+    } else if (merged['ACCIDENT_DATE']) {
+      parts.push(`${merged['ACCIDENT_DATE']}에 치료받음.`)
+    }
+    if (parts.length > 0) merged['ACCIDENT_DESCRIPTION'] = parts.join(' ')
+  }
+  // 본인 청구 시 피보험자 이름으로 관련 필드 자동 채움
+  const name = merged['INSURED_NAME']
+  if (name) {
+    if (!merged['BENEFICIARY_NAME']) merged['BENEFICIARY_NAME'] = name
+    if (!merged['CONTRACTOR_NAME']) merged['CONTRACTOR_NAME'] = name
+    if (!merged['ACCOUNT_HOLDER']) merged['ACCOUNT_HOLDER'] = name
+    if (!merged['CLAIMANT_NAME']) merged['CLAIMANT_NAME'] = name
+    if (!merged['SELF_NAME']) merged['SELF_NAME'] = name
+  }
+  // 피보험자 주민번호로 관련 필드 자동 채움
+  const rrn = merged['INSURED_RRN']
+  if (rrn) {
+    if (!merged['CONTRACTOR_RRN']) merged['CONTRACTOR_RRN'] = rrn
+    if (!merged['BENEFICIARY_RRN']) merged['BENEFICIARY_RRN'] = rrn
+    if (!merged['ACCOUNT_HOLDER_RRN']) merged['ACCOUNT_HOLDER_RRN'] = rrn
+    const rrnParts = rrn.split('-')
+    const front = rrnParts[0]
+    if (front) {
+      if (!merged['INSURED_RRN_FRONT']) merged['INSURED_RRN_FRONT'] = front
+      if (!merged['BENEFICIARY_RRN_FRONT']) merged['BENEFICIARY_RRN_FRONT'] = front
+    }
+  }
   return merged
 }
 
