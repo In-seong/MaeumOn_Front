@@ -264,6 +264,28 @@
                 </template>
               </div>
             </details>
+
+            <!-- 동의 항목 -->
+            <div v-if="consentFields.length > 0" class="bg-white rounded-[16px] p-5 mb-4 shadow-[0_0_8px_rgba(0,0,0,0.04)]">
+              <h3 class="text-[14px] font-semibold text-[#333] mb-3">동의 항목 <span class="text-[#FF0000]">*</span></h3>
+              <div class="flex flex-col gap-2.5">
+                <label
+                  v-for="field in consentFields"
+                  :key="field.form_field_id"
+                  class="flex items-center gap-3 p-3 rounded-[10px] cursor-pointer transition-colors"
+                  :class="claimStore.fieldValues[field.form_field_id] ? 'bg-[#F0FDF4] border border-[#86EFAC]' : 'bg-[#F9FAFB] border border-[#E5E7EB]'"
+                  @click="toggleConsent(field)"
+                >
+                  <div
+                    class="w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors"
+                    :class="claimStore.fieldValues[field.form_field_id] ? 'bg-[#22C55E] border-[#22C55E]' : 'border-[#D1D5DB] bg-white'"
+                  >
+                    <svg v-if="claimStore.fieldValues[field.form_field_id]" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                  </div>
+                  <span class="text-[13px] text-[#333]">{{ field.field_label }}</span>
+                </label>
+              </div>
+            </div>
           </template>
         </template>
 
@@ -560,6 +582,18 @@ const displayFields = computed(() => {
   })
 })
 
+const consentFields = computed(() => {
+  const seen = new Set<string>()
+  return allFormFields.value.filter(f => {
+    if (f.field_type !== 'consent') return false
+    if (f.standard_field_code) {
+      if (seen.has(f.standard_field_code)) return false
+      seen.add(f.standard_field_code)
+    }
+    return true
+  })
+})
+
 const aiFilledFields = computed(() =>
   displayFields.value.filter(f => aiFilledFieldIds.value.has(f.form_field_id))
 )
@@ -601,6 +635,11 @@ function setFieldWithSync(field: FormField, value: string) {
       }
     }
   }
+}
+
+function toggleConsent(field: FormField) {
+  const current = claimStore.fieldValues[field.form_field_id]
+  setFieldWithSync(field, current ? '' : '동의')
 }
 
 // ===== 서명 =====
