@@ -781,7 +781,7 @@ async function submitClaim() {
       // 첨부파일 업로드
       for (const f of files.value) {
         const fd = new FormData()
-        fd.append('file', f.file)
+        fd.append('document', f.file)
         await api.post(`/agent/claims/${claim.claim_id}/documents`, fd)
       }
       router.replace(`/claims/${claim.claim_id}`)
