@@ -2,256 +2,377 @@
   <div class="p-6 max-w-[900px] mx-auto">
     <!-- 상단 -->
     <div class="flex items-center gap-3 mb-6">
-      <button
-        class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-[#F0F0F0] transition-colors"
-        @click="router.back()"
-      >
-        <svg class="w-5 h-5 text-[#555]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-        </svg>
+      <button class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-[#F0F0F0] transition-colors" @click="handleBack">
+        <svg class="w-5 h-5 text-[#555]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
       </button>
       <h1 class="text-[22px] font-bold text-[#222]">AI 간편 청구</h1>
       <span class="px-2.5 py-1 bg-[#7C3AED] text-white text-[11px] font-bold rounded-full">Beta</span>
     </div>
 
-    <!-- 설명 카드 -->
-    <div class="bg-white rounded-[16px] p-6 mb-5 shadow-[0_0_10px_rgba(0,0,0,0.05)]">
-      <p class="text-[14px] text-[#666] leading-[1.7] mb-5">
-        의료 서류(진단서, 영수증 등)를 업로드하면 AI가 자동으로 내용을 분석하여 청구서 양식을 채워드립니다.
-      </p>
-
-      <!-- 3단계 -->
-      <div class="flex items-center justify-center gap-6">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 bg-[#FFF3ED] rounded-full flex items-center justify-center">
-            <svg class="w-5 h-5 text-[#FF6B2D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
+    <!-- 스텝 인디케이터 -->
+    <div class="flex items-center justify-center gap-2 mb-6 px-4">
+      <template v-for="(label, idx) in stepLabels" :key="idx">
+        <div class="flex items-center gap-2" :class="idx <= step ? 'opacity-100' : 'opacity-40'">
+          <div
+            class="w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-bold"
+            :class="idx < step ? 'bg-[#10B981] text-white' : idx === step ? 'bg-[#7C3AED] text-white' : 'bg-[#DDD] text-[#999]'"
+          >
+            <svg v-if="idx < step" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            <span v-else>{{ idx + 1 }}</span>
           </div>
-          <span class="text-[13px] font-medium text-[#555]">서류 업로드</span>
+          <span class="text-[13px] font-medium text-[#555]">{{ label }}</span>
         </div>
-        <svg class="w-5 h-5 text-[#CCC]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 bg-[#F3EEFF] rounded-full flex items-center justify-center">
-            <svg class="w-5 h-5 text-[#7C3AED]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714a2.25 2.25 0 00.659 1.591L19 14.5M14.25 3.104c.251.023.501.05.75.082M19 14.5l-2.47 2.47a2.25 2.25 0 01-1.591.659H9.061a2.25 2.25 0 01-1.591-.659L5 14.5m14 0V17a2.25 2.25 0 01-2.25 2.25H7.25A2.25 2.25 0 015 17v-2.5" />
-            </svg>
-          </div>
-          <span class="text-[13px] font-medium text-[#555]">AI 분석</span>
-        </div>
-        <svg class="w-5 h-5 text-[#CCC]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 bg-[#ECFDF5] rounded-full flex items-center justify-center">
-            <svg class="w-5 h-5 text-[#10B981]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <span class="text-[13px] font-medium text-[#555]">청구서 완성</span>
-        </div>
-      </div>
+        <div v-if="idx < stepLabels.length - 1" class="w-12 h-[2px]" :class="idx < step ? 'bg-[#10B981]' : 'bg-[#DDD]'" />
+      </template>
     </div>
 
-    <div class="grid grid-cols-2 gap-5">
-      <!-- 좌측: 업로드 -->
-      <div class="bg-white rounded-[16px] p-5 shadow-[0_0_10px_rgba(0,0,0,0.05)]">
-        <h3 class="text-[15px] font-semibold text-[#333] mb-4">서류 업로드</h3>
-
-        <label
-          class="flex flex-col items-center justify-center w-full h-[180px] border-2 border-dashed rounded-[12px] cursor-pointer transition-colors"
-          :class="isDragging
-            ? 'border-[#7C3AED] bg-[#F9F5FF]'
-            : 'border-[#DDD] hover:border-[#7C3AED]'"
-          @dragover.prevent="isDragging = true"
-          @dragleave.prevent="isDragging = false"
-          @drop.prevent="handleDrop"
-        >
-          <svg class="w-10 h-10 text-[#BBB] mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-          </svg>
-          <span class="text-[14px] text-[#888]">파일을 드래그하거나 클릭하여 업로드</span>
-          <span class="text-[12px] text-[#BBB] mt-1">JPG, PNG, WebP, PDF (파일당 최대 50MB)</span>
-          <input
-            ref="fileInputRef"
-            type="file"
-            class="hidden"
-            accept="image/jpeg,image/png,image/webp,application/pdf"
-            multiple
-            @change="handleFileSelect"
-          />
+    <!-- ===== STEP 0: 서류 업로드 ===== -->
+    <template v-if="step === 0">
+      <div class="bg-white rounded-[16px] p-6 mb-5 shadow-[0_0_10px_rgba(0,0,0,0.05)]">
+        <h3 class="text-[16px] font-bold text-[#222] mb-4">서류 업로드</h3>
+        <label class="flex flex-col items-center justify-center w-full h-[160px] border-2 border-dashed border-[#DDD] rounded-[12px] cursor-pointer hover:border-[#7C3AED] hover:bg-[#FAFAFA] transition-all">
+          <svg class="w-10 h-10 text-[#BBB] mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+          <span class="text-[14px] text-[#999]">클릭하여 서류 첨부</span>
+          <span class="text-[12px] text-[#BBB] mt-1">JPG, PNG, PDF (파일당 최대 50MB)</span>
+          <input ref="fileInputRef" type="file" class="hidden" accept="image/jpeg,image/png,image/webp,application/pdf" multiple @change="handleFileSelect" />
         </label>
 
-        <!-- 파일 목록 -->
-        <div v-if="files.length > 0" class="mt-4 flex flex-col gap-2">
-          <div
-            v-for="(file, idx) in files"
-            :key="idx"
-            class="flex items-center gap-3 p-3 bg-[#F8F8F8] rounded-[10px] group"
-          >
-            <div class="w-11 h-11 rounded-[8px] overflow-hidden bg-[#EEE] flex-shrink-0">
-              <img
-                v-if="file.preview"
-                :src="file.preview"
-                class="w-full h-full object-cover"
-                alt=""
-              />
+        <div v-if="files.length > 0" class="mt-4 grid grid-cols-2 gap-3">
+          <div v-for="(file, idx) in files" :key="idx" class="flex items-center gap-3 p-3 bg-[#F8F8F8] rounded-[12px]">
+            <div class="w-12 h-12 rounded-[8px] overflow-hidden bg-[#EEE] flex-shrink-0">
+              <img v-if="file.preview" :src="file.preview" class="w-full h-full object-cover" alt="" />
               <div v-else class="w-full h-full flex items-center justify-center">
-                <svg class="w-5 h-5 text-[#AAA]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-                </svg>
+                <svg class="w-6 h-6 text-[#AAA]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
               </div>
             </div>
             <div class="flex-1 min-w-0">
-              <p class="text-[13px] text-[#333] truncate">{{ file.name }}</p>
-              <p class="text-[11px] text-[#999]">{{ formatFileSize(file.size) }}</p>
+              <p class="text-[14px] text-[#333] truncate">{{ file.name }}</p>
+              <p class="text-[12px] text-[#999]">{{ formatFileSize(file.size) }}</p>
             </div>
-            <button
-              type="button"
-              class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full text-[#CCC] hover:text-[#E53E3E] hover:bg-[#FEF2F2] transition-colors opacity-0 group-hover:opacity-100"
-              @click="removeFile(idx)"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
+            <button type="button" class="flex-shrink-0 w-8 h-8 flex items-center justify-center text-[#BBB] hover:text-[#E53E3E] rounded-full hover:bg-[#FEE2E2]" @click="removeFile(idx)">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
           </div>
         </div>
+      </div>
 
-        <!-- 분석 버튼 -->
-        <button
-          type="button"
-          class="w-full mt-4 py-3 rounded-[12px] text-[14px] font-semibold transition-all"
-          :class="files.length > 0 && !analyzing
-            ? 'bg-[#7C3AED] text-white hover:bg-[#6D28D9]'
-            : 'bg-[#E8E8E8] text-[#BBB] cursor-not-allowed'"
-          :disabled="files.length === 0 || analyzing"
-          @click="startAnalysis"
-        >
-          <span v-if="analyzing" class="flex items-center justify-center gap-2">
-            <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-            </svg>
-            AI 분석 중...
-          </span>
-          <span v-else>AI 분석 시작</span>
-        </button>
+      <button
+        type="button"
+        class="w-full py-3.5 rounded-[12px] text-[15px] font-semibold transition-all"
+        :class="files.length > 0 && !analyzing ? 'bg-[#7C3AED] text-white hover:bg-[#6D28D9]' : 'bg-[#E8E8E8] text-[#BBB] cursor-not-allowed'"
+        :disabled="files.length === 0 || analyzing"
+        @click="startAnalysis"
+      >
+        <span v-if="analyzing" class="flex items-center justify-center gap-2">
+          <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+          AI 분석 중...
+        </span>
+        <span v-else>AI 분석 시작</span>
+      </button>
+    </template>
 
-        <!-- 에러 -->
-        <div v-if="errorMsg" class="mt-3 bg-[#FEF2F2] border border-[#FECACA] rounded-[12px] p-3">
-          <p class="text-[13px] text-[#DC2626]">{{ errorMsg }}</p>
+    <!-- ===== STEP 1: AI 분석 결과 ===== -->
+    <template v-if="step === 1">
+      <div class="grid grid-cols-2 gap-4 mb-5">
+        <div v-for="(result, idx) in ocrResults" :key="idx" class="bg-white rounded-[16px] p-5 shadow-[0_0_10px_rgba(0,0,0,0.05)]">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="text-[14px] font-medium text-[#555]">{{ files[idx]?.name ?? `파일 ${idx + 1}` }}</span>
+            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full text-white" :class="docTypeBadgeClass(result.document_type)">
+              {{ result.document_type ?? '기타' }}
+            </span>
+          </div>
+          <div class="grid grid-cols-1 gap-2">
+            <div v-for="field in visibleOcrFields(result)" :key="field.key" class="flex text-[13px]">
+              <span class="text-[#999] w-[90px] flex-shrink-0">{{ field.label }}</span>
+              <span class="text-[#333] font-medium">{{ field.value }}</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- 우측: 결과 -->
-      <div>
-        <div v-if="results.length === 0" class="bg-white rounded-[16px] p-10 shadow-[0_0_10px_rgba(0,0,0,0.05)] flex flex-col items-center justify-center min-h-[300px]">
-          <svg class="w-16 h-16 text-[#E0E0E0] mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714a2.25 2.25 0 00.659 1.591L19 14.5M14.25 3.104c.251.023.501.05.75.082M19 14.5l-2.47 2.47a2.25 2.25 0 01-1.591.659H9.061a2.25 2.25 0 01-1.591-.659L5 14.5m14 0V17a2.25 2.25 0 01-2.25 2.25H7.25A2.25 2.25 0 015 17v-2.5" />
-          </svg>
-          <p class="text-[15px] text-[#BBB]">서류를 업로드하고 분석을 시작하세요</p>
-          <p class="text-[12px] text-[#DDD] mt-1">AI가 서류를 읽어 필요한 정보를 추출합니다</p>
+      <div class="bg-[#FFFBEB] border border-[#FDE68A] rounded-[12px] p-4 mb-5">
+        <p class="text-[13px] text-[#92400E]">AI가 추출한 정보입니다. 다음 단계에서 보험사를 선택하면 청구서에 자동으로 채워집니다.</p>
+      </div>
+    </template>
+
+    <!-- ===== STEP 2: 보험사/양식 선택 ===== -->
+    <template v-if="step === 2">
+      <div class="bg-white rounded-[16px] p-6 mb-5 shadow-[0_0_10px_rgba(0,0,0,0.05)]">
+        <h3 class="text-[16px] font-bold text-[#222] mb-4">보험사 선택</h3>
+        <div class="flex gap-2 mb-4">
+          <button
+            v-for="cat in INSURANCE_CATEGORIES"
+            :key="cat.value"
+            type="button"
+            class="px-4 py-2 rounded-full text-[14px] font-medium transition-all"
+            :class="activeCategory === cat.value ? 'bg-[#FF6B2D] text-white' : 'bg-[#F0F0F0] text-[#777] hover:bg-[#E8E8E8]'"
+            @click="activeCategory = cat.value"
+          >{{ cat.label }}</button>
         </div>
 
-        <div v-else class="flex flex-col gap-4">
-          <h3 class="text-[15px] font-semibold text-[#333]">분석 결과</h3>
-
-          <div
-            v-for="(result, idx) in results"
-            :key="idx"
-            class="bg-white rounded-[16px] p-5 shadow-[0_0_10px_rgba(0,0,0,0.05)]"
-          >
-            <div class="flex items-center gap-2 mb-4">
-              <span class="text-[14px] font-medium text-[#333]">{{ files[idx]?.name ?? `파일 ${idx + 1}` }}</span>
-              <span
-                class="px-2 py-0.5 text-[10px] font-bold rounded-full text-white"
-                :class="docTypeBadgeClass(result.document_type)"
-              >
-                {{ result.document_type ?? '기타' }}
-              </span>
-            </div>
-
-            <div class="grid grid-cols-2 gap-x-6 gap-y-2">
-              <div v-for="field in visibleFields(result)" :key="field.key" class="flex items-baseline gap-2">
-                <span class="text-[12px] text-[#999] whitespace-nowrap">{{ field.label }}</span>
-                <span class="text-[13px] text-[#333] font-medium">{{ field.value }}</span>
-              </div>
-            </div>
-          </div>
-
+        <div v-if="claimStore.loadingCompanies" class="flex items-center justify-center py-8">
+          <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-[#FF6B2D]"></div>
+        </div>
+        <div v-else class="grid grid-cols-3 gap-3">
           <button
+            v-for="company in filteredCompanies"
+            :key="company.company_id"
             type="button"
-            class="w-full py-3.5 bg-[#FF6B2D] text-white rounded-[12px] text-[15px] font-semibold hover:bg-[#E56D1E] transition-colors"
-            @click="goToClaimForm"
+            class="flex items-center gap-3 p-3 rounded-[12px] border transition-all text-left"
+            :class="selectedCompanyId === company.company_id ? 'border-[#FF6B2D] bg-[#FFF3ED]' : 'border-[#E8E8E8] bg-white hover:border-[#FF6B2D]'"
+            @click="selectCompany(company)"
           >
-            이 정보로 청구서 작성
+            <img v-if="company.logo_url" :src="company.logo_url" class="w-7 h-7 rounded-full object-contain" alt="" />
+            <span class="text-[14px] font-medium text-[#333]">{{ company.company_name }}</span>
           </button>
         </div>
       </div>
+
+      <div v-if="selectedCompanyId && companyClaimForms.length > 0" class="bg-white rounded-[16px] p-6 mb-5 shadow-[0_0_10px_rgba(0,0,0,0.05)]">
+        <h3 class="text-[16px] font-bold text-[#222] mb-3">청구 양식 선택</h3>
+        <div class="grid grid-cols-2 gap-3">
+          <button
+            v-for="form in companyClaimForms"
+            :key="form.claim_form_id"
+            type="button"
+            class="p-4 rounded-[12px] border transition-all text-left"
+            :class="selectedFormId === form.claim_form_id ? 'border-[#FF6B2D] bg-[#FFF3ED]' : 'border-[#E8E8E8] bg-white hover:border-[#FF6B2D]'"
+            @click="selectedFormId = form.claim_form_id"
+          >
+            <span class="text-[14px] font-medium text-[#333]">{{ form.form_name }}</span>
+          </button>
+        </div>
+      </div>
+    </template>
+
+    <!-- ===== STEP 3: 청구서 필드 편집 ===== -->
+    <template v-if="step === 3">
+      <div v-if="claimStore.loadingClaimForms" class="flex items-center justify-center py-20">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#FF6B2D]"></div>
+        <p class="ml-3 text-[14px] text-[#999]">양식 정보를 불러오는 중...</p>
+      </div>
+      <template v-else-if="claimStore.selectedClaimForm">
+        <div class="bg-[#FFFBEB] border border-[#FDE68A] rounded-[12px] p-4 mb-5">
+          <div class="flex items-start gap-2">
+            <svg class="w-5 h-5 text-[#F59E0B] flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.168 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+            <p class="text-[13px] text-[#92400E] leading-[1.5]">
+              <strong>AI 자동 입력</strong> - 아래 항목은 AI가 서류에서 추출한 정보로 미리 채워져 있습니다. <strong>반드시 내용을 확인</strong>하고 틀린 부분이 있으면 직접 수정해주세요.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-5">
+          <!-- AI 자동 입력 필드 -->
+          <div v-if="aiFilledFields.length > 0" class="bg-white rounded-[16px] p-6 shadow-[0_0_10px_rgba(0,0,0,0.05)]">
+            <div class="flex items-center gap-2 mb-4">
+              <h3 class="text-[15px] font-semibold text-[#7C3AED]">AI 자동 입력 항목</h3>
+              <span class="px-2 py-0.5 bg-[#F3EEFF] text-[#7C3AED] text-[10px] font-bold rounded-full">{{ aiFilledFields.length }}개</span>
+            </div>
+            <div class="flex flex-col gap-4">
+              <template v-for="field in aiFilledFields" :key="field.form_field_id">
+                <div v-if="field.field_type !== 'signature' && field.field_type !== 'consent'" class="relative">
+                  <div class="absolute -left-3 top-0 bottom-0 w-1 bg-[#7C3AED] rounded-full" />
+                  <ClaimFieldInput
+                    :field="field"
+                    :model-value="claimStore.fieldValues[field.form_field_id] || ''"
+                    @update:model-value="setFieldWithSync(field, $event)"
+                  />
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <!-- 추가 입력 필드 -->
+          <div class="flex flex-col gap-5">
+            <div v-if="emptyRequiredFields.length > 0" class="bg-white rounded-[16px] p-6 shadow-[0_0_10px_rgba(0,0,0,0.05)]">
+              <h3 class="text-[15px] font-semibold text-[#333] mb-4">추가 입력 필요</h3>
+              <div class="flex flex-col gap-4">
+                <template v-for="field in emptyRequiredFields" :key="field.form_field_id">
+                  <div v-if="field.field_type === 'signature'">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <label class="text-[13px] font-medium text-[#888]">{{ field.field_label }} <span class="text-[#FF0000]">*</span></label>
+                      <button type="button" @click="resetSignature(field.form_field_id)" class="text-[12px] text-[#999] hover:text-[#FF6B2D]">다시 쓰기</button>
+                    </div>
+                    <div v-if="!claimStore.fieldValues[field.form_field_id]?.startsWith('data:image/')">
+                      <canvas
+                        :ref="(el: any) => setSignatureCanvasRef(field.form_field_id, el)"
+                        class="w-full h-32 border border-[#E8E8E8] rounded-[12px] bg-white cursor-crosshair"
+                        @mousedown="startSignatureDraw(field.form_field_id, $event)"
+                        @mousemove="drawSignature($event)"
+                        @mouseup="endSignatureDraw"
+                        @mouseleave="endSignatureDraw"
+                      />
+                    </div>
+                    <div v-else class="border border-[#E8E8E8] rounded-[12px] overflow-hidden bg-white">
+                      <img :src="claimStore.fieldValues[field.form_field_id]" class="w-full h-32 object-contain" alt="서명" />
+                    </div>
+                  </div>
+                  <div v-else-if="field.field_type === 'consent'" />
+                  <ClaimFieldInput
+                    v-else
+                    :field="field"
+                    :model-value="claimStore.fieldValues[field.form_field_id] || ''"
+                    @update:model-value="setFieldWithSync(field, $event)"
+                  />
+                </template>
+              </div>
+            </div>
+
+            <details v-if="optionalEmptyFields.length > 0" class="bg-white rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.05)]">
+              <summary class="p-6 cursor-pointer text-[14px] font-semibold text-[#888] list-none flex items-center justify-between">
+                선택 입력 항목 ({{ optionalEmptyFields.length }}개)
+                <svg class="w-4 h-4 text-[#999]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </summary>
+              <div class="px-6 pb-6 flex flex-col gap-4">
+                <template v-for="field in optionalEmptyFields" :key="field.form_field_id">
+                  <ClaimFieldInput
+                    v-if="field.field_type !== 'signature' && field.field_type !== 'consent'"
+                    :field="field"
+                    :model-value="claimStore.fieldValues[field.form_field_id] || ''"
+                    @update:model-value="setFieldWithSync(field, $event)"
+                  />
+                </template>
+              </div>
+            </details>
+          </div>
+        </div>
+      </template>
+    </template>
+
+    <!-- ===== STEP 4: 최종 확인 ===== -->
+    <template v-if="step === 4">
+      <div class="bg-[#FEF2F2] border-2 border-[#FCA5A5] rounded-[16px] p-5 mb-5">
+        <div class="flex items-start gap-3">
+          <svg class="w-7 h-7 text-[#DC2626] flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.168 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+          <div>
+            <p class="text-[15px] font-bold text-[#DC2626] mb-1">최종 확인</p>
+            <p class="text-[13px] text-[#991B1B] leading-[1.6]">
+              이 청구서는 <strong>AI가 자동으로 입력한 내용</strong>이 포함되어 있습니다.
+              제출 전 모든 항목이 정확한지 반드시 확인해주세요.
+              잘못된 정보로 청구 시 보험금 지급이 거부될 수 있습니다.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-5 mb-5">
+        <div class="bg-white rounded-[16px] p-6 shadow-[0_0_10px_rgba(0,0,0,0.05)]">
+          <h3 class="text-[16px] font-bold text-[#222] mb-4">청구 요약</h3>
+          <div class="flex flex-col gap-3">
+            <div class="flex justify-between text-[14px]">
+              <span class="text-[#888]">보험사</span>
+              <span class="text-[#333] font-medium">{{ claimStore.selectedClaimForm?.insurance_company?.company_name }}</span>
+            </div>
+            <div class="flex justify-between text-[14px]">
+              <span class="text-[#888]">양식</span>
+              <span class="text-[#333] font-medium">{{ claimStore.selectedClaimForm?.form_name }}</span>
+            </div>
+            <div class="border-t border-[#F0F0F0] my-1" />
+            <div v-for="field in summaryFields" :key="field.form_field_id" class="flex justify-between text-[14px]">
+              <span class="text-[#888]">{{ field.field_label }}</span>
+              <span class="text-[#333] font-medium max-w-[60%] text-right break-all">{{ displayFieldValue(field) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-[16px] p-6 shadow-[0_0_10px_rgba(0,0,0,0.05)]">
+          <h3 class="text-[15px] font-semibold text-[#333] mb-3">첨부 서류 ({{ files.length }}건)</h3>
+          <div class="flex flex-col gap-2">
+            <div v-for="(file, idx) in files" :key="idx" class="flex items-center gap-2 text-[13px]">
+              <svg class="w-4 h-4 text-[#10B981] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-[#555] truncate">{{ file.name }}</span>
+              <span class="text-[#999] flex-shrink-0">{{ formatFileSize(file.size) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- 에러 메시지 -->
+    <div v-if="errorMsg" class="bg-[#FEF2F2] border border-[#FECACA] rounded-[12px] p-4 mb-5">
+      <p class="text-[14px] text-[#DC2626]">{{ errorMsg }}</p>
+    </div>
+
+    <!-- 하단 버튼 -->
+    <div class="flex justify-end gap-3 mt-6 mb-10">
+      <button
+        v-if="step > 0 && step < 4"
+        type="button"
+        class="px-6 py-3 rounded-[12px] text-[14px] font-semibold bg-white border border-[#DDD] text-[#555] hover:bg-[#F5F5F5]"
+        @click="step--"
+      >이전</button>
+      <button
+        v-if="step === 1 || step === 2"
+        type="button"
+        class="px-8 py-3 rounded-[12px] text-[15px] font-semibold transition-all"
+        :class="canProceed ? 'bg-[#FF6B2D] text-white hover:bg-[#E5551A]' : 'bg-[#E8E8E8] text-[#BBB] cursor-not-allowed'"
+        :disabled="!canProceed"
+        @click="goNext"
+      >다음</button>
+      <button
+        v-if="step === 3"
+        type="button"
+        class="px-8 py-3 rounded-[12px] text-[15px] font-semibold bg-[#FF6B2D] text-white hover:bg-[#E5551A]"
+        @click="goNext"
+      >최종 확인</button>
+      <button
+        v-if="step === 4"
+        type="button"
+        class="px-6 py-3 rounded-[12px] text-[14px] font-semibold bg-white border border-[#DDD] text-[#555] hover:bg-[#F5F5F5]"
+        @click="step = 3"
+      >수정</button>
+      <button
+        v-if="step === 4"
+        type="button"
+        class="px-8 py-3 rounded-[12px] text-[15px] font-semibold transition-all"
+        :class="!submitting ? 'bg-[#DC2626] text-white hover:bg-[#B91C1C]' : 'bg-[#E8E8E8] text-[#BBB] cursor-not-allowed'"
+        :disabled="submitting"
+        @click="submitClaim"
+      >
+        <span v-if="submitting" class="flex items-center justify-center gap-2">
+          <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+          청구서 생성 중...
+        </span>
+        <span v-else>청구서 제출</span>
+      </button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed, nextTick, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import ClaimFieldInput from '@shared/components/claim/ClaimFieldInput.vue'
 import api from '@shared/api'
-
-interface FileItem {
-  file: File
-  name: string
-  size: number
-  preview: string | null
-}
-
-interface OcrResult {
-  document_type: string | null
-  patient_name: string | null
-  patient_rrn: string | null
-  hospital_name: string | null
-  diagnosis: string | null
-  diagnosis_code: string | null
-  accident_date: string | null
-  treatment_start_date: string | null
-  treatment_end_date: string | null
-  admission_date: string | null
-  discharge_date: string | null
-  total_amount: string | null
-  patient_copay: string | null
-  department: string | null
-  doctor_name: string | null
-  hospital_phone: string | null
-  hospital_address: string | null
-}
+import { useAgentClaimStore } from '@agent/stores/agentClaimStore'
+import type { FormField, InsuranceCompany, InsuranceCategory } from '@shared/types'
 
 const router = useRouter()
+const claimStore = useAgentClaimStore()
+
+const step = ref(0)
+const stepLabels = ['서류 업로드', 'AI 분석', '보험사 선택', '청구서 작성', '최종 확인']
+
+// ===== STEP 0: 파일 업로드 =====
+interface FileItem { file: File; name: string; size: number; preview: string | null }
+interface OcrResult { document_type: string | null; patient_name: string | null; patient_rrn: string | null; hospital_name: string | null; diagnosis: string | null; diagnosis_code: string | null; accident_date: string | null; treatment_start_date: string | null; treatment_end_date: string | null; admission_date: string | null; discharge_date: string | null; total_amount: string | null; patient_copay: string | null; department: string | null; doctor_name: string | null; hospital_phone: string | null; hospital_address: string | null }
+
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const files = ref<FileItem[]>([])
 const analyzing = ref(false)
-const results = ref<OcrResult[]>([])
+const ocrResults = ref<OcrResult[]>([])
 const errorMsg = ref('')
-const isDragging = ref(false)
+const submitting = ref(false)
 
-const FIELD_LABELS: Record<string, string> = {
-  patient_name: '환자명',
-  patient_rrn: '주민번호',
-  hospital_name: '병원',
-  diagnosis: '진단명',
-  diagnosis_code: '상병코드',
-  accident_date: '사고일',
-  treatment_start_date: '진료시작',
-  treatment_end_date: '진료종료',
-  admission_date: '입원일',
-  discharge_date: '퇴원일',
-  total_amount: '총진료비',
-  patient_copay: '본인부담금',
-  department: '진료과',
-  doctor_name: '의사명',
-  hospital_phone: '전화번호',
-  hospital_address: '주소',
+const MAX_FILE_SIZE_MB = 50
+const OCR_FIELD_LABELS: Record<string, string> = {
+  patient_name: '환자명', patient_rrn: '주민번호', hospital_name: '병원',
+  diagnosis: '진단명', diagnosis_code: '상병코드', accident_date: '사고일',
+  treatment_start_date: '진료시작', treatment_end_date: '진료종료',
+  admission_date: '입원일', discharge_date: '퇴원일',
+  total_amount: '총진료비', patient_copay: '본인부담금',
+  department: '진료과', doctor_name: '의사명',
+  hospital_phone: '전화번호', hospital_address: '주소',
 }
 
 function handleFileSelect(e: Event) {
@@ -260,31 +381,18 @@ function handleFileSelect(e: Event) {
   addFiles(Array.from(input.files))
   input.value = ''
 }
-
-function handleDrop(e: DragEvent) {
-  isDragging.value = false
-  if (!e.dataTransfer?.files) return
-  addFiles(Array.from(e.dataTransfer.files))
-}
-
-const MAX_FILE_SIZE_MB = 50
-
 function addFiles(newFiles: File[]) {
-  const allowed = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
-  const toAdd = newFiles.filter(f => allowed.includes(f.type))
-  for (const file of toAdd) {
-    if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) continue
-    const preview = file.type.startsWith('image/') ? URL.createObjectURL(file) : null
-    files.value.push({ file, name: file.name, size: file.size, preview })
+  for (const f of newFiles) {
+    if (f.size > MAX_FILE_SIZE_MB * 1024 * 1024) continue
+    const preview = f.type.startsWith('image/') ? URL.createObjectURL(f) : null
+    files.value.push({ file: f, name: f.name, size: f.size, preview })
   }
 }
-
 function removeFile(idx: number) {
   const item = files.value[idx]
   if (item?.preview) URL.revokeObjectURL(item.preview)
   files.value.splice(idx, 1)
 }
-
 function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes}B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)}KB`
@@ -295,18 +403,20 @@ async function startAnalysis() {
   if (files.value.length === 0 || analyzing.value) return
   analyzing.value = true
   errorMsg.value = ''
-  results.value = []
-
+  ocrResults.value = []
   try {
     const formData = new FormData()
-    for (const f of files.value) {
-      formData.append('files[]', f.file)
-    }
+    for (const f of files.value) formData.append('files[]', f.file)
     const res = await api.post('/agent/ai-claim/ocr', formData)
     const items = res.data.data ?? []
-    results.value = items
+    ocrResults.value = items
       .filter((item: { success?: boolean }) => item.success)
       .map((item: { fields?: OcrResult }) => item.fields as OcrResult)
+    if (ocrResults.value.length === 0) {
+      errorMsg.value = '서류에서 정보를 추출하지 못했습니다. 의료 서류가 맞는지 확인해주세요.'
+      return
+    }
+    step.value = 1
   } catch (e: unknown) {
     const msg = (e as { response?: { data?: { message?: string } } })?.response?.data?.message
     errorMsg.value = msg || 'AI 분석에 실패했습니다. 잠시 후 다시 시도해주세요.'
@@ -315,29 +425,238 @@ async function startAnalysis() {
   }
 }
 
-function visibleFields(result: OcrResult): { key: string; label: string; value: string }[] {
-  return Object.entries(FIELD_LABELS)
-    .map(([key, label]) => ({
-      key,
-      label,
-      value: (result as unknown as Record<string, string | null>)[key] ?? '-',
-    }))
-    .filter(f => f.value !== '-' && f.value !== '' && f.value !== null)
+function visibleOcrFields(result: OcrResult): { key: string; label: string; value: string }[] {
+  return Object.entries(OCR_FIELD_LABELS)
+    .map(([key, label]) => ({ key, label, value: (result as unknown as Record<string, string | null>)[key] ?? '' }))
+    .filter(f => f.value !== '' && f.value !== null)
+}
+function docTypeBadgeClass(docType: string | null): string {
+  switch (docType) { case '진단서': return 'bg-[#DC2626]'; case '진료비영수증': return 'bg-[#2563EB]'; case '통원확인서': return 'bg-[#059669]'; case '입퇴원확인서': return 'bg-[#D97706]'; default: return 'bg-[#6B7280]' }
 }
 
-function docTypeBadgeClass(docType: string | null): string {
-  switch (docType) {
-    case '진단서': return 'bg-[#DC2626]'
-    case '진료비영수증': return 'bg-[#2563EB]'
-    case '통원확인서': return 'bg-[#059669]'
-    case '입퇴원확인서': return 'bg-[#D97706]'
-    default: return 'bg-[#6B7280]'
+// ===== STEP 2: 보험사/양식 선택 =====
+const INSURANCE_CATEGORIES = [
+  { value: 'life' as InsuranceCategory, label: '생명보험' },
+  { value: 'non-life' as InsuranceCategory, label: '손해보험' },
+]
+const activeCategory = ref<InsuranceCategory>('non-life')
+const selectedCompanyId = ref<number | null>(null)
+const selectedFormId = ref<number | null>(null)
+
+const filteredCompanies = computed(() =>
+  claimStore.insuranceCompanies.filter(c => c.category === activeCategory.value && c.is_active)
+)
+const companyClaimForms = computed(() =>
+  claimStore.claimForms.filter(f => f.company_id === selectedCompanyId.value && f.is_active)
+)
+
+async function selectCompany(company: InsuranceCompany) {
+  selectedCompanyId.value = company.company_id
+  selectedFormId.value = null
+  await claimStore.fetchClaimForms(company.company_id)
+  if (companyClaimForms.value.length === 1) {
+    const form = companyClaimForms.value[0]
+    if (form) selectedFormId.value = form.claim_form_id
   }
 }
 
-function goToClaimForm() {
-  router.push('/claims/new')
+// ===== OCR → standard_field_code 매핑 =====
+const OCR_TO_STANDARD: Record<string, string> = {
+  patient_name: 'INSURED_NAME', patient_rrn: 'INSURED_RRN',
+  hospital_name: 'HOSPITAL_NAME', diagnosis: 'DIAGNOSIS',
+  diagnosis_code: 'DIAGNOSIS_CODE', accident_date: 'ACCIDENT_DATE',
+  treatment_start_date: 'TREATMENT_START_DATE', treatment_end_date: 'TREATMENT_END_DATE',
+  admission_date: 'ADMISSION_DATE', discharge_date: 'DISCHARGE_DATE',
+  total_amount: 'TOTAL_AMOUNT', patient_copay: 'PATIENT_COPAY',
+  department: 'DEPARTMENT', doctor_name: 'DOCTOR_NAME',
+  hospital_phone: 'HOSPITAL_PHONE', hospital_address: 'HOSPITAL_ADDRESS',
 }
+
+function getMergedOcrData(): Record<string, string> {
+  const merged: Record<string, string> = {}
+  for (const result of ocrResults.value) {
+    for (const [ocrKey, stdCode] of Object.entries(OCR_TO_STANDARD)) {
+      const val = (result as unknown as Record<string, string | null>)[ocrKey]
+      if (val && !merged[stdCode]) merged[stdCode] = val
+    }
+  }
+  return merged
+}
+
+// ===== STEP 3: 폼 필드 관리 =====
+const aiFilledFieldIds = ref<Set<number>>(new Set())
+
+const allFormFields = computed<FormField[]>(() => {
+  const form = claimStore.selectedClaimForm
+  if (!form) return []
+  if (form.form_pages && form.form_pages.length > 0) {
+    return form.form_pages.flatMap(p => [...(p.form_fields || [])].sort((a, b) => a.field_order - b.field_order))
+  }
+  return [...(form.form_fields || [])].sort((a, b) => a.field_order - b.field_order)
+})
+
+const displayFields = computed(() => {
+  const seen = new Set<string>()
+  return allFormFields.value.filter(f => {
+    if (f.field_type === 'consent') return false
+    if (f.standard_field_code) {
+      if (seen.has(f.standard_field_code)) return false
+      seen.add(f.standard_field_code)
+    }
+    return true
+  })
+})
+
+const aiFilledFields = computed(() => displayFields.value.filter(f => aiFilledFieldIds.value.has(f.form_field_id)))
+const emptyRequiredFields = computed(() => displayFields.value.filter(f => f.is_required && !aiFilledFieldIds.value.has(f.form_field_id) && !claimStore.fieldValues[f.form_field_id]))
+const optionalEmptyFields = computed(() => displayFields.value.filter(f => !f.is_required && !aiFilledFieldIds.value.has(f.form_field_id) && !claimStore.fieldValues[f.form_field_id] && f.field_type !== 'signature'))
+
+const summaryFields = computed(() => displayFields.value.filter(f => {
+  const val = claimStore.fieldValues[f.form_field_id]
+  return val && val !== '' && f.field_type !== 'signature' && f.field_type !== 'consent'
+}))
+
+function displayFieldValue(field: FormField): string {
+  const val = claimStore.fieldValues[field.form_field_id] || ''
+  if (field.standard_field_code === 'INSURED_RRN' && val.length > 8) return val.substring(0, 8) + '******'
+  return val
+}
+
+function setFieldWithSync(field: FormField, value: string) {
+  claimStore.setFieldValue(field.form_field_id, value)
+  if (field.standard_field_code && field.field_type !== 'signature') {
+    for (const f of allFormFields.value) {
+      if (f.form_field_id !== field.form_field_id && f.standard_field_code === field.standard_field_code) {
+        claimStore.setFieldValue(f.form_field_id, value)
+      }
+    }
+  }
+}
+
+// ===== 서명 =====
+const signatureCanvasRefs = ref<Record<number, HTMLCanvasElement | null>>({})
+let isDrawing = false
+let activeSignatureFieldId: number | null = null
+let lastX = 0, lastY = 0
+
+function setSignatureCanvasRef(fieldId: number, el: HTMLCanvasElement | null) {
+  signatureCanvasRefs.value[fieldId] = el
+  if (el) {
+    nextTick(() => {
+      const ctx = el.getContext('2d')
+      if (!ctx) return
+      const rect = el.getBoundingClientRect()
+      el.width = rect.width * 2
+      el.height = rect.height * 2
+      ctx.scale(2, 2)
+      ctx.lineWidth = 2
+      ctx.lineCap = 'round'
+      ctx.strokeStyle = '#000'
+    })
+  }
+}
+function startSignatureDraw(fieldId: number, e: MouseEvent | TouchEvent) {
+  isDrawing = true
+  activeSignatureFieldId = fieldId
+  const canvas = signatureCanvasRefs.value[fieldId]
+  if (!canvas) return
+  const rect = canvas.getBoundingClientRect()
+  if ('touches' in e) { const t = e.touches[0]; if (!t) return; lastX = t.clientX - rect.left; lastY = t.clientY - rect.top }
+  else { lastX = e.clientX - rect.left; lastY = e.clientY - rect.top }
+}
+function drawSignature(e: MouseEvent | TouchEvent) {
+  if (!isDrawing || activeSignatureFieldId === null) return
+  const canvas = signatureCanvasRefs.value[activeSignatureFieldId]
+  if (!canvas) return
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  const rect = canvas.getBoundingClientRect()
+  let x: number, y: number
+  if ('touches' in e) { const t = e.touches[0]; if (!t) return; x = t.clientX - rect.left; y = t.clientY - rect.top }
+  else { x = e.clientX - rect.left; y = e.clientY - rect.top }
+  ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(x, y); ctx.stroke()
+  lastX = x; lastY = y
+}
+function endSignatureDraw() {
+  if (!isDrawing || activeSignatureFieldId === null) return
+  isDrawing = false
+  const canvas = signatureCanvasRefs.value[activeSignatureFieldId]
+  if (canvas) {
+    const dataUrl = canvas.toDataURL('image/png')
+    claimStore.setFieldValue(activeSignatureFieldId, dataUrl)
+    const field = allFormFields.value.find(f => f.form_field_id === activeSignatureFieldId)
+    if (field) setFieldWithSync(field, dataUrl)
+  }
+  activeSignatureFieldId = null
+}
+function resetSignature(fieldId: number) {
+  const canvas = signatureCanvasRefs.value[fieldId]
+  if (canvas) { const ctx = canvas.getContext('2d'); if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height) }
+  claimStore.setFieldValue(fieldId, '')
+}
+
+// ===== 네비게이션 =====
+const canProceed = computed(() => {
+  if (step.value === 1) return ocrResults.value.length > 0
+  if (step.value === 2) return selectedFormId.value !== null
+  return true
+})
+
+async function goNext() {
+  errorMsg.value = ''
+  if (step.value === 1) { await claimStore.fetchInsuranceCompanies(); step.value = 2 }
+  else if (step.value === 2) {
+    if (!selectedFormId.value) return
+    await claimStore.fetchClaimFormDetail(selectedFormId.value)
+    prefillOcrData()
+    step.value = 3
+  } else if (step.value === 3) { step.value = 4 }
+}
+
+function prefillOcrData() {
+  const ocrData = getMergedOcrData()
+  aiFilledFieldIds.value = new Set()
+  for (const field of allFormFields.value) {
+    if (!field.standard_field_code) continue
+    const val = ocrData[field.standard_field_code]
+    if (val) {
+      claimStore.setFieldValue(field.form_field_id, val)
+      const displayField = displayFields.value.find(f => f.standard_field_code === field.standard_field_code)
+      if (displayField) aiFilledFieldIds.value.add(displayField.form_field_id)
+    }
+  }
+}
+
+function handleBack() {
+  if (step.value > 0) step.value--
+  else router.back()
+}
+
+async function submitClaim() {
+  if (submitting.value) return
+  submitting.value = true
+  errorMsg.value = ''
+  try {
+    const claim = await claimStore.createClaim()
+    if (claim) {
+      for (const f of files.value) {
+        const fd = new FormData()
+        fd.append('file', f.file)
+        await api.post(`/agent/claims/${claim.claim_id}/documents`, fd)
+      }
+      router.replace(`/claims/${claim.claim_id}`)
+    } else {
+      errorMsg.value = claimStore.error || '청구서 생성에 실패했습니다.'
+    }
+  } catch (e: unknown) {
+    const msg = (e as { response?: { data?: { message?: string } } })?.response?.data?.message
+    errorMsg.value = msg || '청구서 생성에 실패했습니다.'
+  } finally {
+    submitting.value = false
+  }
+}
+
+onMounted(() => { claimStore.resetClaimForm() })
 
 defineExpose({ fileInputRef })
 </script>
