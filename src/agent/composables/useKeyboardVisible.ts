@@ -4,36 +4,55 @@ const isKeyboardOpen = ref(false)
 
 let listenerCount = 0
 let initialHeight = 0
+let focusedInput = false
 
-function handleViewportResize() {
+function checkViewport() {
   const vv = window.visualViewport
-  if (!vv) return
-  const diff = window.innerHeight - vv.height
-  isKeyboardOpen.value = diff > 50
+  if (vv) {
+    const diff = window.innerHeight - vv.height
+    if (diff > 50) {
+      isKeyboardOpen.value = true
+      return
+    }
+  }
+  if (initialHeight > 0) {
+    const diff = initialHeight - window.innerHeight
+    if (diff > 100) {
+      isKeyboardOpen.value = true
+      return
+    }
+  }
+  if (!focusedInput) {
+    isKeyboardOpen.value = false
+  }
 }
 
-function handleWindowResize() {
-  if (initialHeight === 0) return
-  const diff = initialHeight - window.innerHeight
-  isKeyboardOpen.value = diff > 100
-}
-
-function handleFocusIn(e: FocusEvent) {
+function handleFocusIn(e: Event) {
   const el = e.target as HTMLElement
-  if (el?.tagName === 'INPUT' || el?.tagName === 'TEXTAREA' || el?.tagName === 'SELECT') {
+  if (!el) return
+  const tag = el.tagName
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
     const inputType = (el as HTMLInputElement).type
-    if (inputType === 'checkbox' || inputType === 'radio' || inputType === 'file') return
-    setTimeout(() => { isKeyboardOpen.value = true }, 300)
+    if (inputType === 'checkbox' || inputType === 'radio' || inputType === 'file' || inputType === 'button' || inputType === 'submit') return
+    focusedInput = true
+    isKeyboardOpen.value = true
   }
 }
 
 function handleFocusOut() {
+  focusedInput = false
   setTimeout(() => {
+    if (focusedInput) return
     const active = document.activeElement
-    if (!active || active === document.body || active.tagName === 'BUTTON' || active.tagName === 'A') {
+    if (!active || active === document.body) {
       isKeyboardOpen.value = false
+    } else {
+      const tag = active.tagName
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+        isKeyboardOpen.value = false
+      }
     }
-  }, 200)
+  }, 300)
 }
 
 export function useKeyboardVisible() {
@@ -41,12 +60,11 @@ export function useKeyboardVisible() {
     if (listenerCount === 0) {
       initialHeight = window.innerHeight
       if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', handleViewportResize)
-      } else {
-        window.addEventListener('resize', handleWindowResize)
+        window.visualViewport.addEventListener('resize', checkViewport)
       }
-      document.addEventListener('focusin', handleFocusIn)
-      document.addEventListener('focusout', handleFocusOut)
+      window.addEventListener('resize', checkViewport)
+      document.addEventListener('focusin', handleFocusIn, true)
+      document.addEventListener('focusout', handleFocusOut, true)
     }
     listenerCount++
   })
@@ -55,12 +73,11 @@ export function useKeyboardVisible() {
     listenerCount--
     if (listenerCount === 0) {
       if (window.visualViewport) {
-        window.visualViewport.removeEventListener('resize', handleViewportResize)
-      } else {
-        window.removeEventListener('resize', handleWindowResize)
+        window.visualViewport.removeEventListener('resize', checkViewport)
       }
-      document.removeEventListener('focusin', handleFocusIn)
-      document.removeEventListener('focusout', handleFocusOut)
+      window.removeEventListener('resize', checkViewport)
+      document.removeEventListener('focusin', handleFocusIn, true)
+      document.removeEventListener('focusout', handleFocusOut, true)
     }
   })
 
