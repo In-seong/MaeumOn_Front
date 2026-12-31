@@ -142,6 +142,33 @@
                 </svg>
               </div>
             </button>
+
+            <button
+              v-if="isAiBetaAgent"
+              type="button"
+              class="w-full text-left rounded-[16px] bg-white border-[1.5px] border-[#7C3AED]/20 shadow-[0_2px_12px_rgba(0,0,0,0.06)] p-5 active:scale-[0.98] transition-all"
+              @click="router.push('/ai-claim')"
+            >
+              <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-full bg-[#F3EAFF] flex items-center justify-center shrink-0">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="#7C3AED" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M2 17l10 5 10-5" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12l10 5 10-5" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div class="flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <p class="text-[15px] font-semibold text-[#222]">AI 간편 청구</p>
+                    <span class="px-1.5 py-0.5 bg-[#7C3AED] text-white text-[10px] font-bold rounded">Beta</span>
+                  </div>
+                  <p class="text-[12px] text-[#999] mt-0.5">서류 사진을 올리면 AI가 자동으로 입력합니다</p>
+                </div>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="shrink-0">
+                  <path d="M9 5l7 7-7 7" stroke="#CCCCCC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </button>
           </div>
         </section>
 
@@ -426,7 +453,10 @@ import BackHeader from '@user/components/layout/BackHeader.vue'
 import { useCustomerStore } from '../../stores/customerStore'
 import { useAgentClaimStore } from '../../stores/agentClaimStore'
 import { useAgentBatchClaimStore } from '../../stores/agentBatchClaimStore'
+import { useAgentAuthStore } from '../../stores/agentAuthStore'
 import { fetchClaimForms as apiFetchClaimForms } from '../../services/agentApi'
+
+const AI_BETA_AGENT_IDS = ['A0000051', 'A0000003', 'A0000116']
 
 const { handleFocusIn } = useKeyboardSafe()
 const router = useRouter()
@@ -434,6 +464,12 @@ const route = useRoute()
 const customerStore = useCustomerStore()
 const claimStore = useAgentClaimStore()
 const batchClaimStore = useAgentBatchClaimStore()
+const authStore = useAgentAuthStore()
+
+const isAiBetaAgent = computed(() => {
+  const id = authStore.agent?.agent_id
+  return id ? AI_BETA_AGENT_IDS.includes(id) : false
+})
 
 // ===== 보험사별 양식 선택 타입 =====
 interface SelectedCompanyEntry {
