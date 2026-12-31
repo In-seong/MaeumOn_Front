@@ -269,6 +269,19 @@ export const useAgentBatchClaimStore = defineStore('agentBatchClaim', () => {
         const rrn = customer.resident_number || ''
         const raw = rrn.replace(/-/g, '')
         val = raw.length > 6 ? raw.slice(6, 13) : undefined
+      } else if (customerKey === 'resident_number') {
+        const rrn = customer.resident_number || ''
+        const digits = rrn.replace(/\D/g, '')
+        val = digits.length === 13 ? `${digits.slice(0, 6)}-${digits.slice(6)}` : rrn || undefined
+      } else if (customerKey === 'phone') {
+        const p = customer.phone || ''
+        if (/^\d{10,11}$/.test(p)) {
+          val = p.length === 11
+            ? `${p.slice(0, 3)}-${p.slice(3, 7)}-${p.slice(7)}`
+            : `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}`
+        } else {
+          val = p || undefined
+        }
       } else {
         const raw = (customer as Record<string, unknown>)[customerKey]
         val = raw && typeof raw === 'string' ? raw : undefined

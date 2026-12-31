@@ -1269,7 +1269,7 @@ const editMemoProgress = ref('')
 
 // ===== 계약 관련 =====
 const insuranceCompanies = ref<InsuranceCompany[]>([])
-const showContractForm = ref(true)
+const showContractForm = ref(false)
 const editingContractId = ref<number | null>(null)
 const contractSaving = ref(false)
 const contractForm = ref({
