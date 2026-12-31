@@ -639,7 +639,7 @@ function setFieldWithSync(field: FormField, value: string) {
 
 function toggleConsent(field: FormField) {
   const current = claimStore.fieldValues[field.form_field_id]
-  setFieldWithSync(field, current ? '' : '동의')
+  setFieldWithSync(field, current ? '' : 'agree')
 }
 
 // ===== 서명 =====
