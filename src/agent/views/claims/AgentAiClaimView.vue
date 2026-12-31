@@ -3,7 +3,7 @@
     <div class="w-full max-w-[402px] h-screen relative bg-[#F4F5F7]">
       <BackHeader title="AI 간편 청구" :custom-back="true" @back="handleBack" />
 
-      <main class="px-5 py-4 pb-40 overflow-y-auto" :style="{ height: 'calc(100dvh - 56px)', paddingBottom: keyboardPadding > 0 ? keyboardPadding + 16 + 'px' : undefined }" @focusin="handleFocusIn">
+      <main class="px-5 py-4 pb-20 overflow-y-auto" :style="{ height: 'calc(100dvh - 56px)', paddingBottom: keyboardPadding > 0 ? keyboardPadding + 16 + 'px' : undefined }" @focusin="handleFocusIn">
 
         <!-- 스텝 인디케이터 -->
         <div class="flex items-center justify-between mb-4 px-2">
@@ -346,53 +346,53 @@
         <div v-if="errorMsg" class="bg-[#FEF2F2] border border-[#FECACA] rounded-[12px] p-4 mb-4">
           <p class="text-[13px] text-[#DC2626]">{{ errorMsg }}</p>
         </div>
-      </main>
 
-      <!-- 하단 고정 버튼 (바텀 내비 위로, 키보드 올라오면 숨김) -->
-      <div v-show="keyboardPadding === 0" class="absolute bottom-[75px] left-0 right-0 p-5 bg-gradient-to-t from-[#F4F5F7] via-[#F4F5F7] to-transparent pt-8">
-        <div class="flex gap-3">
-          <button
-            v-if="step > 0 && step < 4"
-            type="button"
-            class="flex-shrink-0 w-[72px] py-3 rounded-[12px] text-[14px] font-semibold bg-white border border-[#DDD] text-[#555] active:scale-[0.98]"
-            @click="step--"
-          >이전</button>
-          <button
-            v-if="step === 1 || step === 2"
-            type="button"
-            class="flex-1 py-3.5 rounded-[12px] text-[15px] font-semibold transition-all"
-            :class="canProceed ? 'bg-[#FF6B2D] text-white active:scale-[0.98]' : 'bg-[#E8E8E8] text-[#BBB] cursor-not-allowed'"
-            :disabled="!canProceed"
-            @click="goNext"
-          >다음</button>
-          <button
-            v-if="step === 3"
-            type="button"
-            class="flex-1 py-3.5 rounded-[12px] text-[15px] font-semibold bg-[#FF6B2D] text-white active:scale-[0.98]"
-            @click="goNext"
-          >최종 확인</button>
-          <button
-            v-if="step === 4"
-            type="button"
-            class="flex-shrink-0 w-[72px] py-3 rounded-[12px] text-[14px] font-semibold bg-white border border-[#DDD] text-[#555] active:scale-[0.98]"
-            @click="step = 3"
-          >수정</button>
-          <button
-            v-if="step === 4"
-            type="button"
-            class="flex-1 py-3.5 rounded-[12px] text-[15px] font-semibold transition-all"
-            :class="!submitting ? 'bg-[#DC2626] text-white active:scale-[0.98]' : 'bg-[#E8E8E8] text-[#BBB] cursor-not-allowed'"
-            :disabled="submitting"
-            @click="submitClaim"
-          >
-            <span v-if="submitting" class="flex items-center justify-center gap-2">
-              <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
-              청구서 생성 중...
-            </span>
-            <span v-else>청구서 제출</span>
-          </button>
+        <!-- 하단 버튼 (콘텐츠 흐름 안) -->
+        <div class="mt-4 pb-4">
+          <div class="flex gap-3">
+            <button
+              v-if="step > 0 && step < 4"
+              type="button"
+              class="flex-shrink-0 w-[72px] py-3 rounded-[12px] text-[14px] font-semibold bg-white border border-[#DDD] text-[#555] active:scale-[0.98]"
+              @click="step--"
+            >이전</button>
+            <button
+              v-if="step === 1 || step === 2"
+              type="button"
+              class="flex-1 py-3.5 rounded-[12px] text-[15px] font-semibold transition-all"
+              :class="canProceed ? 'bg-[#FF6B2D] text-white active:scale-[0.98]' : 'bg-[#E8E8E8] text-[#BBB] cursor-not-allowed'"
+              :disabled="!canProceed"
+              @click="goNext"
+            >다음</button>
+            <button
+              v-if="step === 3"
+              type="button"
+              class="flex-1 py-3.5 rounded-[12px] text-[15px] font-semibold bg-[#FF6B2D] text-white active:scale-[0.98]"
+              @click="goNext"
+            >최종 확인</button>
+            <button
+              v-if="step === 4"
+              type="button"
+              class="flex-shrink-0 w-[72px] py-3 rounded-[12px] text-[14px] font-semibold bg-white border border-[#DDD] text-[#555] active:scale-[0.98]"
+              @click="step = 3"
+            >수정</button>
+            <button
+              v-if="step === 4"
+              type="button"
+              class="flex-1 py-3.5 rounded-[12px] text-[15px] font-semibold transition-all"
+              :class="!submitting ? 'bg-[#DC2626] text-white active:scale-[0.98]' : 'bg-[#E8E8E8] text-[#BBB] cursor-not-allowed'"
+              :disabled="submitting"
+              @click="submitClaim"
+            >
+              <span v-if="submitting" class="flex items-center justify-center gap-2">
+                <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+                청구서 생성 중...
+              </span>
+              <span v-else>청구서 제출</span>
+            </button>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   </div>
 </template>
