@@ -184,10 +184,13 @@
 
           <!-- 추가 입력 필드 -->
           <div class="flex flex-col gap-5">
-            <div v-if="emptyRequiredFields.length > 0" class="bg-white rounded-[16px] p-6 shadow-[0_0_10px_rgba(0,0,0,0.05)]">
-              <h3 class="text-[15px] font-semibold text-[#333] mb-4">추가 입력 필요</h3>
+            <div v-if="manualRequiredFields.length > 0" class="bg-white rounded-[16px] p-6 shadow-[0_0_10px_rgba(0,0,0,0.05)]">
+              <h3 class="text-[15px] font-semibold text-[#333] mb-4">
+                {{ unfilledRequiredCount > 0 ? '추가 입력 필요' : '추가 입력 완료' }}
+                <span v-if="unfilledRequiredCount > 0" class="ml-1 text-[12px] text-[#FF6B2D] font-normal">{{ unfilledRequiredCount }}개 남음</span>
+              </h3>
               <div class="flex flex-col gap-4">
-                <template v-for="field in emptyRequiredFields" :key="field.form_field_id">
+                <template v-for="field in manualRequiredFields" :key="field.form_field_id">
                   <div v-if="field.field_type === 'signature'">
                     <div class="flex items-center justify-between mb-1.5">
                       <label class="text-[13px] font-medium text-[#888]">{{ field.field_label }} <span class="text-[#FF0000]">*</span></label>
@@ -218,13 +221,13 @@
               </div>
             </div>
 
-            <details v-if="optionalEmptyFields.length > 0" class="bg-white rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.05)]">
+            <details v-if="manualOptionalFields.length > 0" class="bg-white rounded-[16px] shadow-[0_0_10px_rgba(0,0,0,0.05)]">
               <summary class="p-6 cursor-pointer text-[14px] font-semibold text-[#888] list-none flex items-center justify-between">
-                선택 입력 항목 ({{ optionalEmptyFields.length }}개)
+                선택 입력 항목 ({{ manualOptionalFields.length }}개)
                 <svg class="w-4 h-4 text-[#999]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
               </summary>
               <div class="px-6 pb-6 flex flex-col gap-4">
-                <template v-for="field in optionalEmptyFields" :key="field.form_field_id">
+                <template v-for="field in manualOptionalFields" :key="field.form_field_id">
                   <ClaimFieldInput
                     v-if="field.field_type !== 'signature' && field.field_type !== 'consent'"
                     :field="field"
@@ -585,8 +588,9 @@ const consentFields = computed(() => {
 })
 
 const aiFilledFields = computed(() => displayFields.value.filter(f => aiFilledFieldIds.value.has(f.form_field_id)))
-const emptyRequiredFields = computed(() => displayFields.value.filter(f => f.is_required && !aiFilledFieldIds.value.has(f.form_field_id) && !claimStore.fieldValues[f.form_field_id]))
-const optionalEmptyFields = computed(() => displayFields.value.filter(f => !f.is_required && !aiFilledFieldIds.value.has(f.form_field_id) && !claimStore.fieldValues[f.form_field_id] && f.field_type !== 'signature'))
+const manualRequiredFields = computed(() => displayFields.value.filter(f => f.is_required && !aiFilledFieldIds.value.has(f.form_field_id)))
+const manualOptionalFields = computed(() => displayFields.value.filter(f => !f.is_required && !aiFilledFieldIds.value.has(f.form_field_id) && f.field_type !== 'signature'))
+const unfilledRequiredCount = computed(() => manualRequiredFields.value.filter(f => !claimStore.fieldValues[f.form_field_id]).length)
 
 const summaryFields = computed(() => displayFields.value.filter(f => {
   const val = claimStore.fieldValues[f.form_field_id]
