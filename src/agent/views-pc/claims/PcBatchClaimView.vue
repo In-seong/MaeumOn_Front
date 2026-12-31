@@ -690,6 +690,8 @@ function handleAutoFillContractor() {
   }
 }
 
+const insuredAutoFilledCodes = ref(new Set<string>())
+
 function handleAutoFillInsured() {
   const CODE_MAP: Record<string, string[]> = {
     CONTRACTOR_NAME: ['INSURED_NAME', 'BENEFICIARY_NAME'],
@@ -707,15 +709,32 @@ function handleAutoFillInsured() {
     CLAIMANT_ADDRESS: ['INSURED_ADDRESS', 'BENEFICIARY_ADDRESS'],
     CLAIMANT_EMAIL: ['INSURED_EMAIL', 'BENEFICIARY_EMAIL'],
   }
-  for (const field of batchStore.unifiedFields) {
-    if (!field.standardCode) continue
-    const targets = CODE_MAP[field.standardCode]
-    if (!targets) continue
-    const sourceVal = batchStore.getUnifiedValue(field)
-    for (const targetCode of targets) {
-      const targetField = batchStore.unifiedFields.find(f => f.standardCode === targetCode)
-      if (targetField) batchStore.setUnifiedValue(targetField, autoFillInsured.value ? sourceVal : '')
+
+  if (autoFillInsured.value) {
+    insuredAutoFilledCodes.value.clear()
+    for (const field of batchStore.unifiedFields) {
+      if (!field.standardCode) continue
+      const targets = CODE_MAP[field.standardCode]
+      if (!targets) continue
+      const sourceVal = batchStore.getUnifiedValue(field)
+      if (!sourceVal) continue
+
+      for (const targetCode of targets) {
+        const targetField = batchStore.unifiedFields.find(f => f.standardCode === targetCode)
+        if (targetField) {
+          batchStore.setUnifiedValue(targetField, sourceVal)
+          insuredAutoFilledCodes.value.add(targetCode)
+        }
+      }
     }
+  } else {
+    for (const code of insuredAutoFilledCodes.value) {
+      const targetField = batchStore.unifiedFields.find(f => f.standardCode === code)
+      if (targetField) {
+        batchStore.setUnifiedValue(targetField, '')
+      }
+    }
+    insuredAutoFilledCodes.value.clear()
   }
 }
 
