@@ -65,7 +65,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
             </svg>
             <span class="text-[13px] text-[#999]">터치하여 서류 첨부</span>
-            <span class="text-[11px] text-[#BBB] mt-1">JPG, PNG, PDF (최대 10장)</span>
+            <span class="text-[11px] text-[#BBB] mt-1">JPG, PNG, PDF (파일당 최대 50MB)</span>
             <input
               ref="fileInputRef"
               type="file"
@@ -246,11 +246,11 @@ function handleFileSelect(e: Event) {
   input.value = ''
 }
 
+const MAX_FILE_SIZE_MB = 50
+
 function addFiles(newFiles: File[]) {
-  const remaining = 10 - files.value.length
-  const toAdd = newFiles.slice(0, remaining)
-  for (const file of toAdd) {
-    if (file.size > 10 * 1024 * 1024) continue
+  for (const file of newFiles) {
+    if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) continue
     const preview = file.type.startsWith('image/') ? URL.createObjectURL(file) : null
     files.value.push({ file, name: file.name, size: file.size, preview })
   }
