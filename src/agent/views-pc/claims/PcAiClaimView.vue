@@ -444,10 +444,10 @@ const selectedCompanyId = ref<number | null>(null)
 const selectedFormId = ref<number | null>(null)
 
 const filteredCompanies = computed(() =>
-  claimStore.insuranceCompanies.filter(c => c.category === activeCategory.value && c.is_active)
+  claimStore.insuranceCompanies.filter(c => c.category === activeCategory.value)
 )
 const companyClaimForms = computed(() =>
-  claimStore.claimForms.filter(f => f.company_id === selectedCompanyId.value && f.is_active)
+  claimStore.claimForms.filter(f => f.company_id === selectedCompanyId.value)
 )
 
 async function selectCompany(company: InsuranceCompany) {
