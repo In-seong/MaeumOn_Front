@@ -3,7 +3,7 @@
     <div class="w-full max-w-[402px] h-screen relative bg-[#F4F5F7]">
       <BackHeader title="AI 간편 청구" :custom-back="true" @back="handleBack" />
 
-      <main class="px-5 py-4 pb-40 overflow-y-auto" :style="{ height: 'calc(100dvh - 56px)' }">
+      <main class="px-5 py-4 pb-40 overflow-y-auto" :style="{ height: 'calc(100dvh - 56px)', paddingBottom: keyboardPadding > 0 ? keyboardPadding + 16 + 'px' : undefined }" @focusin="handleFocusIn">
 
         <!-- 스텝 인디케이터 -->
         <div class="flex items-center justify-between mb-4 px-2">
@@ -348,8 +348,8 @@
         </div>
       </main>
 
-      <!-- 하단 고정 버튼 (바텀 내비 위로) -->
-      <div class="absolute bottom-[75px] left-0 right-0 p-5 bg-gradient-to-t from-[#F4F5F7] via-[#F4F5F7] to-transparent pt-8">
+      <!-- 하단 고정 버튼 (바텀 내비 위로, 키보드 올라오면 숨김) -->
+      <div v-show="keyboardPadding === 0" class="absolute bottom-[75px] left-0 right-0 p-5 bg-gradient-to-t from-[#F4F5F7] via-[#F4F5F7] to-transparent pt-8">
         <div class="flex gap-3">
           <button
             v-if="step > 0 && step < 4"
@@ -404,10 +404,12 @@ import BackHeader from '@user/components/layout/BackHeader.vue'
 import ClaimFieldInput from '@shared/components/claim/ClaimFieldInput.vue'
 import api from '@shared/api'
 import { useAgentClaimStore } from '@agent/stores/agentClaimStore'
+import { useKeyboardSafe } from '@agent/composables/useKeyboardSafe'
 import type { FormField, InsuranceCompany, InsuranceCategory } from '@shared/types'
 
 const router = useRouter()
 const claimStore = useAgentClaimStore()
+const { handleFocusIn, keyboardPadding } = useKeyboardSafe()
 
 // ===== 위저드 상태 =====
 const step = ref(0)
