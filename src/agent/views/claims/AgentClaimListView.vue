@@ -37,6 +37,14 @@
             </button>
           </div>
           <button
+            v-if="isAiBetaAgent"
+            type="button"
+            class="flex-shrink-0 px-3 py-3 bg-[#7C3AED] text-white text-[13px] font-semibold rounded-[12px] active:scale-[0.97] transition-all"
+            @click="router.push('/ai-claim')"
+          >
+            AI 청구
+          </button>
+          <button
             type="button"
             class="flex-shrink-0 px-3 py-3 bg-[#FF6B2D] text-white text-[13px] font-semibold rounded-[12px] active:scale-[0.97] transition-all"
             @click="router.push('/claims/new')"
@@ -105,16 +113,24 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useKeyboardSafe } from '../../composables/useKeyboardSafe'
 import BackHeader from '@user/components/layout/BackHeader.vue'
 import ClaimListItem from '../../components/ui/ClaimListItem.vue'
 import { useAgentClaimStore } from '../../stores/agentClaimStore'
+import { useAgentAuthStore } from '../../stores/agentAuthStore'
+
+const AI_BETA_AGENT_IDS = ['A0000051', 'A0000003', 'A0000116']
 
 const { handleFocusIn, mainStyle } = useKeyboardSafe()
 const router = useRouter()
 const store = useAgentClaimStore()
+const authStore = useAgentAuthStore()
+const isAiBetaAgent = computed(() => {
+  const id = authStore.agent?.agent_id
+  return id ? AI_BETA_AGENT_IDS.includes(id) : false
+})
 
 interface FilterChip {
   label: string

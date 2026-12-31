@@ -120,6 +120,15 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/ai-claim',
+      name: 'agent-ai-claim',
+      component: adaptiveView(
+        () => import('../views/claims/AgentAiClaimView.vue'),
+        () => import('../views-pc/claims/PcAiClaimView.vue')
+      ),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/batch-claims/new',
       name: 'agent-batch-claim-new',
       component: adaptiveView(

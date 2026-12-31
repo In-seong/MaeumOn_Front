@@ -2,12 +2,22 @@
   <div class="p-6">
     <div class="flex items-center justify-between mb-6">
       <h1 class="text-[20px] font-bold text-[#333]">청구 관리</h1>
-      <button
-        class="px-4 py-2.5 bg-[#FF6B2D] text-white text-[14px] font-medium rounded-[12px] hover:bg-[#E56D1E] transition-colors"
-        @click="router.push('/claims/new')"
-      >
-        + 새 청구
-      </button>
+      <div class="flex items-center gap-2">
+        <button
+          v-if="isAiBetaAgent"
+          class="px-4 py-2.5 bg-[#7C3AED] text-white text-[14px] font-medium rounded-[12px] hover:bg-[#6D28D9] transition-colors"
+          @click="router.push('/ai-claim')"
+        >
+          AI 간편 청구
+          <span class="ml-1 px-1.5 py-0.5 bg-white/20 text-[10px] font-bold rounded">Beta</span>
+        </button>
+        <button
+          class="px-4 py-2.5 bg-[#FF6B2D] text-white text-[14px] font-medium rounded-[12px] hover:bg-[#E56D1E] transition-colors"
+          @click="router.push('/claims/new')"
+        >
+          + 새 청구
+        </button>
+      </div>
     </div>
 
     <!-- 검색 + 필터 -->
@@ -149,9 +159,17 @@
 import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAgentClaimStore } from '../../stores/agentClaimStore'
+import { useAgentAuthStore } from '../../stores/agentAuthStore'
+
+const AI_BETA_AGENT_IDS = ['A0000051', 'A0000003', 'A0000116']
 
 const router = useRouter()
 const store = useAgentClaimStore()
+const authStore = useAgentAuthStore()
+const isAiBetaAgent = computed(() => {
+  const id = authStore.agent?.agent_id
+  return id ? AI_BETA_AGENT_IDS.includes(id) : false
+})
 
 interface FilterChip {
   label: string
