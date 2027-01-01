@@ -1,5 +1,17 @@
 <template>
-  <div class="p-6 max-w-[900px] mx-auto">
+  <div class="p-6 max-w-[900px] mx-auto relative">
+    <!-- 분석 중 전체 오버레이 -->
+    <div v-if="analyzing" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+      <div class="bg-white rounded-[20px] px-10 py-8 flex flex-col items-center gap-4 shadow-xl">
+        <svg class="w-12 h-12 animate-spin text-[#7C3AED]" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+        </svg>
+        <p class="text-[17px] font-semibold text-[#333]">AI 분석 중...</p>
+        <p class="text-[13px] text-[#888]">서류를 분석하고 있습니다</p>
+      </div>
+    </div>
+
     <!-- 상단 -->
     <div class="flex items-center gap-3 mb-6">
       <button class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-[#F0F0F0] transition-colors" @click="handleBack">

@@ -3,6 +3,18 @@
     <div class="w-full max-w-[402px] h-screen relative bg-[#F4F5F7]">
       <BackHeader title="AI 간편 청구" :custom-back="true" @back="handleBack" />
 
+      <!-- 분석 중 전체 오버레이 -->
+      <div v-if="analyzing" class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/40">
+        <div class="bg-white rounded-[20px] px-8 py-7 flex flex-col items-center gap-4 shadow-xl">
+          <svg class="w-10 h-10 animate-spin text-[#7C3AED]" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+          </svg>
+          <p class="text-[15px] font-semibold text-[#333]">AI 분석 중...</p>
+          <p class="text-[12px] text-[#888]">서류를 분석하고 있습니다</p>
+        </div>
+      </div>
+
       <main class="px-5 py-4 pb-20 overflow-y-auto" :style="{ height: 'calc(100dvh - 56px)', paddingBottom: keyboardPadding > 0 ? keyboardPadding + 16 + 'px' : undefined }" @focusin="handleFocusIn">
 
         <!-- 스텝 인디케이터 -->
